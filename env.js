@@ -1,0 +1,8 @@
+// EcoSense AI global environment configuration
+window.ENV = {
+    VITE_GREEN_PATH_API_URL: "http://localhost:5000",
+    VITE_GEOGUARDIAN_URL: "http://localhost:3000",
+    VITE_CARBONWISE_URL: "http://localhost:5173",
+    VITE_PLANTWISE_URL: "http://localhost:5175",
+    VITE_AGRISENSE_URL: "http://localhost:5176"
+};
