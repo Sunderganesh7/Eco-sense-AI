@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useAnalysis } from "../context/AnalysisContext";
 import { Link } from "react-router-dom";
-import { Film, Calendar, Globe, Map, Sliders, Play, Pause, ChevronLeft, ChevronRight, AlertCircle, Info, Flame, Sprout, Trees, RefreshCw } from "lucide-react";
+import { Film, Globe, Sliders, Play, Pause, ChevronLeft, ChevronRight, AlertCircle, Info, Flame, Sprout, Trees, RefreshCw } from "lucide-react";
 import FeatureHero from "../components/FeatureHero";
 import axios from "axios";
 import config from "../config";

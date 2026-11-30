@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAnalysis } from "../context/AnalysisContext";
 import axios from "axios";
 import MapSelector from "../components/MapSelector";
-import { Clock, Plus, X, Map, Check, Trash2, Search, AlertCircle, Info, Bell, MapPin, Calendar, BarChart2, Mail } from "lucide-react";
+import { Clock, Plus, X, Map, Check, Trash2, Search, Info, Bell, MapPin, Calendar, BarChart2, Mail } from "lucide-react";
 import FeatureHero from "../components/FeatureHero";
 import config from "../config";
 import { HardDrive } from "lucide-react";
@@ -31,11 +31,7 @@ const Monitoring = () => {
 
   const token = localStorage.getItem("token");
 
-  useEffect(() => {
-    fetchRegions();
-  }, []);
-
-  const fetchRegions = async () => {
+  const fetchRegions = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -68,7 +64,11 @@ const Monitoring = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    fetchRegions();
+  }, [fetchRegions]);
 
   const addRegion = async () => {
     try {

@@ -306,13 +306,6 @@ const GeoGuardian = () => {
     }
   };
 
-  const statusBadge = (statusStr) => {
-    if (!statusStr) return null;
-    if (statusStr.toLowerCase().includes("decline")) return <Badge color="red">⚠ Decline Detected</Badge>;
-    if (statusStr.toLowerCase().includes("moderate")) return <Badge color="amber">〜 Moderate Change</Badge>;
-    return <Badge color="green">✓ Stable</Badge>;
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 pb-12">
       <FeatureHero

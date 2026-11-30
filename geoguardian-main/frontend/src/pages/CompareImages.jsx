@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { useAnalysis } from "../context/AnalysisContext";
 import { Link } from "react-router-dom";
-import { Search, Calendar, Map, Globe, Download, Satellite, AlertCircle, TrendingUp, BarChart3, BarChart2, RefreshCw, Save, Image } from "lucide-react";
+import { Search, Calendar, Globe, Satellite, AlertCircle, BarChart2, RefreshCw, Save, Image } from "lucide-react";
 import FeatureHero from "../components/FeatureHero";
 import axios from "axios";
 import { resultMatchesConfig } from "../utils/analysisDataset";
@@ -87,12 +87,6 @@ const CompareImages = () => {
     } finally {
       setSaving(false);
     }
-  };
-
-  const getSeverityColor = (percentage) => {
-    if (percentage > 15) return "text-red-600 bg-red-50 border-red-200";
-    if (percentage > 5) return "text-amber-600 bg-amber-50 border-amber-200";
-    return "text-green-600 bg-green-50 border-green-200";
   };
 
   return (

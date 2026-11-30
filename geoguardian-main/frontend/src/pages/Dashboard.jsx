@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import MapSelector from "../components/MapSelector";
 import CoordinatesConverter from "../components/CoordinatesConverter";
-import { Satellite, Calendar, Map, Calculator, Download, Info, AlertCircle, CheckCircle, Cloud, RefreshCw, MapPin, Globe, Leaf, Settings, ArrowRight } from "lucide-react";
+import { Satellite, Calendar, Map, Calculator, Download, Info, AlertCircle, CheckCircle, Cloud, RefreshCw, MapPin, Globe, Settings, ArrowRight } from "lucide-react";
 import FeatureHero from "../components/FeatureHero";
 import config from "../config";
 import { saveDemoAnalysis } from "../utils/demoStorage";
