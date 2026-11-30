@@ -1,9 +1,10 @@
 import { generateTimelapseFrames, generateDateRange, saveTimelapseFrames } from "../services/timelapseService.js";
-import { getImage, getTimelapseFrames as findTimelapseFrames, isId } from "../config/storage.js";
+import { getImage, getTimelapseFrames as findTimelapseFrames, isId, isMemoryImageId } from "../config/storage.js";
 import { searchSentinelScenes } from "../services/geoguardianService.js";
 import { isSentinelConfigured } from "../services/sentinelService.js";
 import { isDbConnected } from "../config/db.js";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,14 +24,17 @@ export const createTimelapse = async (req, res) => {
     const { startDate, endDate, bbox, intervalDays = 15, cloudThreshold = 20, width = 512, height = 512 } = req.body;
     if (!startDate || !endDate || !bbox) return res.status(400).json({ success: false, error: "Missing required fields: startDate, endDate, bbox" });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return res.status(400).json({ success: false, error: "Dates must use YYYY-MM-DD" });
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    if (startDate >= endDate) return res.status(400).json({ success: false, error: "startDate must be earlier than endDate" });
+    if (endDate > todayUtc) return res.status(400).json({ success: false, error: "endDate cannot be in the future" });
     const bboxArray = parseBbox(bbox);
     const maxCloud = Number(cloudThreshold);
     if (!Number.isFinite(maxCloud) || maxCloud < 0 || maxCloud > 100) return res.status(400).json({ success: false, error: "cloudThreshold must be between 0 and 100" });
     const isDemo = process.env.DEMO_MODE === "true";
     if (!isSentinelConfigured() && isDemo) {
       const demoFrames = [
-        { frameId: "demo-frame-1", frameNumber: 1, date: startDate, url: "/satellite_hero.jpg" },
-        { frameId: "demo-frame-2", frameNumber: 2, date: endDate, url: "/compare_hero.jpg" }
+        { frameId: "demo-frame-1", frameNumber: 1, date: startDate, url: "/api/timelapse/frame/demo-frame-1" },
+        { frameId: "demo-frame-2", frameNumber: 2, date: endDate, url: "/api/timelapse/frame/demo-frame-2" }
       ];
       return res.json({
         success: true,
@@ -53,17 +57,26 @@ export const createTimelapse = async (req, res) => {
         }
       });
     }
-    const targetDates = generateDateRange(startDate, endDate, Number(intervalDays), 20);
+    const targetDates = generateDateRange(startDate, endDate, Number(intervalDays), 8);
 
-    const sceneRequests = [];
     const skipped = [];
-    for (const targetDate of targetDates) {
-      const scenes = await searchSentinelScenes(bboxArray, addDays(targetDate, -7), addDays(targetDate, 7), maxCloud);
-      const selected = scenes.filter((scene) => scene.usable && scene.date >= startDate && scene.date <= endDate).sort((a, b) => a.cloudCover - b.cloudCover)[0];
-      if (selected) sceneRequests.push(selected);
-      else skipped.push({ date: targetDate, reason: `No suitable satellite scene found within 7 days at or below ${maxCloud}% cloud coverage.` });
-    }
-    const uniqueScenes = [...new Map(sceneRequests.map((scene) => [scene.id, scene])).values()];
+    const sceneResults = await Promise.all(
+      targetDates.map(async (targetDate) => {
+        try {
+          const scenes = await searchSentinelScenes(bboxArray, addDays(targetDate, -7), addDays(targetDate, 7), maxCloud);
+          const selected = scenes.filter((scene) => scene.usable && scene.date >= startDate && scene.date <= endDate).sort((a, b) => a.cloudCover - b.cloudCover)[0];
+          if (selected) return selected;
+          skipped.push({ date: targetDate, reason: `No suitable satellite scene found within 7 days at or below ${maxCloud}% cloud coverage.` });
+          return null;
+        } catch (searchErr) {
+          skipped.push({ date: targetDate, reason: searchErr.message });
+          return null;
+        }
+      })
+    );
+    const sceneRequests = sceneResults.filter(Boolean);
+    const uniqueScenes = [...new Map(sceneRequests.map((scene) => [scene.id, scene])).values()]
+      .sort((a, b) => a.date.localeCompare(b.date));
     if (uniqueScenes.length < 2) return res.status(422).json({ success: false, error: "No suitable satellite scenes found for the selected period.", details: skipped });
 
     const data = await generateTimelapseFrames(uniqueScenes, bboxArray, Number(width), Number(height));
@@ -78,6 +91,18 @@ export const createTimelapse = async (req, res) => {
 export const getTimelapseFrames = async (req, res) => { try { const frames = await findTimelapseFrames(req.params.parentId); if (!frames.length) return res.status(404).json({ error: "Time-lapse frames not found" }); const metadata = typeof frames[0].metadata === "string" ? JSON.parse(frames[0].metadata) : frames[0].metadata; res.json({ success: true, parentId: req.params.parentId, frameCount: frames.length, frames: frames.map(f => ({ frameId: String(f.id), frameNumber: f.frame_number, date: f.frame_date, url: `/api/timelapse/frame/${f.id}` })), metadata: { startDate: metadata.startDate, endDate: metadata.endDate, bbox: metadata.bbox } }); } catch (error) { res.status(500).json({ error: error.message }); } };
 export const getFrame = async (req, res) => {
   try {
+    if (isMemoryImageId(req.params.frameId)) {
+      const memFile = await getImage(req.params.frameId);
+      if (!memFile) return res.status(404).json({ error: "Frame expired or not found" });
+      res.set({
+        "Content-Type": memFile.content_type,
+        "Content-Length": memFile.image_data.length,
+        "Cache-Control": "public, max-age=86400",
+        "Cross-Origin-Resource-Policy": "cross-origin",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return res.send(memFile.image_data);
+    }
     if (!isDbConnected() || String(req.params.frameId).startsWith("demo")) {
       const fallbackPath = path.join(__dirname, "../../frontend/public/satellite_hero.jpg");
       if (fs.existsSync(fallbackPath)) {

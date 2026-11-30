@@ -6,9 +6,11 @@ import { Satellite, Calendar, Map, Calculator, Download, Info, AlertCircle, Chec
 import FeatureHero from "../components/FeatureHero";
 import config from "../config";
 import { saveDemoAnalysis } from "../utils/demoStorage";
+import { getLatestAvailableObservationDate, getTodayUtcDate, SENTINEL_MIN_DATE } from "../utils/dateDefaults";
 
 const Dashboard = () => {
-  const [date, setDate] = useState("2024-07-25");
+  const defaultObservationDate = getLatestAvailableObservationDate();
+  const [date, setDate] = useState(defaultObservationDate);
   const [bbox, setBbox] = useState("72.75,18.85,73.15,19.15");
   const [imageUrl, setImageUrl] = useState(null);
   const [metadata, setMetadata] = useState(null);
@@ -28,6 +30,7 @@ const Dashboard = () => {
       setError(null);
       setImageUrl(null);
       setImageLoadError(null);
+      setImageRetry(0);
 
       const bboxArray = bbox.split(",").map((val) => parseFloat(val.trim()));
 
@@ -60,11 +63,16 @@ const Dashboard = () => {
         throw new Error("No imageUrl in response");
       }
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.error || error.message || "Failed to fetch image";
-      console.error("❌ Error fetching image:", errorMessage);
-      setError(errorMessage);
-      alert(`Failed to fetch image: ${errorMessage}`);
+      const status = error.response?.status;
+      const backendMsg = error.response?.data?.error;
+      const friendlyMessage =
+        status === 404
+          ? (backendMsg || "No usable satellite imagery was found for this date and area. Try another date or location.")
+          : status === 503
+          ? "Satellite imagery service is temporarily unavailable. Please try again shortly."
+          : "Unable to retrieve satellite imagery right now. Please try again.";
+      console.error("❌ Error fetching image:", backendMsg || error.message);
+      setError(friendlyMessage);
     } finally {
       setLoading(false);
     }
@@ -72,17 +80,13 @@ const Dashboard = () => {
 
   const describeImageLoadFailure = async () => {
     try {
-      await axios.get(imageUrl, { responseType: "blob", timeout: 10000 });
-      return "The image response could not be rendered by the browser.";
-    } catch (requestError) {
-      const body = requestError.response?.data;
-      const details = body instanceof Blob ? await body.text() : body;
-      try {
-        const parsed = typeof details === "string" ? JSON.parse(details) : details;
-        return parsed?.error || parsed?.details || `Image endpoint returned HTTP ${requestError.response?.status}.`;
-      } catch {
-        return `Image endpoint returned HTTP ${requestError.response?.status || "an unavailable response"}.`;
+      const checkRes = await axios.get(imageUrl, { responseType: "blob", timeout: 10000 });
+      if (checkRes.data?.type && !checkRes.data.type.startsWith("image/")) {
+        return "Satellite imagery is temporarily unavailable for this selection. Please retry or choose another date or area.";
       }
+      return "Satellite imagery could not be displayed right now. Please try again.";
+    } catch {
+      return "Satellite imagery is temporarily unavailable. Please try again in a moment.";
     }
   };
 
@@ -193,8 +197,10 @@ const Dashboard = () => {
               </label>
               <div className="relative">
                 <input
-                  type="text"
-                  placeholder="2024-07-25"
+                  type="date"
+                  min={SENTINEL_MIN_DATE}
+                  max={getTodayUtcDate()}
+                  placeholder={defaultObservationDate}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base"
@@ -310,12 +316,22 @@ const Dashboard = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-5 mb-8 flex items-start gap-3">
-            <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-red-800">Error</p>
-              <p className="text-red-700 text-sm">{error}</p>
+          <div className="bg-red-50 border border-red-200 rounded-xl p-5 mb-8 flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-red-800">Imagery Unavailable</p>
+                <p className="text-red-700 text-sm">{error}</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={fetchImage}
+              disabled={loading}
+              className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold flex-shrink-0 disabled:opacity-50"
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -365,12 +381,16 @@ const Dashboard = () => {
             <div className="rounded-lg overflow-hidden shadow-xl border border-slate-200 mb-4">
               {imageLoading && !imageLoadError && <div className="p-10 text-center text-slate-600">Loading satellite image…</div>}
               {!imageLoadError && <img
-                key={imageRetry}
+                key={`${imageUrl}-${imageRetry}`}
                 src={imageUrl}
                 alt="Satellite"
                 className="w-full h-auto"
                 onLoad={() => { setImageLoading(false); setImageLoadError(null); }}
                 onError={async () => {
+                  if (imageRetry < 1) {
+                    setImageRetry((value) => value + 1);
+                    return;
+                  }
                   const message = await describeImageLoadFailure();
                   setImageLoading(false);
                   setImageLoadError(message);
