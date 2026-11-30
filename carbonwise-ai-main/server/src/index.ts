@@ -22,7 +22,9 @@ const allowedOrigins = [
   process.env.CLIENT_URL,
   'https://carbonwise-ai-ashy.vercel.app',
   'https://carbonwise-ai-git-main-harsh160311s-projects.vercel.app',
+  'https://carbonwise-nppkhs86b-sunderganesh7s-projects.vercel.app',
   'http://localhost:5173',
+  'http://127.0.0.1:5173',
 ].filter(Boolean) as string[];
 
 app.use(cors({
