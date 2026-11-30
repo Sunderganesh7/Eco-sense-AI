@@ -22,6 +22,7 @@ from backend.database.schemas import (
     AnalysisDocument, AnalysisStatus, FullAnalysisResponse,
     AnalysisSummaryResponse, APIResponse, UserDocument,
 )
+from backend.database.document_store import insert_doc, save_doc, get_doc, list_docs
 from backend.routers.auth import get_current_user, security, decode_token, get_user_by_id
 from backend.services.detection_service import detect_trees
 from backend.services.aqi_service import analyze_environment
@@ -96,6 +97,7 @@ async def upload_and_analyse(
 
     # Create pending analysis record
     analysis = AnalysisDocument(
+        id=unique_id,
         user_id=str(current_user.id) if current_user else None,
         image_filename=safe_filename,
         original_filename=file.filename or safe_filename,
@@ -104,8 +106,7 @@ async def upload_and_analyse(
         longitude=longitude,
         location_name=location_name,
     )
-    await analysis.insert()
-    analysis_id = str(analysis.id)
+    analysis_id = insert_doc("analyses", analysis)
 
     # Run analysis in background
     background_tasks.add_task(
@@ -131,15 +132,15 @@ async def _run_full_analysis(
     user_id: Optional[str],
 ):
     """
-    Background task: runs the full AI pipeline and updates the DB record.
+    Background task: runs the full AI pipeline and updates the store record.
     Order: YOLO detection → health → AQI → green cover → heatmap → NDVI
     """
-    from beanie import PydanticObjectId
-
     try:
-        analysis = await AnalysisDocument.get(PydanticObjectId(analysis_id))
+        analysis = get_doc("analyses", analysis_id, AnalysisDocument)
+        if not analysis:
+            return
         analysis.status = AnalysisStatus.PROCESSING
-        await analysis.save()
+        save_doc("analyses", analysis)
 
         # 1️⃣ Tree detection + health classification
         det = detect_trees(image_path, output_dir)
@@ -183,7 +184,6 @@ async def _run_full_analysis(
         analysis.completed_at = datetime.utcnow()
         analysis.tree_count = tree_count
         analysis.detections = detections
-        analysis.health_summary = {k: v for k, v in health_summary.items()}
         analysis.tree_health_summary = health_summary
         analysis.aqi_score = aqi_result["aqi_value"]
         analysis.aqi_category = aqi_result["aqi_category"]
@@ -205,25 +205,18 @@ async def _run_full_analysis(
         analysis.yolo_output_path = det.get("output_image_path")
         analysis.heatmap_path = heatmap_path
         analysis.green_cover_path = gc_result.get("green_image_path")
-        await analysis.save()
-
-        # Update user stats
-        if user_id:
-            user = await UserDocument.get(PydanticObjectId(user_id))
-            if user:
-                user.total_analyses += 1
-                await user.save()
+        save_doc("analyses", analysis)
 
         logger.info(f"✅ Analysis {analysis_id} completed. Trees: {tree_count}")
 
     except Exception as e:
         logger.error(f"❌ Analysis {analysis_id} failed: {e}", exc_info=True)
         try:
-            from beanie import PydanticObjectId as OID
-            analysis = await AnalysisDocument.get(OID(analysis_id))
-            analysis.status = AnalysisStatus.FAILED
-            analysis.error_message = str(e)
-            await analysis.save()
+            analysis = get_doc("analyses", analysis_id, AnalysisDocument)
+            if analysis:
+                analysis.status = AnalysisStatus.FAILED
+                analysis.error_message = str(e)
+                save_doc("analyses", analysis)
         except Exception:
             pass
 
@@ -234,12 +227,7 @@ async def _run_full_analysis(
 @router.get("/{analysis_id}")
 async def get_analysis(analysis_id: str):
     """Get full analysis result by ID. Poll until status=completed."""
-    try:
-        from beanie import PydanticObjectId
-        analysis = await AnalysisDocument.get(PydanticObjectId(analysis_id))
-    except Exception:
-        raise HTTPException(status_code=404, detail="Analysis not found.")
-
+    analysis = get_doc("analyses", analysis_id, AnalysisDocument)
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found.")
 
@@ -288,17 +276,11 @@ async def list_analyses(
 ):
     """List recent analyses with pagination."""
     skip = (page - 1) * limit
-    query = AnalysisDocument.find_all()
-
+    all_items = list_docs("analyses", AnalysisDocument)
     if status_filter:
-        try:
-            sf = AnalysisStatus(status_filter)
-            query = AnalysisDocument.find(AnalysisDocument.status == sf)
-        except ValueError:
-            pass
-
-    total = await query.count()
-    items = await query.sort(-AnalysisDocument.created_at).skip(skip).limit(limit).to_list()
+        all_items = [a for a in all_items if str(a.status.value if hasattr(a.status, "value") else a.status) == status_filter]
+    total = len(all_items)
+    items = all_items[skip:skip + limit]
 
     return {
         "total": total,

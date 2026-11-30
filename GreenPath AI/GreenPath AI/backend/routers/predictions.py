@@ -6,6 +6,7 @@ ML-based predictive analytics endpoints.
 import logging
 from fastapi import APIRouter, HTTPException
 from backend.database.schemas import PredictionRequest, PredictionDocument, APIResponse
+from backend.database.document_store import insert_doc, list_docs
 from backend.services.prediction_service import generate_predictions
 
 logger = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ async def create_prediction(body: PredictionRequest):
             aqi_r2_score=result["model_metrics"].get("aqi_r2", 0.0),
             carbon_r2_score=result["model_metrics"].get("carbon_r2", 0.0),
         )
-        await doc.insert()
+        insert_doc("predictions", doc)
 
         return {
             "success": True,
@@ -61,9 +62,7 @@ async def create_prediction(body: PredictionRequest):
 @router.get("/history")
 async def prediction_history(limit: int = 10):
     """Return recent prediction records."""
-    docs = await PredictionDocument.find_all().sort(
-        -PredictionDocument.created_at
-    ).limit(limit).to_list()
+    docs = list_docs("predictions", PredictionDocument)[:limit]
     return [
         {
             "id": str(d.id),
@@ -90,19 +89,19 @@ async def dashboard_stats():
     - Monthly trends
     """
     from backend.database.schemas import AnalysisDocument, ReportDocument, AnalysisStatus
-    import calendar
-    from datetime import datetime
 
-    analyses = await AnalysisDocument.find(
-        AnalysisDocument.status == AnalysisStatus.COMPLETED
-    ).to_list()
+    analyses = list_docs(
+        "analyses",
+        AnalysisDocument,
+        predicate=lambda r: str(r.get("status")) == AnalysisStatus.COMPLETED.value,
+    )
 
     total = len(analyses)
     total_trees = sum(a.tree_count for a in analyses)
     avg_green = round(sum(a.green_cover_percent for a in analyses) / max(total, 1), 2)
     avg_aqi = round(sum(a.aqi_score for a in analyses) / max(total, 1), 1)
     total_co2 = round(sum(a.co2_absorption_kg for a in analyses), 1)
-    total_reports = await ReportDocument.find_all().count()
+    total_reports = len(list_docs("reports", ReportDocument))
 
     # Monthly aggregation (last 6 months)
     monthly_trees: dict = {}
@@ -125,9 +124,7 @@ async def dashboard_stats():
             zone_health[label] = zone_health.get(label, 0) + 1
 
     # Recent 5 analyses
-    recent = await AnalysisDocument.find(
-        AnalysisDocument.status == AnalysisStatus.COMPLETED
-    ).sort(-AnalysisDocument.created_at).limit(5).to_list()
+    recent = analyses[:5]
 
     return {
         "total_analyses": total,

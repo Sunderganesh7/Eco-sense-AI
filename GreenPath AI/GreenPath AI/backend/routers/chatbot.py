@@ -13,8 +13,9 @@ from backend.config import settings
 from backend.database.schemas import (
     ChatRequest, ChatHistoryDocument, ChatMessage, UserDocument
 )
+from backend.database.document_store import find_one_doc, insert_doc, save_doc
 from backend.services.chatbot_service import get_chatbot_response
-from backend.routers.auth import get_current_user
+from backend.routers.analysis import get_optional_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chatbot", tags=["Chatbot"])
@@ -26,7 +27,7 @@ router = APIRouter(prefix="/chatbot", tags=["Chatbot"])
 @router.post("/chat")
 async def chat(
     body: ChatRequest,
-    current_user: Optional[UserDocument] = None,
+    current_user: Optional[UserDocument] = Depends(get_optional_user),
 ):
     """
     Send a message to the GreenPath AI assistant.
@@ -35,16 +36,19 @@ async def chat(
     session_id = body.session_id or uuid.uuid4().hex
 
     # Load or create conversation session
-    history_doc = await ChatHistoryDocument.find_one(
-        ChatHistoryDocument.session_id == session_id
+    history_doc = find_one_doc(
+        "chat_histories",
+        ChatHistoryDocument,
+        lambda r: r.get("session_id") == session_id,
     )
 
     if not history_doc:
         history_doc = ChatHistoryDocument(
+            id=session_id,
             user_id=str(current_user.id) if current_user else None,
             session_id=session_id,
         )
-        await history_doc.insert()
+        insert_doc("chat_histories", history_doc)
 
     # Build message history for context
     history = [
@@ -76,7 +80,7 @@ async def chat(
     )
     history_doc.message_count = len(history_doc.messages)
     history_doc.updated_at = datetime.utcnow()
-    await history_doc.save()
+    save_doc("chat_histories", history_doc)
 
     return {
         "success": True,
@@ -92,8 +96,10 @@ async def chat(
 @router.get("/history/{session_id}")
 async def get_chat_history(session_id: str):
     """Get full conversation history for a session."""
-    doc = await ChatHistoryDocument.find_one(
-        ChatHistoryDocument.session_id == session_id
+    doc = find_one_doc(
+        "chat_histories",
+        ChatHistoryDocument,
+        lambda r: r.get("session_id") == session_id,
     )
     if not doc:
         raise HTTPException(status_code=404, detail="Session not found.")
@@ -116,12 +122,14 @@ async def get_chat_history(session_id: str):
 @router.delete("/history/{session_id}")
 async def clear_chat(session_id: str):
     """Clear a chat session's message history."""
-    doc = await ChatHistoryDocument.find_one(
-        ChatHistoryDocument.session_id == session_id
+    doc = find_one_doc(
+        "chat_histories",
+        ChatHistoryDocument,
+        lambda r: r.get("session_id") == session_id,
     )
     if doc:
         doc.messages = []
         doc.message_count = 0
         doc.updated_at = datetime.utcnow()
-        await doc.save()
+        save_doc("chat_histories", doc)
     return {"success": True, "message": "Chat history cleared."}

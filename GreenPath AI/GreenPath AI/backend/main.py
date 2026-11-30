@@ -32,6 +32,7 @@ from backend.routers.reports import router as reports_router
 from backend.routers.chatbot import router as chatbot_router
 from backend.routers.map_routes import router as map_router
 from backend.routers.training import router as training_router
+from backend.routers.tree_species import router as tree_species_router
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -168,6 +169,7 @@ app.include_router(reports_router, prefix=API_PREFIX)
 app.include_router(chatbot_router, prefix=API_PREFIX)
 app.include_router(map_router, prefix=API_PREFIX)
 app.include_router(training_router, prefix=API_PREFIX)
+app.include_router(tree_species_router)
 
 
 # ================================================================

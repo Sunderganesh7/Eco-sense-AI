@@ -13,6 +13,7 @@ from backend.database.schemas import (
     ReportDocument, AnalysisDocument, AnalysisStatus,
     UserDocument, APIResponse,
 )
+from backend.database.document_store import insert_doc, save_doc, get_doc, list_docs, delete_doc
 from backend.services.report_service import generate_environmental_report
 from backend.services.prediction_service import generate_predictions
 from backend.services.recommendation_service import get_ai_recommendations
@@ -34,12 +35,9 @@ async def generate_report(
     current_user: UserDocument = Depends(get_current_user),
 ):
     """Generate a full PDF report for a completed analysis."""
-    from beanie import PydanticObjectId
-
     # Fetch analysis
-    try:
-        analysis = await AnalysisDocument.get(PydanticObjectId(analysis_id))
-    except Exception:
+    analysis = get_doc("analyses", analysis_id, AnalysisDocument)
+    if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found.")
 
     if not analysis or analysis.status != AnalysisStatus.COMPLETED:
@@ -48,29 +46,13 @@ async def generate_report(
             detail="Analysis must be completed before generating a report.",
         )
 
-    # Build data dicts for PDF
-    analysis_data = {
-        "tree_count": analysis.tree_count,
-        "green_cover_percent": analysis.green_cover_percent,
-        "aqi_score": analysis.aqi_score,
-        "aqi_category": analysis.aqi_category,
-        "co2_absorption_kg": analysis.co2_absorption_kg,
-        "eco_index": analysis.eco_index,
-        "heat_reduction_celsius": analysis.heat_reduction_celsius,
-        "cooling_level": analysis.cooling_level,
-        "tree_health_summary": analysis.tree_health_summary,
-        "ndvi_mean": analysis.ndvi_mean,
-    }
-
-    # Generate predictions
+    # Generate predictions & recommendations for PDF
     prediction_data = generate_predictions(
         tree_count=analysis.tree_count,
         green_cover=analysis.green_cover_percent,
         aqi_score=analysis.aqi_score,
         current_temp=35.0,
     )
-
-    # Generate recommendations
     recommendation_data = get_ai_recommendations(
         tree_count=analysis.tree_count,
         green_cover=analysis.green_cover_percent,
@@ -79,12 +61,35 @@ async def generate_report(
         zone_distribution=analysis.zone_distribution,
     )
 
+    # Build session_data dict matching generate_environmental_report()
+    session_data = {
+        "tree_count": analysis.tree_count,
+        "green": analysis.green_cover_percent,
+        "non_green": analysis.non_green_percent,
+        "green_cover_percent": analysis.green_cover_percent,
+        "aqi_score": analysis.aqi_score,
+        "aqi_category": analysis.aqi_category,
+        "co2_absorption": analysis.co2_absorption_kg,
+        "co2_absorption_kg": analysis.co2_absorption_kg,
+        "eco_index": analysis.eco_index,
+        "heat_reduction": analysis.heat_reduction_celsius,
+        "heat_reduction_celsius": analysis.heat_reduction_celsius,
+        "cooling_level": analysis.cooling_level,
+        "tree_health_summary": analysis.tree_health_summary,
+        "ndvi_mean": analysis.ndvi_mean,
+        "predictions": prediction_data,
+        "recommendations": recommendation_data,
+        "uploaded_image": analysis.image_filename,
+        "yolo_tree_output_image": os.path.basename(analysis.yolo_output_path) if analysis.yolo_output_path else "",
+        "green_img": os.path.basename(analysis.green_cover_path) if analysis.green_cover_path else "",
+        "non_green_img": "",
+    }
+
     # Generate PDF
     try:
         pdf_path = generate_environmental_report(
-            analysis=analysis_data,
-            predictions=prediction_data,
-            recommendations=recommendation_data,
+            session_data=session_data,
+            impact_records=[],
             output_dir=REPORTS_DIR,
             report_title=f"GreenPath AI Report — {analysis.original_filename}",
         )
@@ -101,11 +106,7 @@ async def generate_report(
         report_filename=os.path.basename(pdf_path),
         file_size_bytes=file_size,
     )
-    await report_doc.insert()
-
-    # Update user report count
-    current_user.total_reports += 1
-    await current_user.save()
+    insert_doc("reports", report_doc)
 
     logger.info(f"📄 Report generated: {pdf_path}")
     return {
@@ -123,13 +124,7 @@ async def generate_report(
 @router.get("/download/{report_id}")
 async def download_report(report_id: str):
     """Download a generated PDF report by ID."""
-    from beanie import PydanticObjectId
-
-    try:
-        report = await ReportDocument.get(PydanticObjectId(report_id))
-    except Exception:
-        raise HTTPException(status_code=404, detail="Report not found.")
-
+    report = get_doc("reports", report_id, ReportDocument)
     if not report:
         raise HTTPException(status_code=404, detail="Report not found.")
 
@@ -138,7 +133,7 @@ async def download_report(report_id: str):
         raise HTTPException(status_code=404, detail="PDF file not found on server.")
 
     report.download_count += 1
-    await report.save()
+    save_doc("reports", report)
 
     return FileResponse(
         path=pdf_path,
@@ -161,11 +156,13 @@ async def list_reports(
     skip = (page - 1) * limit
     user_id = str(current_user.id)
 
-    reports = await ReportDocument.find(
-        ReportDocument.user_id == user_id
-    ).sort(-ReportDocument.created_at).skip(skip).limit(limit).to_list()
-
-    total = await ReportDocument.find(ReportDocument.user_id == user_id).count()
+    all_reports = list_docs(
+        "reports",
+        ReportDocument,
+        predicate=lambda r: str(r.get("user_id")) == user_id,
+    )
+    total = len(all_reports)
+    reports = all_reports[skip:skip + limit]
 
     return {
         "total": total,
@@ -194,11 +191,8 @@ async def delete_report(
     current_user: UserDocument = Depends(get_current_user),
 ):
     """Delete a report and its PDF file."""
-    from beanie import PydanticObjectId
-
-    try:
-        report = await ReportDocument.get(PydanticObjectId(report_id))
-    except Exception:
+    report = get_doc("reports", report_id, ReportDocument)
+    if not report:
         raise HTTPException(status_code=404, detail="Report not found.")
 
     if report.user_id != str(current_user.id):
@@ -208,5 +202,5 @@ async def delete_report(
     if os.path.exists(pdf_path):
         os.remove(pdf_path)
 
-    await report.delete()
+    delete_doc("reports", report_id)
     return APIResponse(success=True, message="Report deleted.")

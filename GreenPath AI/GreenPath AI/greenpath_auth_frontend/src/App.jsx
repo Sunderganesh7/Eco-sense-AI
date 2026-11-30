@@ -15,8 +15,8 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 // Profile Page
 import { UserProfilePage } from './pages/profile/UserProfilePage';
 
-// Platform Overview (authenticated landing page)
-import { PlatformOverviewPage } from './pages/dashboard/PlatformOverviewPage';
+// Original GreenPath AI Dashboard (Platform Overview)
+import { GreenPathDashboardPage } from './pages/dashboard/GreenPathDashboardPage';
 
 // Admin Pages
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -52,7 +52,7 @@ export function App() {
                 path="/dashboard"
                 element={
                   <ProtectedRoute>
-                    <PlatformOverviewPage />
+                    <GreenPathDashboardPage />
                   </ProtectedRoute>
                 }
               />
