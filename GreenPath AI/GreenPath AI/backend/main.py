@@ -142,6 +142,8 @@ async def global_exception_handler(request: Request, exc: Exception):
 # ================================================================
 # STATIC FILE SERVING (output images, uploads)
 # ================================================================
+os.makedirs(settings.UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(settings.OUTPUT_FOLDER, exist_ok=True)
 app.mount(
     "/uploads",
     StaticFiles(directory=settings.UPLOAD_FOLDER),
@@ -221,7 +223,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "backend.main:app",
         host="0.0.0.0",
-        port=8000,
+        port=int(os.environ.get("PORT", 8000)),
         reload=settings.DEBUG,
         log_level="debug" if settings.DEBUG else "info",
         workers=1,
