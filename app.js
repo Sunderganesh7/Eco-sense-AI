@@ -9,7 +9,17 @@ import './env.js';
     'use strict';
 
     const CARBONWISE_URL = (window.ENV && window.ENV.VITE_CARBONWISE_URL)
-        || 'http://localhost:5173';
+        || 'https://carbonwise-git-main-sunderganesh7s-projects.vercel.app';
+
+    function getCarbonWiseTargetUrl() {
+        try {
+            const target = new URL(CARBONWISE_URL);
+            target.searchParams.set('portal', window.location.origin);
+            return target.toString();
+        } catch (e) {
+            return CARBONWISE_URL;
+        }
+    }
 
     const navItemDashboard = document.getElementById('nav-item-dashboard');
     const navItemCarbonwise = document.getElementById('nav-item-carbonwise');
@@ -20,7 +30,7 @@ import './env.js';
      * Navigate directly to standalone CarbonWise AI
      */
     function openCarbonWise() {
-        window.location.href = CARBONWISE_URL;
+        window.location.href = getCarbonWiseTargetUrl();
     }
 
     /**
@@ -52,7 +62,7 @@ import './env.js';
     }
 
     if (navItemCarbonwise) {
-        navItemCarbonwise.href = CARBONWISE_URL;
+        navItemCarbonwise.href = getCarbonWiseTargetUrl();
         navItemCarbonwise.addEventListener('click', function (e) {
             e.preventDefault();
             openCarbonWise();

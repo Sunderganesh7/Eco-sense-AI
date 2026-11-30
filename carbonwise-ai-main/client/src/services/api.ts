@@ -1,6 +1,13 @@
 import type { CarbonInput, FootprintResponse, Challenge } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
+const defaultApiUrl = import.meta.env.DEV
+  ? '/api'
+  : 'https://eco-sense-ai-l1vg.onrender.com/api';
+const normalizedBase = (rawApiUrl || defaultApiUrl).replace(/\/+$/, '');
+const API_URL = normalizedBase.endsWith('/api')
+  ? normalizedBase
+  : `${normalizedBase}/api`;
 
 async function request<T>(
   endpoint: string,

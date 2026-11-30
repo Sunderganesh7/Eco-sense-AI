@@ -26,13 +26,72 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
+const PORTAL_STORAGE_KEY = 'ecosense_main_portal_url';
+
+function isSafeHttpUrl(candidate: string): string | null {
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.origin + (parsed.pathname === '/' ? '' : parsed.pathname);
+    }
+  } catch {
+    // Ignore invalid URLs
+  }
+  return null;
+}
+
+function resolveMainPortalUrl(): string {
+  const configuredPortalUrl = import.meta.env.VITE_MAIN_PORTAL_URL?.trim();
+  if (configuredPortalUrl) {
+    const valid = isSafeHttpUrl(configuredPortalUrl);
+    if (valid) return valid;
+  }
+
+  if (typeof window !== 'undefined') {
+    const portalParam = new URLSearchParams(window.location.search).get('portal')?.trim();
+    if (portalParam) {
+      const validParam = isSafeHttpUrl(portalParam);
+      if (validParam) {
+        try {
+          window.sessionStorage.setItem(PORTAL_STORAGE_KEY, validParam);
+        } catch {
+          // Ignore storage errors
+        }
+        return validParam;
+      }
+    }
+
+    if (document.referrer) {
+      const validReferrer = isSafeHttpUrl(document.referrer);
+      if (validReferrer && !validReferrer.startsWith(window.location.origin)) {
+        try {
+          window.sessionStorage.setItem(PORTAL_STORAGE_KEY, validReferrer);
+        } catch {
+          // Ignore storage errors
+        }
+        return validReferrer;
+      }
+    }
+
+    try {
+      const stored = window.sessionStorage.getItem(PORTAL_STORAGE_KEY);
+      if (stored) {
+        const validStored = isSafeHttpUrl(stored);
+        if (validStored) return validStored;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  return import.meta.env.DEV
+    ? 'http://localhost:8000'
+    : 'https://eco-sense-k6s3lgepm-sunderganesh7s-projects.vercel.app';
+}
+
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const location = useLocation();
-  const configuredPortalUrl = import.meta.env.VITE_MAIN_PORTAL_URL?.trim();
-  const mainPortalUrl =
-    configuredPortalUrl && !/\.vercel\.app/i.test(configuredPortalUrl)
-      ? configuredPortalUrl
-      : 'http://localhost:8000';
+  const mainPortalUrl = resolveMainPortalUrl();
 
   const sidebarContent = (
     <aside className="w-[260px] shrink-0 flex flex-col border-r border-[#386858] bg-[#164B3C] relative overflow-hidden h-full select-none shadow-sm">
