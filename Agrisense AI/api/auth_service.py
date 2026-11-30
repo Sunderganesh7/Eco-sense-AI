@@ -18,7 +18,7 @@ JWT_EXPIRY_DAYS = 30
 
 # Demo User Configuration (Database-free public demonstration credentials)
 DEMO_EMAIL = os.environ.get("DEMO_EMAIL", "admin@capportal.gov.in").strip().lower()
-DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "AgriDemo2026")
 DEMO_NAME = os.environ.get("DEMO_NAME", "Sunderganesh")
 DEMO_PHONE = os.environ.get("DEMO_PHONE", "+91 98765 43210")
 DEMO_USER_ID = int(os.environ.get("DEMO_USER_ID", "-1"))

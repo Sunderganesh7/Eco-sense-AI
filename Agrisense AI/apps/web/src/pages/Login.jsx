@@ -55,14 +55,21 @@ export default function Login() {
     return () => { active = false }
   }, [])
 
-  const handleQuickDemo = (e) => {
+  const handleQuickDemo = async (e) => {
     e.preventDefault()
-    setForm(prev => ({
-      ...prev,
-      email: 'admin@capportal.gov.in',
-      password: 'admin123',
-    }))
     if (error) setError('')
+    const demoEmail = 'admin@capportal.gov.in'
+    const demoPassword = 'AgriDemo2026'
+    setForm(prev => ({ ...prev, email: demoEmail, password: demoPassword }))
+    setLoading(true)
+    try {
+      await login(demoEmail, demoPassword)
+      navigate('/')
+    } catch (err) {
+      setError(err.message || 'Demo login failed')
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
