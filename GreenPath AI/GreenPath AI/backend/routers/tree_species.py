@@ -7,12 +7,14 @@ YOLOv8 tree_species.pt inference, botanical info, and response format.
 import os
 import uuid
 import shutil
+import asyncio
 import logging
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
 
 from backend.config import settings
 from backend.services.tree_species_service import detect_tree_species
+from backend.services.inference_lock import get_inference_semaphore
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Tree Species"])
@@ -53,12 +55,19 @@ async def api_detect_tree_species(image: UploadFile = File(...)):
         with open(image_path, "wb") as f:
             shutil.copyfileobj(image.file, f)
 
-        results = detect_tree_species(image_path, settings.OUTPUT_FOLDER)
+        async with get_inference_semaphore():
+            results = await asyncio.to_thread(
+                detect_tree_species, image_path, settings.OUTPUT_FOLDER
+            )
         results["uploaded_image_url"] = f"/uploads/{safe_filename}"
         return JSONResponse(status_code=200, content=results)
     except FileNotFoundError as e:
+        if os.path.exists(image_path):
+            os.remove(image_path)
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
+        if os.path.exists(image_path):
+            os.remove(image_path)
         logger.error(f"Tree species inference failure: {e}", exc_info=True)
         return JSONResponse(
             status_code=500,

@@ -6,6 +6,7 @@ Core image analysis endpoints: upload, analyse, history, compare.
 import os
 import uuid
 import shutil
+import asyncio
 import logging
 from datetime import datetime
 from typing import Optional
@@ -32,6 +33,7 @@ from backend.services.ndvi_service import calculate_ndvi
 from backend.services.distribution_service import (
     calculate_tree_distribution, classify_zones,
 )
+from backend.services.inference_lock import get_inference_semaphore
 
 
 async def get_optional_user(
@@ -125,6 +127,42 @@ async def upload_and_analyse(
     }
 
 
+def _execute_pipeline_sync(image_path: str, output_dir: str) -> dict:
+    """
+    Synchronous CPU-bound AI pipeline executed off the asyncio event loop
+    via asyncio.to_thread() so /health, /auth/*, and polling remain responsive.
+    """
+    det = detect_trees(image_path, output_dir)
+    tree_count = det["tree_count"]
+    detections = det["detections"]
+    health_summary = det["health_summary"]
+
+    aqi_result = analyze_environment(image_path)
+    gc_result = green_cover_estimation(image_path, output_dir)
+    green_pct = gc_result["green_percent"]
+
+    boxes = [tuple(d.box) for d in detections]
+    heatmap_path = create_tree_heatmap(image_path, boxes, output_dir)
+    ndvi_result = calculate_ndvi(image_path, output_dir)
+
+    dist = calculate_tree_distribution(image_path, boxes)
+    zone_classes = classify_zones(dist, green_pct)
+
+    return {
+        "det": det,
+        "tree_count": tree_count,
+        "detections": detections,
+        "health_summary": health_summary,
+        "aqi_result": aqi_result,
+        "gc_result": gc_result,
+        "green_pct": green_pct,
+        "heatmap_path": heatmap_path,
+        "ndvi_result": ndvi_result,
+        "dist": dist,
+        "zone_classes": zone_classes,
+    }
+
+
 async def _run_full_analysis(
     analysis_id: str,
     image_path: str,
@@ -132,8 +170,8 @@ async def _run_full_analysis(
     user_id: Optional[str],
 ):
     """
-    Background task: runs the full AI pipeline and updates the store record.
-    Order: YOLO detection → health → AQI → green cover → heatmap → NDVI
+    Background task: runs the full AI pipeline in a worker thread with
+    concurrency limited to 1 job at a time so the API event loop never blocks.
     """
     try:
         analysis = get_doc("analyses", analysis_id, AnalysisDocument)
@@ -142,29 +180,20 @@ async def _run_full_analysis(
         analysis.status = AnalysisStatus.PROCESSING
         save_doc("analyses", analysis)
 
-        # 1️⃣ Tree detection + health classification
-        det = detect_trees(image_path, output_dir)
-        tree_count = det["tree_count"]
-        detections = det["detections"]
-        health_summary = det["health_summary"]
+        async with get_inference_semaphore():
+            res = await asyncio.to_thread(_execute_pipeline_sync, image_path, output_dir)
 
-        # 2️⃣ AQI analysis
-        aqi_result = analyze_environment(image_path)
-
-        # 3️⃣ Green cover
-        gc_result = green_cover_estimation(image_path, output_dir)
-        green_pct = gc_result["green_percent"]
-
-        # 4️⃣ Tree heatmap
-        boxes = [tuple(d.box) for d in detections]
-        heatmap_path = create_tree_heatmap(image_path, boxes, output_dir)
-
-        # 5️⃣ NDVI
-        ndvi_result = calculate_ndvi(image_path, output_dir)
-
-        # 6️⃣ Zone distribution + classification
-        dist = calculate_tree_distribution(image_path, boxes)
-        zone_classes = classify_zones(dist, green_pct)
+        det = res["det"]
+        tree_count = res["tree_count"]
+        detections = res["detections"]
+        health_summary = res["health_summary"]
+        aqi_result = res["aqi_result"]
+        gc_result = res["gc_result"]
+        green_pct = res["green_pct"]
+        heatmap_path = res["heatmap_path"]
+        ndvi_result = res["ndvi_result"]
+        dist = res["dist"]
+        zone_classes = res["zone_classes"]
 
         # 7️⃣ Derived metrics
         co2 = round(tree_count * 22.0, 1)
