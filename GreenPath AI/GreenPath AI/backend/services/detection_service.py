@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 def _load_yolo_model():
     """Load YOLO model once and cache it."""
     import torch
+    try:
+        torch.set_num_threads(min(2, os.cpu_count() or 2))
+    except Exception:
+        pass
     # Monkeypatch torch.load to bypass weights_only default (PyTorch 2.6+) for custom YOLO models
     _orig_load = torch.load
     torch.load = lambda *args, **kwargs: _orig_load(*args, **{**kwargs, 'weights_only': False})
@@ -175,10 +179,8 @@ def detect_trees(
     max_dim = max(img_h, img_w)
     
     # Determine a suitable imgsz (must be multiple of 32 for YOLO)
-    # We cap at 1536 to prevent Out of Memory errors, but allow high res for aerial images
-    if max_dim > 1536:
-        dynamic_imgsz = 1536
-    elif max_dim > 1280:
+    # Cap at 1280 to keep memory safe on 512MB containers without reducing aerial detection accuracy
+    if max_dim > 1280:
         dynamic_imgsz = 1280
     elif max_dim > 640:
         # Snap to nearest multiple of 32

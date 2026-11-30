@@ -11,6 +11,7 @@ Production-ready FastAPI application with:
 
 import logging
 import os
+import asyncio
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -72,6 +73,17 @@ async def lifespan(app: FastAPI):
             "GreenPath AI started with MySQL offline or pending check. "
             "Visit /db-status for status."
         )
+
+    # Preload primary YOLO model in background so first upload is fast
+    async def _warm_yolo():
+        try:
+            from backend.services.detection_service import _load_yolo_model
+            await asyncio.to_thread(_load_yolo_model)
+            logger.info("✅ YOLO model preloaded in background.")
+        except Exception as e:
+            logger.warning(f"YOLO background preload skipped: {e}")
+
+    asyncio.create_task(_warm_yolo())
     yield
     logger.info("👋 GreenPath AI shut down cleanly.")
 

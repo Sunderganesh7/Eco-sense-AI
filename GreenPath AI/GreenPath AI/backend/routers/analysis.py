@@ -127,22 +127,34 @@ async def upload_and_analyse(
     }
 
 
-def _execute_pipeline_sync(image_path: str, output_dir: str) -> dict:
+def _execute_pipeline_sync(image_path: str, output_dir: str, progress_cb=None) -> dict:
     """
     Synchronous CPU-bound AI pipeline executed off the asyncio event loop
     via asyncio.to_thread() so /health, /auth/*, and polling remain responsive.
     """
+    if progress_cb:
+        progress_cb(15, "Detecting trees using YOLO...")
     det = detect_trees(image_path, output_dir)
     tree_count = det["tree_count"]
     detections = det["detections"]
     health_summary = det["health_summary"]
 
+    if progress_cb:
+        progress_cb(55, "Analyzing air quality & environment...")
     aqi_result = analyze_environment(image_path)
+
+    if progress_cb:
+        progress_cb(65, "Calculating green cover...")
     gc_result = green_cover_estimation(image_path, output_dir)
     green_pct = gc_result["green_percent"]
 
+    if progress_cb:
+        progress_cb(75, "Generating density heatmap...")
     boxes = [tuple(d.box) for d in detections]
     heatmap_path = create_tree_heatmap(image_path, boxes, output_dir)
+
+    if progress_cb:
+        progress_cb(85, "Computing NDVI & spatial zones...")
     ndvi_result = calculate_ndvi(image_path, output_dir)
 
     dist = calculate_tree_distribution(image_path, boxes)
@@ -178,10 +190,17 @@ async def _run_full_analysis(
         if not analysis:
             return
         analysis.status = AnalysisStatus.PROCESSING
+        analysis.progress_percent = 10
+        analysis.progress_message = "Preparing environmental analysis..."
         save_doc("analyses", analysis)
 
+        def _update_progress(pct: int, msg: str):
+            analysis.progress_percent = pct
+            analysis.progress_message = msg
+            save_doc("analyses", analysis)
+
         async with get_inference_semaphore():
-            res = await asyncio.to_thread(_execute_pipeline_sync, image_path, output_dir)
+            res = await asyncio.to_thread(_execute_pipeline_sync, image_path, output_dir, _update_progress)
 
         det = res["det"]
         tree_count = res["tree_count"]
@@ -234,6 +253,8 @@ async def _run_full_analysis(
         analysis.yolo_output_path = det.get("output_image_path")
         analysis.heatmap_path = heatmap_path
         analysis.green_cover_path = gc_result.get("green_image_path")
+        analysis.progress_percent = 100
+        analysis.progress_message = "Analysis completed."
         save_doc("analyses", analysis)
 
         logger.info(f"✅ Analysis {analysis_id} completed. Trees: {tree_count}")
@@ -290,6 +311,8 @@ async def get_analysis(analysis_id: str):
         "location_name": analysis.location_name,
         "created_at": analysis.created_at,
         "completed_at": analysis.completed_at,
+        "progress_percent": analysis.progress_percent,
+        "progress_message": analysis.progress_message,
         "error_message": analysis.error_message,
     }
 

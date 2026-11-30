@@ -91,6 +91,8 @@ class AnalysisDocument(BaseModel):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     location_name: Optional[str] = None
+    progress_percent: int = 0
+    progress_message: str = ""
     error_message: Optional[str] = None
 
 

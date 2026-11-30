@@ -59,8 +59,10 @@ export const GreenPathDashboardPage = () => {
 
   // ── Main Image Analysis State ──
   const overviewFileRef = useRef(null);
+  const [lastOverviewFile, setLastOverviewFile] = useState(null);
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
   const [analysisStatusText, setAnalysisStatusText] = useState('');
   const [analysisError, setAnalysisError] = useState(null);
   const [analysis, setAnalysis] = useState(null);
@@ -144,12 +146,45 @@ export const GreenPathDashboardPage = () => {
     }
   };
 
+  // ── Resilient fetch with timeout & cold-start retry ──
+  const fetchWithRetry = async (url, options = {}, { retries = 2, timeoutMs = 45000, onRetry } = {}) => {
+    let lastErr;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timer);
+        if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < retries) {
+          if (onRetry) onRetry(attempt + 1);
+          await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+          continue;
+        }
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        lastErr = err;
+        if (attempt < retries) {
+          if (onRetry) onRetry(attempt + 1);
+          await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+          continue;
+        }
+      }
+    }
+    if (lastErr?.name === 'AbortError') {
+      throw new Error('Request timed out while waiting for the backend server. Please retry.');
+    }
+    throw new Error('Unable to reach the GreenPath analysis server (cold start or network interruption). Please retry.');
+  };
+
   // ── Upload & Poll Analysis ──
   const handleOverviewFileUpload = async (file) => {
-    if (!file) return;
+    if (!file || isAnalyzing) return;
+    setLastOverviewFile(file);
     setAnalysisError(null);
     setIsAnalyzing(true);
-    setAnalysisStatusText('Uploading aerial/satellite image to Environmental Intelligence Core...');
+    setAnalysisProgress(5);
+    setAnalysisStatusText('Uploading image...');
     setUploadedPreviewUrl(URL.createObjectURL(file));
 
     try {
@@ -157,11 +192,19 @@ export const GreenPathDashboardPage = () => {
       const formData = new FormData();
       formData.append('file', file);
 
-      const uploadRes = await fetch(`${API_BASE}/analysis/upload`, {
-        method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
-      });
+      const uploadRes = await fetchWithRetry(
+        `${API_BASE}/analysis/upload`,
+        {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        },
+        {
+          retries: 2,
+          timeoutMs: 60000,
+          onRetry: (n) => setAnalysisStatusText(`Waking up GreenPath analysis server (attempt ${n + 1})...`),
+        }
+      );
 
       const uploadData = await uploadRes.json().catch(() => ({}));
       if (!uploadRes.ok) {
@@ -173,27 +216,63 @@ export const GreenPathDashboardPage = () => {
         throw new Error('Backend did not return an analysis_id.');
       }
 
-      setAnalysisStatusText('Running YOLOv8 Canopy Detection, NDVI, Green Cover & AQI models...');
+      setAnalysisProgress(10);
+      setAnalysisStatusText('Image uploaded successfully. Preparing environmental analysis...');
 
-      // Poll GET /analysis/{analysisId}
+      // Adaptive polling GET /analysis/{analysisId}
       let completed = null;
-      for (let attempt = 0; attempt < 45; attempt++) {
-        await new Promise((r) => setTimeout(r, 2000));
-        const pollRes = await fetch(`${API_BASE}/analysis/${analysisId}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        const pollData = await pollRes.json().catch(() => ({}));
-        if (pollData.status === 'completed') {
-          completed = pollData;
-          break;
-        }
-        if (pollData.status === 'failed') {
-          throw new Error(pollData.error_message || 'Analysis processing failed.');
+      let consecutiveErrors = 0;
+      const maxWaitMs = 150000;
+      const startTs = Date.now();
+      let pollCount = 0;
+
+      while (Date.now() - startTs < maxWaitMs) {
+        const delayMs = pollCount < 10 ? 1500 : 2500;
+        await new Promise((r) => setTimeout(r, delayMs));
+        pollCount += 1;
+
+        try {
+          const pollRes = await fetchWithRetry(
+            `${API_BASE}/analysis/${analysisId}`,
+            { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+            { retries: 1, timeoutMs: 15000 }
+          );
+          if (!pollRes.ok) {
+            consecutiveErrors += 1;
+            if (consecutiveErrors >= 4) {
+              throw new Error(`Analysis status check failed (HTTP ${pollRes.status}).`);
+            }
+            continue;
+          }
+          consecutiveErrors = 0;
+          const pollData = await pollRes.json().catch(() => ({}));
+
+          if (typeof pollData.progress_percent === 'number' && pollData.progress_percent > 0) {
+            setAnalysisProgress(pollData.progress_percent);
+          }
+          if (pollData.progress_message) {
+            setAnalysisStatusText(pollData.progress_message);
+          }
+
+          if (pollData.status === 'completed') {
+            setAnalysisProgress(100);
+            setAnalysisStatusText('Analysis completed.');
+            completed = pollData;
+            break;
+          }
+          if (pollData.status === 'failed') {
+            throw new Error(pollData.error_message || 'Analysis processing failed.');
+          }
+        } catch (pollErr) {
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= 4) {
+            throw pollErr;
+          }
         }
       }
 
       if (!completed) {
-        throw new Error('Analysis timed out. Please try again.');
+        throw new Error('Analysis timed out on the server. Please retry.');
       }
 
       setAnalysis(completed);
@@ -202,6 +281,7 @@ export const GreenPathDashboardPage = () => {
     } finally {
       setIsAnalyzing(false);
       setAnalysisStatusText('');
+      setAnalysisProgress(0);
     }
   };
 
@@ -646,9 +726,19 @@ export const GreenPathDashboardPage = () => {
               {analysisError && (
                 <div
                   className="auth-alert error"
-                  style={{ marginBottom: '16px', textAlign: 'left' }}
+                  style={{ marginBottom: '16px', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}
                 >
-                  ⚠️ {analysisError}
+                  <span>⚠️ {analysisError}</span>
+                  {lastOverviewFile && !isAnalyzing && (
+                    <button
+                      type="button"
+                      className="cyber-btn"
+                      style={{ padding: '6px 14px', fontSize: '12px' }}
+                      onClick={() => handleOverviewFileUpload(lastOverviewFile)}
+                    >
+                      Retry Upload
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -665,8 +755,14 @@ export const GreenPathDashboardPage = () => {
                       margin: '0 auto 16px',
                     }}
                   />
-                  <p style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '14px' }}>
+                  <p style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '14px', marginBottom: '12px' }}>
                     {analysisStatusText || 'Analyzing imagery...'}
+                  </p>
+                  <div style={{ maxWidth: '360px', margin: '0 auto', height: '8px', background: 'var(--bg-base)', borderRadius: '999px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                    <div style={{ width: `${analysisProgress}%`, height: '100%', background: 'var(--primary)', transition: 'width 0.35s ease' }} />
+                  </div>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                    {analysisProgress}% complete
                   </p>
                 </div>
               ) : (
