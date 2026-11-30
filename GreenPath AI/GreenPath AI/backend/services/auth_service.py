@@ -4,6 +4,7 @@ JWT token creation, verification, password hashing, and MySQL user management.
 """
 
 import logging
+import os
 import secrets
 from datetime import datetime, timedelta
 from typing import List, Optional
@@ -18,6 +19,40 @@ from backend.database.schemas import UserDocument, UserRole
 logger = logging.getLogger(__name__)
 
 _RUNTIME_JWT_SECRET = settings.JWT_SECRET_KEY or settings.SECRET_KEY or secrets.token_hex(32)
+
+# Non-admin Demo User Configuration (Database-free demonstration access)
+DEMO_USER_ID = "demo-user"
+DEMO_EMAIL = os.environ.get("DEMO_EMAIL", "demo@greenpath.ai").strip().lower()
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "GreenPathDemo2026")
+DEMO_NAME = os.environ.get("DEMO_NAME", "GreenPath Demo Researcher")
+DEMO_ROLE = UserRole.RESEARCHER
+
+
+def get_demo_user_document() -> UserDocument:
+    """Return the restricted non-admin demo user profile."""
+    return UserDocument(
+        id=DEMO_USER_ID,
+        name=DEMO_NAME,
+        email=DEMO_EMAIL,
+        role=DEMO_ROLE,
+        is_active=True,
+        created_at=datetime.utcnow(),
+        total_analyses=0,
+        total_reports=0,
+    )
+
+
+def authenticate_demo_credentials(email: str, password: str) -> Optional[UserDocument]:
+    """
+    Authenticate explicit demo credentials without requiring MySQL.
+    Returns None for all non-demo emails so real users always use MySQL.
+    """
+    clean_email = (email or "").strip().lower()
+    if clean_email != DEMO_EMAIL:
+        return None
+    if not DEMO_PASSWORD or password != DEMO_PASSWORD:
+        raise ValueError("Invalid email or password.")
+    return get_demo_user_document()
 
 
 def _get_jwt_secret() -> str:

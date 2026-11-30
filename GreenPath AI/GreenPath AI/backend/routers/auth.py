@@ -16,9 +16,10 @@ from backend.database.schemas import (
     UserResponse, APIResponse, UserRole,
 )
 from backend.services.auth_service import (
-    authenticate_user, create_user, create_access_token,
+    authenticate_user, authenticate_demo_credentials, create_user, create_access_token,
     create_refresh_token, decode_token, get_user_by_id,
-    get_user_by_email, list_all_users, deactivate_user_by_id,
+    get_user_by_email, get_demo_user_document, list_all_users, deactivate_user_by_id,
+    DEMO_USER_ID,
 )
 from backend.database.schemas import UserDocument
 
@@ -42,6 +43,8 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token.",
         )
+    if payload.get("is_demo") is True and payload.get("sub") == DEMO_USER_ID:
+        return get_demo_user_document()
     user = await get_user_by_id(payload.get("sub"))
     if not user or not user.is_active:
         raise HTTPException(
@@ -96,12 +99,66 @@ async def register(body: UserRegisterRequest):
 
 
 # ================================================================
+# POST /auth/demo-login  (Database-free non-admin demo access)
+# ================================================================
+@router.post("/demo-login", response_model=TokenResponse)
+async def demo_login():
+    """Issue a signed JWT session for the restricted non-admin demo researcher."""
+    demo_user = get_demo_user_document()
+    access_token = create_access_token({"sub": DEMO_USER_ID, "is_demo": True, "role": demo_user.role.value})
+    refresh_token = create_refresh_token({"sub": DEMO_USER_ID, "is_demo": True})
+
+    logger.info(f"Demo user signed in: {demo_user.email}")
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        user={
+            "id": DEMO_USER_ID,
+            "name": demo_user.name,
+            "email": demo_user.email,
+            "role": demo_user.role,
+            "is_demo": True,
+        },
+    )
+
+
+# ================================================================
 # POST /auth/login
 # ================================================================
 @router.post("/login", response_model=TokenResponse)
 async def login(body: UserLoginRequest):
     """Authenticate user and return JWT tokens."""
-    user = await authenticate_user(body.email, body.password)
+    try:
+        demo_user = authenticate_demo_credentials(body.email, body.password)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
+
+    if demo_user:
+        access_token = create_access_token({"sub": DEMO_USER_ID, "is_demo": True, "role": demo_user.role.value})
+        refresh_token = create_refresh_token({"sub": DEMO_USER_ID, "is_demo": True})
+        return TokenResponse(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            user={
+                "id": DEMO_USER_ID,
+                "name": demo_user.name,
+                "email": demo_user.email,
+                "role": demo_user.role,
+                "is_demo": True,
+            },
+        )
+
+    try:
+        user = await authenticate_user(body.email, body.password)
+    except Exception as db_err:
+        logger.error(f"Database error during login: {db_err}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database service is currently offline. Please use Try Demo Login or configure MySQL.",
+        )
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -124,6 +181,12 @@ async def login(body: UserLoginRequest):
             "role": user.role,
         },
     )
+
+
+@router.post("/logout", response_model=APIResponse)
+async def logout():
+    """Acknowledge client logout."""
+    return APIResponse(success=True, message="Logged out successfully.")
 
 
 # ================================================================

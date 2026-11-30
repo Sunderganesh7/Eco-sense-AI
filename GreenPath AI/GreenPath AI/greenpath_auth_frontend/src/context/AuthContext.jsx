@@ -41,6 +41,16 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
+  const demoLogin = async () => {
+    const res = await api.demoLogin();
+    if (res.success && res.data) {
+      localStorage.setItem('greenpath_access_token', res.data.access_token);
+      setToken(res.data.access_token);
+      setUser(res.data.user);
+    }
+    return res;
+  };
+
   const register = async (data) => {
     return await api.register(data);
   };
@@ -76,6 +86,7 @@ export const AuthProvider = ({ children }) => {
         isLoading,
         isAuthenticated: !!user,
         login,
+        demoLogin,
         register,
         logout,
         updateUserData,

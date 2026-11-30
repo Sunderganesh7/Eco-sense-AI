@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { resolveMainPortalUrl } from '../../utils/portal';
 
 export const LoginPage = () => {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
   const mainPortalUrl = resolveMainPortalUrl();
 
@@ -12,7 +12,7 @@ export const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [demoHighlight, setDemoHighlight] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -38,11 +38,21 @@ export const LoginPage = () => {
     }
   };
 
-  const fillDemoCredentials = () => {
-    setEmail('admin@greenpath.ai');
-    setPassword('Admin@GreenPath2024');
-    setDemoHighlight(false);
-    requestAnimationFrame(() => setDemoHighlight(true));
+  const handleDemoLogin = async () => {
+    setError(null);
+    setIsDemoLoading(true);
+    try {
+      const res = await demoLogin();
+      if (res.success) {
+        navigate('/profile');
+      } else {
+        setError(res.message || 'Demo login failed.');
+      }
+    } catch (err) {
+      setError(err.message || 'Unable to connect to Authentication Engine.');
+    } finally {
+      setIsDemoLoading(false);
+    }
   };
 
   return (
@@ -81,7 +91,7 @@ export const LoginPage = () => {
               type="email"
               id="email"
               name="email"
-              className={`form-input${demoHighlight ? ' field-highlight' : ''}`}
+              className="form-input"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -95,7 +105,7 @@ export const LoginPage = () => {
               type="password"
               id="password"
               name="password"
-              className={`form-input${demoHighlight ? ' field-highlight' : ''}`}
+              className="form-input"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -111,12 +121,13 @@ export const LoginPage = () => {
             type="button"
             className="demo-login-btn"
             id="demo-login-btn"
-            onClick={fillDemoCredentials}
+            disabled={isDemoLoading || isSubmitting}
+            onClick={handleDemoLogin}
           >
             <svg className="demo-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7z" />
             </svg>
-            <span>Try Demo Login</span>
+            <span>{isDemoLoading ? 'Signing in to Demo...' : 'Try Demo Login'}</span>
           </button>
         </form>
 

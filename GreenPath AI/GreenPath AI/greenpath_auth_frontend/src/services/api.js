@@ -68,7 +68,8 @@ function normalizeAuthResponse(data) {
     const user = data.user
       ? {
           ...data.user,
-          roles: data.user.roles || (data.user.role ? [data.user.role] : ['User']),
+          roles: data.user.roles || (data.user.role ? [data.user.role] : ['Researcher']),
+          profile: data.user.profile || { full_name: data.user.name || data.user.email },
         }
       : null;
     return {
@@ -92,7 +93,8 @@ function normalizeMeResponse(data) {
       data: {
         user: {
           ...data,
-          roles: data.roles || (data.role ? [data.role] : ['User']),
+          roles: data.roles || (data.role ? [data.role] : ['Researcher']),
+          profile: data.profile || { full_name: data.name || data.email },
         },
       },
     };
@@ -113,6 +115,10 @@ export const api = {
   },
   login: async (body) => {
     const res = await request('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    return normalizeAuthResponse(res);
+  },
+  demoLogin: async () => {
+    const res = await request('/auth/demo-login', { method: 'POST' });
     return normalizeAuthResponse(res);
   },
   logout: () => request('/auth/logout', { method: 'POST' }),
