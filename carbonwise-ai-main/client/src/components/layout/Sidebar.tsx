@@ -41,12 +41,6 @@ function isSafeHttpUrl(candidate: string): string | null {
 }
 
 function resolveMainPortalUrl(): string {
-  const configuredPortalUrl = import.meta.env.VITE_MAIN_PORTAL_URL?.trim();
-  if (configuredPortalUrl) {
-    const valid = isSafeHttpUrl(configuredPortalUrl);
-    if (valid) return valid;
-  }
-
   if (typeof window !== 'undefined') {
     const portalParam = new URLSearchParams(window.location.search).get('portal')?.trim();
     if (portalParam) {
@@ -61,6 +55,16 @@ function resolveMainPortalUrl(): string {
       }
     }
 
+    try {
+      const stored = window.sessionStorage.getItem(PORTAL_STORAGE_KEY);
+      if (stored) {
+        const validStored = isSafeHttpUrl(stored);
+        if (validStored) return validStored;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     if (document.referrer) {
       const validReferrer = isSafeHttpUrl(document.referrer);
       if (validReferrer && !validReferrer.startsWith(window.location.origin)) {
@@ -72,21 +76,17 @@ function resolveMainPortalUrl(): string {
         return validReferrer;
       }
     }
+  }
 
-    try {
-      const stored = window.sessionStorage.getItem(PORTAL_STORAGE_KEY);
-      if (stored) {
-        const validStored = isSafeHttpUrl(stored);
-        if (validStored) return validStored;
-      }
-    } catch {
-      // Ignore storage errors
-    }
+  const configuredPortalUrl = import.meta.env.VITE_MAIN_PORTAL_URL?.trim();
+  if (configuredPortalUrl) {
+    const valid = isSafeHttpUrl(configuredPortalUrl);
+    if (valid) return valid;
   }
 
   return import.meta.env.DEV
     ? 'http://localhost:8000'
-    : 'https://eco-sense-k6s3lgepm-sunderganesh7s-projects.vercel.app';
+    : 'https://eco-sense-ai-zeta.vercel.app';
 }
 
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
