@@ -1,24 +1,49 @@
 """
-GreenPath AI — Authentication Service
-JWT token creation, verification, password hashing, and user management.
+GreenPath AI — Authentication Service (MySQL via PyMySQL)
+JWT token creation, verification, password hashing, and MySQL user management.
 """
 
 import logging
+import secrets
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import List, Optional
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 
 from backend.config import settings
+from backend.database.connection import get_db_cursor
 from backend.database.schemas import UserDocument, UserRole
 
 logger = logging.getLogger(__name__)
 
-# ----------------------------------------------------------------
-# Password hashing context (bcrypt)
-# ----------------------------------------------------------------
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+_RUNTIME_JWT_SECRET = settings.JWT_SECRET_KEY or settings.SECRET_KEY or secrets.token_hex(32)
+
+
+def _get_jwt_secret() -> str:
+    return settings.JWT_SECRET_KEY or settings.SECRET_KEY or _RUNTIME_JWT_SECRET
+
+
+def _normalize_role(role_value: Optional[str]) -> UserRole:
+    val = (role_value or "researcher").strip().lower()
+    if val == "admin":
+        return UserRole.ADMIN
+    if val == "user":
+        return UserRole.USER
+    return UserRole.RESEARCHER
+
+
+def _row_to_user_document(row: dict) -> UserDocument:
+    return UserDocument(
+        id=str(row["id"]),
+        name=row.get("name") or row["email"].split("@")[0],
+        email=row["email"],
+        role=_normalize_role(row.get("role")),
+        is_active=bool(row.get("is_active", 1)),
+        created_at=row.get("created_at") or datetime.utcnow(),
+        total_analyses=int(row.get("total_analyses") or 0),
+        total_reports=int(row.get("total_reports") or 0),
+    )
 
 
 # ================================================================
@@ -27,12 +52,19 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def hash_password(plain_password: str) -> str:
     """Hash a plain-text password using bcrypt."""
-    return pwd_context.hash(plain_password)
+    pw_bytes = plain_password.encode("utf-8")[:72]
+    return bcrypt.hashpw(pw_bytes, bcrypt.gensalt(12)).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain-text password against a bcrypt hash."""
-    return pwd_context.verify(plain_password, hashed_password)
+    if not hashed_password:
+        return False
+    try:
+        pw_bytes = plain_password.encode("utf-8")[:72]
+        return bcrypt.checkpw(pw_bytes, hashed_password.encode("utf-8"))
+    except Exception:
+        return False
 
 
 # ================================================================
@@ -46,7 +78,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
     to_encode.update({"exp": expire, "type": "access"})
-    return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    return jwt.encode(to_encode, _get_jwt_secret(), algorithm=settings.JWT_ALGORITHM)
 
 
 def create_refresh_token(data: dict) -> str:
@@ -54,7 +86,7 @@ def create_refresh_token(data: dict) -> str:
     to_encode = data.copy()
     expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({"exp": expire, "type": "refresh"})
-    return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    return jwt.encode(to_encode, _get_jwt_secret(), algorithm=settings.JWT_ALGORITHM)
 
 
 def decode_token(token: str) -> Optional[dict]:
@@ -62,7 +94,7 @@ def decode_token(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(
             token,
-            settings.JWT_SECRET_KEY,
+            _get_jwt_secret(),
             algorithms=[settings.JWT_ALGORITHM],
         )
         return payload
@@ -72,62 +104,132 @@ def decode_token(token: str) -> Optional[dict]:
 
 
 # ================================================================
-# USER CRUD HELPERS
+# USER CRUD HELPERS (PyMySQL)
 # ================================================================
 
+_USER_SELECT_SQL = """
+    SELECT u.id, u.email, u.password_hash, u.is_active, u.created_at,
+           p.full_name AS name, r.name AS role
+    FROM users u
+    LEFT JOIN user_profiles p ON u.id = p.user_id
+    LEFT JOIN user_roles ur ON u.id = ur.user_id
+    LEFT JOIN roles r ON ur.role_id = r.id
+"""
+
+
 async def get_user_by_email(email: str) -> Optional[UserDocument]:
-    """Fetch a user document by email address."""
-    return await UserDocument.find_one(UserDocument.email == email)
+    """Fetch a user from MySQL by email address."""
+    clean_email = (email or "").strip().lower()
+    if not clean_email:
+        return None
+    with get_db_cursor(commit_on_success=False) as cursor:
+        cursor.execute(f"{_USER_SELECT_SQL} WHERE u.email = %s LIMIT 1", (clean_email,))
+        row = cursor.fetchone()
+    return _row_to_user_document(row) if row else None
 
 
 async def get_user_by_id(user_id: str) -> Optional[UserDocument]:
-    """Fetch a user document by MongoDB ObjectId string."""
+    """Fetch a user from MySQL by numeric user ID."""
     try:
-        from beanie import PydanticObjectId
-        return await UserDocument.get(PydanticObjectId(user_id))
-    except Exception:
+        uid = int(user_id)
+    except (TypeError, ValueError):
         return None
+    with get_db_cursor(commit_on_success=False) as cursor:
+        cursor.execute(f"{_USER_SELECT_SQL} WHERE u.id = %s LIMIT 1", (uid,))
+        row = cursor.fetchone()
+    return _row_to_user_document(row) if row else None
+
+
+async def list_all_users() -> List[UserDocument]:
+    """List all users from MySQL."""
+    with get_db_cursor(commit_on_success=False) as cursor:
+        cursor.execute(f"{_USER_SELECT_SQL} ORDER BY u.id DESC")
+        rows = cursor.fetchall()
+    return [_row_to_user_document(row) for row in rows]
 
 
 async def create_user(
     name: str,
     email: str,
     password: str,
-    role: UserRole = UserRole.USER,
+    role: UserRole = UserRole.RESEARCHER,
 ) -> UserDocument:
-    """Create and persist a new user document."""
-    existing = await get_user_by_email(email)
-    if existing:
-        raise ValueError(f"User with email '{email}' already exists.")
+    """Create and persist a new user in MySQL."""
+    clean_email = (email or "").strip().lower()
+    clean_name = (name or "").strip() or clean_email.split("@")[0]
+    role_title = "Admin" if role == UserRole.ADMIN else "Researcher"
 
-    user = UserDocument(
-        name=name,
-        email=email,
-        hashed_password=hash_password(password),
-        role=role,
-    )
-    await user.insert()
-    logger.info(f"✅ Created user: {email} (role={role})")
-    return user
+    with get_db_cursor(commit_on_success=True) as cursor:
+        cursor.execute("SELECT id FROM users WHERE email = %s LIMIT 1", (clean_email,))
+        if cursor.fetchone():
+            raise ValueError(f"User with email '{clean_email}' already exists.")
+
+        hashed = hash_password(password)
+        now_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute(
+            "INSERT INTO users (email, password_hash, is_active, created_at) VALUES (%s, %s, 1, %s)",
+            (clean_email, hashed, now_str),
+        )
+        user_id = cursor.lastrowid
+
+        cursor.execute("SELECT id FROM roles WHERE LOWER(name) = LOWER(%s) LIMIT 1", (role_title,))
+        role_row = cursor.fetchone()
+        if not role_row:
+            cursor.execute(
+                "INSERT INTO roles (name, description) VALUES (%s, %s)",
+                (role_title, f"{role_title} role"),
+            )
+            role_id = cursor.lastrowid
+        else:
+            role_id = role_row["id"]
+
+        cursor.execute(
+            "INSERT INTO user_roles (user_id, role_id) VALUES (%s, %s)",
+            (user_id, role_id),
+        )
+        cursor.execute(
+            "INSERT INTO user_profiles (user_id, full_name, account_created_date) VALUES (%s, %s, %s)",
+            (user_id, clean_name, now_str),
+        )
+
+    logger.info(f"✅ Created MySQL user: {clean_email} (id={user_id}, role={role})")
+    return await get_user_by_id(str(user_id))
 
 
 async def authenticate_user(email: str, password: str) -> Optional[UserDocument]:
     """
-    Authenticate a user by email + password.
-    Returns the user document on success, None on failure.
+    Authenticate a user against MySQL by email + password.
+    Returns UserDocument on success, None on failure.
     """
-    user = await get_user_by_email(email)
-    if not user:
-        return None
-    if not verify_password(password, user.hashed_password):
-        return None
-    if not user.is_active:
+    clean_email = (email or "").strip().lower()
+    if not clean_email or not password:
         return None
 
-    # Update last login timestamp
-    user.last_login = datetime.utcnow()
-    await user.save()
-    return user
+    with get_db_cursor(commit_on_success=True) as cursor:
+        cursor.execute(f"{_USER_SELECT_SQL} WHERE u.email = %s LIMIT 1", (clean_email,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+        if not bool(row.get("is_active", 1)):
+            return None
+        if not verify_password(password, row.get("password_hash", "")):
+            return None
+
+        now_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute(
+            "UPDATE user_profiles SET last_login_at = %s WHERE user_id = %s",
+            (now_str, row["id"]),
+        )
+
+    return _row_to_user_document(row)
+
+
+async def deactivate_user_by_id(user_id: str) -> bool:
+    """Soft-deactivate a user in MySQL."""
+    uid = int(user_id)
+    with get_db_cursor(commit_on_success=True) as cursor:
+        cursor.execute("UPDATE users SET is_active = 0 WHERE id = %s", (uid,))
+        return cursor.rowcount > 0
 
 
 async def bootstrap_admin() -> None:

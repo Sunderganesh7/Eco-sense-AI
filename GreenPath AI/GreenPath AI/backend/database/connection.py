@@ -61,6 +61,7 @@ def get_db_cursor(commit_on_success: bool = True) -> Generator[Any, None, None]:
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
         autocommit=False,
+        connect_timeout=5,
     )
     try:
         with conn.cursor() as cursor:

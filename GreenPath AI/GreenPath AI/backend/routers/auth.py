@@ -18,7 +18,7 @@ from backend.database.schemas import (
 from backend.services.auth_service import (
     authenticate_user, create_user, create_access_token,
     create_refresh_token, decode_token, get_user_by_id,
-    get_user_by_email,
+    get_user_by_email, list_all_users, deactivate_user_by_id,
 )
 from backend.database.schemas import UserDocument
 
@@ -186,7 +186,7 @@ async def get_me(current_user: UserDocument = Depends(get_current_user)):
 @router.get("/users")
 async def list_users(admin: UserDocument = Depends(get_current_admin)):
     """List all registered users (admin only)."""
-    users = await UserDocument.find_all().to_list()
+    users = await list_all_users()
     return [
         {
             "id": str(u.id),
@@ -197,7 +197,6 @@ async def list_users(admin: UserDocument = Depends(get_current_admin)):
             "total_analyses": u.total_analyses,
             "total_reports": u.total_reports,
             "created_at": u.created_at,
-            "last_login": u.last_login,
         }
         for u in users
     ]
@@ -218,6 +217,5 @@ async def deactivate_user(
     if user.role == UserRole.ADMIN:
         raise HTTPException(status_code=400, detail="Cannot deactivate admin accounts.")
 
-    user.is_active = False
-    await user.save()
+    await deactivate_user_by_id(user_id)
     return APIResponse(success=True, message=f"User {user.email} deactivated.")
