@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/auth.js";
@@ -34,7 +35,8 @@ app.use(cors({
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'https://geoguardian-mu.vercel.app',
-    'https://eco-sense-ai-one.vercel.app'
+    'https://eco-sense-ai-one.vercel.app',
+    'https://eco-sense-ai-zeta.vercel.app'
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
