@@ -10,11 +10,13 @@ import type {
   DocumentDraftResponse
 } from '../types';
 
-// Resolve backend API URL from environment variables or fallback to local backend
+// Resolve backend API URL from environment variables or fallback to production/local backend
 const rawBase = (
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:8002'
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV
+    ? 'http://localhost:8002'
+    : 'https://eco-sense-ai-1-24f8.onrender.com')
 ).replace(/\/+$/, '');
 
 // Ensure API_BASE always ends with '/api' exactly once, preventing duplicate /api/api prefixes
