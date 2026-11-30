@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     # --- YOLO ---
     YOLO_MODEL_PATH: str = "models/best.pt"
     YOLO_CONFIDENCE: float = 0.25
+    YOLO_MAX_IMGSZ: int = 1280
 
     # --- Admin Bootstrap ---
     ADMIN_EMAIL: str = "admin@greenpath.ai"

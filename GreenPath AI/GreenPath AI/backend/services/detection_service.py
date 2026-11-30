@@ -8,6 +8,7 @@ Upgraded version of yolo_tree_detection.py with:
 """
 
 import os
+import gc
 import logging
 import functools
 from typing import List, Tuple, Dict
@@ -179,14 +180,15 @@ def detect_trees(
     max_dim = max(img_h, img_w)
     
     # Determine a suitable imgsz (must be multiple of 32 for YOLO)
-    # Cap at 1280 to keep memory safe on 512MB containers without reducing aerial detection accuracy
-    if max_dim > 1280:
-        dynamic_imgsz = 1280
+    # Configurable via YOLO_MAX_IMGSZ (defaults to 1280; set e.g. 640 or 800 on constrained hosts)
+    max_imgsz = max(320, ((int(getattr(settings, 'YOLO_MAX_IMGSZ', 1280)) + 31) // 32) * 32)
+    if max_dim > max_imgsz:
+        dynamic_imgsz = max_imgsz
     elif max_dim > 640:
         # Snap to nearest multiple of 32
-        dynamic_imgsz = ((max_dim + 31) // 32) * 32
+        dynamic_imgsz = min(((max_dim + 31) // 32) * 32, max_imgsz)
     else:
-        dynamic_imgsz = 640
+        dynamic_imgsz = min(640, max_imgsz)
         
     conf_threshold = getattr(settings, 'YOLO_CONFIDENCE', 0.25)
     # Use a permissive IOU for NMS to allow overlapping trees in dense forests
@@ -203,13 +205,15 @@ def detect_trees(
     logger.info(f"NMS IOU Threshold: {nms_iou}")
 
     # Run YOLO inference ON THE PREPROCESSED IMAGE ARRAY to ensure EXIF alignment
-    results = model(
-        image, 
-        conf=conf_threshold, 
-        iou=nms_iou,
-        imgsz=dynamic_imgsz, 
-        verbose=False
-    )
+    import torch
+    with torch.inference_mode():
+        results = model(
+            image,
+            conf=conf_threshold,
+            iou=nms_iou,
+            imgsz=dynamic_imgsz,
+            verbose=False
+        )
     
     # YOLO results typically have 1 item per input image
     res = results[0]
@@ -231,25 +235,25 @@ def detect_trees(
             f"0 trees detected on first pass. Attempting fallback detection with higher resolution "
             f"and lower confidence for small/dense trees..."
         )
-        # Increase resolution to catch tiny trees, up to 2560
-        fallback_imgsz = min(((max_dim + 31) // 32) * 32, 2560)
-        # Ensure we actually increase it if the first pass was already maxed out
-        if fallback_imgsz <= dynamic_imgsz and fallback_imgsz < 2560:
-            fallback_imgsz = min(dynamic_imgsz + 512, 2560)
-            
+        # Increase resolution to catch tiny trees, capped by YOLO_MAX_IMGSZ
+        fallback_imgsz = min(((max_dim + 31) // 32) * 32, max_imgsz)
+        if fallback_imgsz <= dynamic_imgsz and fallback_imgsz < max_imgsz:
+            fallback_imgsz = min(dynamic_imgsz + 256, max_imgsz)
+
         # Lower confidence slightly to catch faint/small trees, but not too low to avoid false positives
         fallback_conf = max(0.12, conf_threshold - 0.13)
-        
+
         logger.info(f"Fallback imgsz: {fallback_imgsz}")
         logger.info(f"Fallback conf: {fallback_conf}")
-        
-        results = model(
-            image, 
-            conf=fallback_conf, 
-            iou=nms_iou,
-            imgsz=fallback_imgsz, 
-            verbose=False
-        )
+
+        with torch.inference_mode():
+            results = model(
+                image,
+                conf=fallback_conf,
+                iou=nms_iou,
+                imgsz=fallback_imgsz,
+                verbose=False
+            )
         res = results[0]
         final_count = len(res.boxes) if res.boxes is not None else 0
         logger.info(f"Fallback Final Detections: {final_count}")
@@ -334,6 +338,8 @@ def detect_trees(
     base_name = os.path.splitext(os.path.basename(image_path))[0]
     out_path = os.path.join(output_dir, f"{base_name}_yolo_tree_output.png")
     cv2.imwrite(out_path, annotated)
+    del image, annotated
+    gc.collect()
 
     # Health summary counts
     health_summary: Dict[str, int] = {s.value: 0 for s in TreeHealthStatus}

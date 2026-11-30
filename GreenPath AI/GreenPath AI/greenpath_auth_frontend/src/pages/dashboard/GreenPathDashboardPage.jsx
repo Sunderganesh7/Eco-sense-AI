@@ -60,6 +60,7 @@ export const GreenPathDashboardPage = () => {
   // ── Main Image Analysis State ──
   const overviewFileRef = useRef(null);
   const [lastOverviewFile, setLastOverviewFile] = useState(null);
+  const [activeAnalysisId, setActiveAnalysisId] = useState(null);
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState(0);
@@ -177,10 +178,95 @@ export const GreenPathDashboardPage = () => {
     throw new Error('Unable to reach the GreenPath analysis server (cold start or network interruption). Please retry.');
   };
 
+  // ── Poll an existing analysisId without re-uploading ──
+  const pollAnalysisById = async (analysisId, token) => {
+    setActiveAnalysisId(analysisId);
+    setAnalysisError(null);
+    setIsAnalyzing(true);
+    let completed = null;
+    let consecutiveErrors = 0;
+    const maxWaitMs = 240000;
+    const startTs = Date.now();
+    let pollCount = 0;
+
+    try {
+      while (Date.now() - startTs < maxWaitMs) {
+        const delayMs = pollCount < 8 ? 1500 : pollCount < 20 ? 2500 : 4000;
+        await new Promise((r) => setTimeout(r, delayMs));
+        pollCount += 1;
+
+        try {
+          const pollRes = await fetchWithRetry(
+            `${API_BASE}/analysis/${analysisId}`,
+            { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+            { retries: 1, timeoutMs: 15000 }
+          );
+          if (pollRes.status === 404) {
+            setActiveAnalysisId(null);
+            throw new Error(
+              'Analysis job was lost because the backend server restarted (Render resource limit). Please retry.'
+            );
+          }
+          if (!pollRes.ok) {
+            consecutiveErrors += 1;
+            if (consecutiveErrors >= 5) {
+              throw new Error(`Analysis status check failed (HTTP ${pollRes.status}).`);
+            }
+            continue;
+          }
+          consecutiveErrors = 0;
+          const pollData = await pollRes.json().catch(() => ({}));
+
+          if (typeof pollData.progress_percent === 'number' && pollData.progress_percent > 0) {
+            setAnalysisProgress(pollData.progress_percent);
+          }
+          if (pollData.progress_message) {
+            setAnalysisStatusText(pollData.progress_message);
+          }
+
+          if (pollData.status === 'completed') {
+            setAnalysisProgress(100);
+            setAnalysisStatusText('Analysis completed.');
+            completed = pollData;
+            setActiveAnalysisId(null);
+            break;
+          }
+          if (pollData.status === 'failed') {
+            setActiveAnalysisId(null);
+            throw new Error(pollData.error_message || 'Analysis processing failed.');
+          }
+        } catch (pollErr) {
+          if (pollErr.message?.includes('restarted') || pollErr.message?.includes('processing failed')) {
+            throw pollErr;
+          }
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= 5) {
+            throw pollErr;
+          }
+        }
+      }
+
+      if (!completed) {
+        throw new Error(
+          'Backend is still processing this image. You can resume checking status without re-uploading.'
+        );
+      }
+
+      setAnalysis(completed);
+    } catch (err) {
+      setAnalysisError(err.message || 'Unable to check analysis status.');
+    } finally {
+      setIsAnalyzing(false);
+      setAnalysisStatusText('');
+      setAnalysisProgress(0);
+    }
+  };
+
   // ── Upload & Poll Analysis ──
   const handleOverviewFileUpload = async (file) => {
     if (!file || isAnalyzing) return;
     setLastOverviewFile(file);
+    setActiveAnalysisId(null);
     setAnalysisError(null);
     setIsAnalyzing(true);
     setAnalysisProgress(5);
@@ -218,67 +304,9 @@ export const GreenPathDashboardPage = () => {
 
       setAnalysisProgress(10);
       setAnalysisStatusText('Image uploaded successfully. Preparing environmental analysis...');
-
-      // Adaptive polling GET /analysis/{analysisId}
-      let completed = null;
-      let consecutiveErrors = 0;
-      const maxWaitMs = 150000;
-      const startTs = Date.now();
-      let pollCount = 0;
-
-      while (Date.now() - startTs < maxWaitMs) {
-        const delayMs = pollCount < 10 ? 1500 : 2500;
-        await new Promise((r) => setTimeout(r, delayMs));
-        pollCount += 1;
-
-        try {
-          const pollRes = await fetchWithRetry(
-            `${API_BASE}/analysis/${analysisId}`,
-            { headers: token ? { Authorization: `Bearer ${token}` } : {} },
-            { retries: 1, timeoutMs: 15000 }
-          );
-          if (!pollRes.ok) {
-            consecutiveErrors += 1;
-            if (consecutiveErrors >= 4) {
-              throw new Error(`Analysis status check failed (HTTP ${pollRes.status}).`);
-            }
-            continue;
-          }
-          consecutiveErrors = 0;
-          const pollData = await pollRes.json().catch(() => ({}));
-
-          if (typeof pollData.progress_percent === 'number' && pollData.progress_percent > 0) {
-            setAnalysisProgress(pollData.progress_percent);
-          }
-          if (pollData.progress_message) {
-            setAnalysisStatusText(pollData.progress_message);
-          }
-
-          if (pollData.status === 'completed') {
-            setAnalysisProgress(100);
-            setAnalysisStatusText('Analysis completed.');
-            completed = pollData;
-            break;
-          }
-          if (pollData.status === 'failed') {
-            throw new Error(pollData.error_message || 'Analysis processing failed.');
-          }
-        } catch (pollErr) {
-          consecutiveErrors += 1;
-          if (consecutiveErrors >= 4) {
-            throw pollErr;
-          }
-        }
-      }
-
-      if (!completed) {
-        throw new Error('Analysis timed out on the server. Please retry.');
-      }
-
-      setAnalysis(completed);
+      await pollAnalysisById(analysisId, token);
     } catch (err) {
       setAnalysisError(err.message || 'Unable to process image.');
-    } finally {
       setIsAnalyzing(false);
       setAnalysisStatusText('');
       setAnalysisProgress(0);
@@ -729,16 +757,28 @@ export const GreenPathDashboardPage = () => {
                   style={{ marginBottom: '16px', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}
                 >
                   <span>⚠️ {analysisError}</span>
-                  {lastOverviewFile && !isAnalyzing && (
-                    <button
-                      type="button"
-                      className="cyber-btn"
-                      style={{ padding: '6px 14px', fontSize: '12px' }}
-                      onClick={() => handleOverviewFileUpload(lastOverviewFile)}
-                    >
-                      Retry Upload
-                    </button>
-                  )}
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {activeAnalysisId && !isAnalyzing && (
+                      <button
+                        type="button"
+                        className="cyber-btn"
+                        style={{ padding: '6px 14px', fontSize: '12px' }}
+                        onClick={() => pollAnalysisById(activeAnalysisId, localStorage.getItem('greenpath_access_token'))}
+                      >
+                        Resume Polling
+                      </button>
+                    )}
+                    {lastOverviewFile && !isAnalyzing && (
+                      <button
+                        type="button"
+                        className="cyber-btn"
+                        style={{ padding: '6px 14px', fontSize: '12px' }}
+                        onClick={() => handleOverviewFileUpload(lastOverviewFile)}
+                      >
+                        Retry Upload
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 
