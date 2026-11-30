@@ -142,13 +142,13 @@ const CoordinatesConverter = ({ onBBoxGenerated }) => {
           </button>
           <button
             onClick={() => {
-              setLatitude("40.0");
-              setLongitude("-121.5");
-              setRadius(0.5);
+              setLatitude("19.0330");
+              setLongitude("73.0297");
+              setRadius(0.15);
             }}
             style={styles.exampleButton}
           >
-            🔥 California Fire
+            📍 Navi Mumbai
           </button>
           <button
             onClick={() => {

@@ -9,7 +9,7 @@ import { saveDemoAnalysis } from "../utils/demoStorage";
 
 const Dashboard = () => {
   const [date, setDate] = useState("2024-07-25");
-  const [bbox, setBbox] = useState("-121.8,39.8,-121.3,40.2");
+  const [bbox, setBbox] = useState("72.75,18.85,73.15,19.15");
   const [imageUrl, setImageUrl] = useState(null);
   const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -236,7 +236,7 @@ const Dashboard = () => {
               <div className="relative flex-1">
                 <input
                   type="text"
-                  placeholder="-121.8,39.8,-121.3,40.2"
+                  placeholder="72.75,18.85,73.15,19.15"
                   value={bbox}
                   onChange={(e) => setBbox(e.target.value)}
                   className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base pr-12"
@@ -264,7 +264,7 @@ const Dashboard = () => {
                 {showConverter ? "Close" : "Convert"}
               </button>
             </div>
-            <p className="text-[12px] text-slate-500 mt-3 font-medium">Format: west,south,east,north (e.g., -121.8,39.8,-121.3,40.2 for California wildfire)</p>
+            <p className="text-[12px] text-slate-500 mt-3 font-medium">Format: west,south,east,north (e.g., 72.75,18.85,73.15,19.15 for Navi Mumbai)</p>
           </div>
 
           {/* Fetch Button */}

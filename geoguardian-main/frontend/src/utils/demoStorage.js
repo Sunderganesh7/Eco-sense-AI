@@ -304,7 +304,7 @@ export const addDemoRegion = (data) => {
       ? data.bbox
       : typeof data.bbox === "string"
         ? data.bbox.split(",").map(Number)
-        : [-121.8, 39.8, -121.3, 40.2];
+        : [72.75, 18.85, 73.15, 19.15];
 
     const newRegion = {
       _id: "demo-reg-" + id,

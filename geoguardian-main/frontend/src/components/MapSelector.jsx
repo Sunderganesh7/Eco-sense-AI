@@ -3,15 +3,15 @@ import React, { useState } from "react";
 import { MapContainer, TileLayer, Rectangle, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
+const DEFAULT_NAVI_MUMBAI_BBOX = {
+  west: 72.75,
+  south: 18.85,
+  east: 73.15,
+  north: 19.15,
+};
+
 const MapSelector = ({ onBBoxSelect, initialBBox }) => {
-  const [bbox, setBbox] = useState(
-    initialBBox || {
-      west: -121.8,
-      south: 39.8,
-      east: -121.3,
-      north: 40.3,
-    }
-  );
+  const [bbox, setBbox] = useState(initialBBox || DEFAULT_NAVI_MUMBAI_BBOX);
   const [selecting, setSelecting] = useState(false);
   const [startPoint, setStartPoint] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -85,6 +85,16 @@ const MapSelector = ({ onBBoxSelect, initialBBox }) => {
     setBbox(preset);
   };
 
+  const isDefaultNaviMumbai =
+    bbox.west === DEFAULT_NAVI_MUMBAI_BBOX.west &&
+    bbox.south === DEFAULT_NAVI_MUMBAI_BBOX.south &&
+    bbox.east === DEFAULT_NAVI_MUMBAI_BBOX.east &&
+    bbox.north === DEFAULT_NAVI_MUMBAI_BBOX.north;
+
+  const mapCenter = isDefaultNaviMumbai
+    ? [19.0330, 73.0297]
+    : [(bbox.north + bbox.south) / 2, (bbox.east + bbox.west) / 2];
+
   return (
     <div style={styles.container} onClick={(e) => e.stopPropagation()}>
       <div style={styles.instructions}>
@@ -109,8 +119,8 @@ const MapSelector = ({ onBBoxSelect, initialBBox }) => {
       </div>
 
       <MapContainer
-        center={[(bbox.north + bbox.south) / 2, (bbox.east + bbox.west) / 2]}
-        zoom={9}
+        center={mapCenter}
+        zoom={11}
         style={styles.map}
         scrollWheelZoom={true}
         dragging={true}
@@ -126,10 +136,10 @@ const MapSelector = ({ onBBoxSelect, initialBBox }) => {
       <div style={styles.presets}>
         <h4>📍 Quick Presets:</h4>
         <button
-          onClick={() => handlePresetSelect({ west: -121.8, south: 39.8, east: -121.3, north: 40.3 })}
+          onClick={() => handlePresetSelect(DEFAULT_NAVI_MUMBAI_BBOX)}
           style={styles.presetButton}
         >
-          🔥 California Wildfire
+          📍 Navi Mumbai, India
         </button>
         <button
           onClick={() => handlePresetSelect({ west: -54.5, south: -3.5, east: -54.0, north: -3.0 })}
