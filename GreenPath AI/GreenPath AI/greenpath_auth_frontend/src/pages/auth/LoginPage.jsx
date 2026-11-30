@@ -27,7 +27,7 @@ export const LoginPage = () => {
       });
 
       if (res.success) {
-        navigate('/profile');
+        navigate('/dashboard');
       } else {
         setError(res.message || 'Login failed. Please check your credentials.');
       }
@@ -44,7 +44,7 @@ export const LoginPage = () => {
     try {
       const res = await demoLogin();
       if (res.success) {
-        navigate('/profile');
+        navigate('/dashboard');
       } else {
         setError(res.message || 'Demo login failed.');
       }

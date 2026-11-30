@@ -10,7 +10,7 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const mainPortalUrl = resolveMainPortalUrl();
 
-  if (location.pathname === '/login') {
+  if (location.pathname === '/login' || location.pathname === '/dashboard') {
     return null;
   }
 
