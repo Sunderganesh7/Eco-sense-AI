@@ -26,6 +26,29 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://eco-sense-ai-3-7fc7.onrender.com/api/v1';
 
+const COLOR_CLASSES = {
+  emerald: {
+    card: 'border-emerald-800/30 hover:border-emerald-700/50',
+    iconBg: 'bg-emerald-500/15',
+    iconText: 'text-emerald-400',
+  },
+  teal: {
+    card: 'border-teal-800/30 hover:border-teal-700/50',
+    iconBg: 'bg-teal-500/15',
+    iconText: 'text-teal-400',
+  },
+  cyan: {
+    card: 'border-cyan-800/30 hover:border-cyan-700/50',
+    iconBg: 'bg-cyan-500/15',
+    iconText: 'text-cyan-400',
+  },
+  green: {
+    card: 'border-green-800/30 hover:border-green-700/50',
+    iconBg: 'bg-green-500/15',
+    iconText: 'text-green-400',
+  },
+};
+
 const SIDEBAR_ITEMS = [
   { id: 'overview', label: 'Platform Overview', icon: LayoutDashboard },
   { id: 'tree-species', label: 'Tree Species Intelligence', icon: Trees },
@@ -298,20 +321,23 @@ export const PlatformOverviewPage = () => {
                     desc: 'Natural language interface for ecological queries — ask about species, habitats, environmental indices, and policy.',
                     color: 'teal',
                   },
-                ].map(({ icon: Icon, title, desc, color }) => (
-                  <div
-                    key={title}
-                    className={`glass-card p-6 border border-${color}-800/30 hover:border-${color}-700/50 transition-all group`}
-                  >
+                ].map(({ icon: Icon, title, desc, color }) => {
+                  const palette = COLOR_CLASSES[color] || COLOR_CLASSES.emerald;
+                  return (
                     <div
-                      className={`w-10 h-10 rounded-xl bg-${color}-500/15 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
+                      key={title}
+                      className={`glass-card p-6 border ${palette.card} transition-all group`}
                     >
-                      <Icon className={`w-5 h-5 text-${color}-400`} />
+                      <div
+                        className={`w-10 h-10 rounded-xl ${palette.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
+                      >
+                        <Icon className={`w-5 h-5 ${palette.iconText}`} />
+                      </div>
+                      <h3 className="text-sm font-bold text-white mb-2">{title}</h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
                     </div>
-                    <h3 className="text-sm font-bold text-white mb-2">{title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Quick Actions */}
