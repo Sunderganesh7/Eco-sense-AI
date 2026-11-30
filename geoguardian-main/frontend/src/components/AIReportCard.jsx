@@ -13,6 +13,7 @@
 
 import React, { useState } from "react";
 import axios from "axios";
+import config from "../config";
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
 const SEVERITY_COLORS = {
@@ -125,7 +126,7 @@ export default function AIReportCard({ analysisData }) {
     try {
       const token = localStorage.getItem("token"); // adjust if you store auth differently
       const { data } = await axios.post(
-  `${process.env.REACT_APP_API_URL}/api/analysis/ai-report`,
+  `${config.API_URL}/api/analysis/ai-report`,
         {
           changeRate: analysisData.changeRate,
           severity: analysisData.severity,

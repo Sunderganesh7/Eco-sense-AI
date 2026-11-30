@@ -8,6 +8,8 @@ import './env.js';
 (function () {
     'use strict';
 
+    const GEOGUARDIAN_URL = (window.ENV && window.ENV.VITE_GEOGUARDIAN_URL)
+        || 'https://geo-rho-six.vercel.app';
     const CARBONWISE_URL = (window.ENV && window.ENV.VITE_CARBONWISE_URL)
         || 'https://carbonwise-git-main-sunderganesh7s-projects.vercel.app';
     const PLANTWISE_URL = (window.ENV && window.ENV.VITE_PLANTWISE_URL)
@@ -25,6 +27,10 @@ import './env.js';
         }
     }
 
+    function getGeoGuardianTargetUrl() {
+        return buildModuleUrlWithPortal(GEOGUARDIAN_URL);
+    }
+
     function getCarbonWiseTargetUrl() {
         return buildModuleUrlWithPortal(CARBONWISE_URL);
     }
@@ -38,6 +44,8 @@ import './env.js';
     }
 
     const navItemDashboard = document.getElementById('nav-item-dashboard');
+    const navItemGeoguardian = document.getElementById('nav-item-geoguardian');
+    const cardGeoguardian = document.getElementById('card-geoguardian');
     const navItemCarbonwise = document.getElementById('nav-item-carbonwise');
     const cardCarbonwise = document.getElementById('card-carbonwise');
     const navItemPlantwise = document.getElementById('nav-item-plantwise');
@@ -45,6 +53,13 @@ import './env.js';
     const navItemAgrisense = document.getElementById('nav-item-agrisense');
     const cardAgrisense = document.getElementById('card-agrisense');
     const brandElement = document.querySelector('.brand');
+
+    /**
+     * Navigate directly to standalone GeoGuardian
+     */
+    function openGeoGuardian() {
+        window.location.href = getGeoGuardianTargetUrl();
+    }
 
     /**
      * Navigate directly to standalone CarbonWise AI
@@ -80,6 +95,27 @@ import './env.js';
             }
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (cardGeoguardian) {
+        cardGeoguardian.addEventListener('click', function (e) {
+            e.preventDefault();
+            openGeoGuardian();
+        });
+        cardGeoguardian.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openGeoGuardian();
+            }
+        });
+    }
+
+    if (navItemGeoguardian) {
+        navItemGeoguardian.href = getGeoGuardianTargetUrl();
+        navItemGeoguardian.addEventListener('click', function (e) {
+            e.preventDefault();
+            openGeoGuardian();
+        });
     }
 
     if (cardCarbonwise) {
@@ -164,10 +200,12 @@ import './env.js';
     }
 
     window.EcoSenseDashboard = {
+        openGeoGuardian,
         openCarbonWise,
         openPlantWise,
         openAgriSense,
         showPlatformOverview,
+        GEOGUARDIAN_URL,
         CARBONWISE_URL,
         PLANTWISE_URL,
         AGRISENSE_URL

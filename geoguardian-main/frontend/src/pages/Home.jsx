@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Shield, Satellite, AlertTriangle, TrendingUp } from "lucide-react";
+import { Shield, Satellite, AlertTriangle, TrendingUp, ArrowLeft } from "lucide-react";
+import { resolveMainPortalUrl } from "../utils/portal";
 
 export default function Home() {
+  const mainPortalUrl = resolveMainPortalUrl();
   return (
     <div 
       className="min-h-screen w-full flex flex-col justify-center items-center relative overflow-hidden bg-slate-900"
@@ -25,6 +27,24 @@ export default function Home() {
           <circle cx="50%" cy="50%" r="600" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" />
           <circle cx="50%" cy="50%" r="800" fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth="0.5" />
         </svg>
+      </div>
+
+      {/* Top-left Back to Eco Sense AI button */}
+      <div className="absolute top-6 left-6 z-20">
+        <a
+          href={mainPortalUrl}
+          onClick={(e) => {
+            if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              e.preventDefault();
+              window.location.href = mainPortalUrl;
+            }
+          }}
+          id="geoguardian-home-back-to-ecosense-btn"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 text-slate-200 hover:text-white text-sm font-semibold border border-slate-700/60 backdrop-blur-md shadow-lg transition-all duration-200 group"
+        >
+          <ArrowLeft className="w-4 h-4 text-emerald-400 transition-transform duration-200 group-hover:-translate-x-1" />
+          <span>Back to Eco Sense AI</span>
+        </a>
       </div>
 
       {/* Main content */}

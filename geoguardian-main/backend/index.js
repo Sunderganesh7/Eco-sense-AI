@@ -35,6 +35,7 @@ app.use(cors({
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'https://geoguardian-mu.vercel.app',
+    'https://geo-rho-six.vercel.app',
     'https://eco-sense-ai-one.vercel.app',
     'https://eco-sense-ai-zeta.vercel.app'
   ],
