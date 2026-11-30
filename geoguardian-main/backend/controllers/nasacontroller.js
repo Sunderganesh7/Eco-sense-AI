@@ -2,7 +2,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import { fetchSatelliteImage, isSentinelConfigured } from "../services/sentinelService.js";
-import { getImage, getMemoryImage, isId, isMemoryImageId, saveImage, saveMemoryImage } from "../config/storage.js";
+import { getImage, isId, saveImage } from "../config/storage.js";
 import { isDbConnected } from "../config/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -18,7 +18,7 @@ export const getSatelliteImage = async (req, res) => {
     }
 
     const isDemo = process.env.DEMO_MODE === "true";
-    if (!isSentinelConfigured()) {
+    if (!isSentinelConfigured() || !isDbConnected()) {
       if (isDemo) {
         return res.json({
           success: true,
@@ -27,7 +27,7 @@ export const getSatelliteImage = async (req, res) => {
           message: "Demo Mode: Live Sentinel Hub credentials not configured. Displaying calibrated sample demonstration imagery.",
           fileId: "sample_hero",
           filename: "satellite_hero.jpg",
-          imageUrl: "/api/nasa/image/sample_hero",
+          imageUrl: "/satellite_hero.jpg",
           metadata: {
             fileId: "sample_hero",
             date,
@@ -41,19 +41,17 @@ export const getSatelliteImage = async (req, res) => {
         });
       }
       return res.status(503).json({
-        error: "Sentinel Hub credentials are not configured."
+        error: "Sentinel Hub credentials not configured and database is unavailable."
       });
     }
 
     const imageBuffer = await fetchSatelliteImage(date, bboxArray);
     if (!imageBuffer?.length) return res.status(404).json({ error: "No image data received from Sentinel Hub" });
     const filename = `sentinel_${date}_${Date.now()}.jpg`;
-    const fileId = isDbConnected()
-      ? await saveImage({ filename, data: imageBuffer, metadata: { date, bbox: bboxArray, source: "Sentinel-2" } })
-      : saveMemoryImage({ filename, data: imageBuffer, metadata: { date, bbox: bboxArray, source: "Sentinel-2" } });
+    const fileId = await saveImage({ filename, data: imageBuffer, metadata: { date, bbox: bboxArray, source: "Sentinel-2" } });
     res.json({
       success: true,
-      message: isDbConnected() ? "Image saved successfully" : "Satellite image retrieved successfully",
+      message: "Image saved successfully",
       fileId,
       filename,
       imageUrl: `/api/nasa/image/${fileId}`,
@@ -76,26 +74,10 @@ export const getImageById = async (req, res) => {
   try {
     const id = req.params.id;
 
-    if (isMemoryImageId(id)) {
-      const memFile = getMemoryImage(id);
-      if (!memFile) return res.status(404).json({ error: "Cached satellite image expired or not found. Please fetch again." });
-      res.set({
-        "Content-Type": memFile.content_type || "image/jpeg",
-        "Content-Length": memFile.image_data.length,
-        "Cache-Control": "public, max-age=3600",
-        "Cross-Origin-Resource-Policy": "cross-origin"
-      });
-      return res.send(memFile.image_data);
-    }
-
     if (!isDbConnected() || id === "sample_hero" || id.startsWith("demo")) {
       const fallbackPath = path.join(__dirname, "../../frontend/public/satellite_hero.jpg");
       if (fs.existsSync(fallbackPath)) {
-        res.set({
-          "Content-Type": "image/jpeg",
-          "Cache-Control": "public, max-age=3600",
-          "Cross-Origin-Resource-Policy": "cross-origin"
-        });
+        res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600" });
         return res.sendFile(fallbackPath);
       }
       return res.status(404).json({ error: "Image file not found" });

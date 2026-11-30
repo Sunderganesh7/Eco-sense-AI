@@ -4,7 +4,6 @@ import axios from "axios";
 import config from "../config";
 import { useAnalysis } from "../context/AnalysisContext";
 import { resultMatchesConfig } from "../utils/analysisDataset";
-import { getTodayUtcDate, SENTINEL_MIN_DATE } from "../utils/dateDefaults";
 import {
   Satellite, MapPin, AlertTriangle, CheckCircle, Info,
   BarChart2, FileText, Activity, ShieldCheck, Play, Pause,
@@ -426,12 +425,12 @@ const GeoGuardian = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Start Date</label>
-                <input type="date" value={startDateInput} min={SENTINEL_MIN_DATE} max={endDateInput || getTodayUtcDate()} onChange={e => setStartDateInput(e.target.value)}
+                <input type="date" value={startDateInput} onChange={e => setStartDateInput(e.target.value)}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">End Date</label>
-                <input type="date" value={endDateInput} min={startDateInput || SENTINEL_MIN_DATE} max={getTodayUtcDate()} onChange={e => setEndDateInput(e.target.value)}
+                <input type="date" value={endDateInput} onChange={e => setEndDateInput(e.target.value)}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition" />
               </div>
             </div>
