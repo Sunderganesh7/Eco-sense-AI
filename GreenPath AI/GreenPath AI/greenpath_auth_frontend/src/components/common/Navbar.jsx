@@ -1,11 +1,16 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Shield, User as UserIcon, LogOut, Activity, History, Leaf } from 'lucide-react';
 
 export const Navbar = () => {
   const { user, isAuthenticated, logout, isAdmin } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  if (location.pathname === '/login') {
+    return null;
+  }
 
   const handleLogout = async () => {
     await logout();
