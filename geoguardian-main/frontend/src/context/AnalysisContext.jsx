@@ -4,7 +4,6 @@ import axios from "axios";
 import config from "../config";
 import { normalizeIsoDate } from "../utils/analysisDataset";
 import { saveDemoAnalysis } from "../utils/demoStorage";
-import { getLatestAvailableObservationDate, getDefaultStartDate, getTodayUtcDate } from "../utils/dateDefaults";
 
 const AnalysisContext = createContext();
 
@@ -19,47 +18,29 @@ const parseAndValidateBbox = (value) => {
   return bbox;
 };
 
-const buildDefaultConfig = () => {
-  const endDate = getLatestAvailableObservationDate();
-  const startDate = getDefaultStartDate(endDate);
-  return {
-    bbox: "72.75,18.85,73.15,19.15",
-    startDate,
-    endDate,
-    cloudThreshold: 20,
-    changeThreshold: 0.10,
-    beforeDate: startDate,
-    afterDate: endDate,
-    locationName: "Navi Mumbai, Maharashtra, India",
-    center: { lat: 19.0330, lon: 73.0297 }
-  };
+const DEFAULT_CONFIG = {
+  bbox: "",
+  startDate: "",
+  endDate: "",
+  cloudThreshold: 20,
+  changeThreshold: 0.10,
+  beforeDate: "",
+  afterDate: "",
+  // Dynamic location fields — resolved via reverse geocoding when analysis runs
+  locationName: "",
+  center: null
 };
-
-const DEFAULT_CONFIG = buildDefaultConfig();
 
 export const AnalysisProvider = ({ children }) => {
   const token = localStorage.getItem("token");
 
   // Load initial state from sessionStorage if available
   const [analysisConfig, setAnalysisConfig] = useState(() => {
-    const defaults = buildDefaultConfig();
     try {
       const saved = sessionStorage.getItem("geoguardian_config");
-      if (!saved) return defaults;
-      const parsed = JSON.parse(saved);
-      const startDate = parsed.startDate || defaults.startDate;
-      const endDate = parsed.endDate || defaults.endDate;
-      return {
-        ...defaults,
-        ...parsed,
-        bbox: parsed.bbox || defaults.bbox,
-        startDate,
-        endDate,
-        beforeDate: parsed.beforeDate || startDate,
-        afterDate: parsed.afterDate || endDate,
-      };
+      return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
     } catch {
-      return defaults;
+      return DEFAULT_CONFIG;
     }
   });
 
@@ -125,9 +106,8 @@ export const AnalysisProvider = ({ children }) => {
     }
     let bbox;
     try { bbox = parseAndValidateBbox(activeConfig.bbox); } catch (error) { setScenesError(error.message); return; }
-    const todayUtc = getTodayUtcDate();
-    if (!activeConfig.startDate || !activeConfig.endDate || activeConfig.startDate >= activeConfig.endDate || activeConfig.endDate > todayUtc) {
-      setScenesError("Select a valid start date earlier than end date (and not in the future) before analyzing the area.");
+    if (!activeConfig.startDate || !activeConfig.endDate || new Date(activeConfig.startDate) > new Date(activeConfig.endDate)) {
+      setScenesError("Select a valid start date and end date before analyzing the area.");
       return;
     }
 
