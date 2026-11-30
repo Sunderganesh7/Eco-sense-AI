@@ -1,9 +1,18 @@
 /**
  * GreenPath AI — Frontend API Client
- * Manages HTTP communication with the Flask MVC Auth backend.
+ * Connects to the deployed GreenPath FastAPI backend on Render.
  */
 
-const BASE_URL = '/api/v1';
+const rawApiBase = (
+  (typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    (import.meta.env.VITE_API_BASE_URL?.trim() || import.meta.env.VITE_API_URL?.trim())) ||
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV
+    ? 'http://localhost:5000'
+    : 'https://eco-sense-ai-3-7fc7.onrender.com')
+).replace(/\/+$/, '');
+
+const BASE_URL = rawApiBase.endsWith('/api/v1') ? rawApiBase : `${rawApiBase}/api/v1`;
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('greenpath_access_token');
@@ -21,25 +30,96 @@ async function request(endpoint, options = {}) {
     delete headers['Content-Type'];
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  const controller = new AbortController();
+  const timeoutMs = options.timeout || 30000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || `Request failed with status ${response.status}`);
+  try {
+    const response = await fetch(`${BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+      signal: options.signal || controller.signal,
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const errMsg =
+        (typeof data.detail === 'string' ? data.detail : null) ||
+        data.message ||
+        data.error ||
+        `Request failed with status ${response.status}`;
+      throw new Error(errMsg);
+    }
+
+    return data;
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. The backend service may be waking up — please try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
+}
 
+function normalizeAuthResponse(data) {
+  if (data && data.success !== undefined) return data;
+  if (data && data.access_token) {
+    const user = data.user
+      ? {
+          ...data.user,
+          roles: data.user.roles || (data.user.role ? [data.user.role] : ['User']),
+        }
+      : null;
+    return {
+      success: true,
+      data: {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        user,
+      },
+      ...data,
+    };
+  }
+  return data;
+}
+
+function normalizeMeResponse(data) {
+  if (data && data.success !== undefined) return data;
+  if (data && data.id) {
+    return {
+      success: true,
+      data: {
+        user: {
+          ...data,
+          roles: data.roles || (data.role ? [data.role] : ['User']),
+        },
+      },
+    };
+  }
   return data;
 }
 
 export const api = {
   // Authentication
-  register: (body) => request('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
-  login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  register: async (body) => {
+    const payload = {
+      name: body.name || body.full_name || body.email?.split('@')[0] || 'User',
+      email: body.email,
+      password: body.password,
+    };
+    const res = await request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+    return normalizeAuthResponse(res);
+  },
+  login: async (body) => {
+    const res = await request('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    return normalizeAuthResponse(res);
+  },
   logout: () => request('/auth/logout', { method: 'POST' }),
-  getMe: () => request('/auth/me', { method: 'GET' }),
+  getMe: async () => {
+    const res = await request('/auth/me', { method: 'GET' });
+    return normalizeMeResponse(res);
+  },
   forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
   verifyOtp: (email, otp_code) => request('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ email, otp_code }) }),
   resetPassword: (body) => request('/auth/reset-password', { method: 'POST', body: JSON.stringify(body) }),

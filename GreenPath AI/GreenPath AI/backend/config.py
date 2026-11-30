@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
     SECRET_KEY: str = ""
-    ALLOWED_ORIGINS: str = "http://localhost:3000"
+    ALLOWED_ORIGINS: str = "http://localhost:3000,https://eco-sense-ai-greenpathauthfrontend-opal.vercel.app,https://eco-sense-ai-zeta.vercel.app"
 
     # --- JWT ---
     JWT_SECRET_KEY: str = ""
@@ -57,7 +57,15 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.ALLOWED_ORIGINS.split(",")]
+        configured = [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
+        required = [
+            "https://eco-sense-ai-greenpathauthfrontend-opal.vercel.app",
+            "https://eco-sense-ai-zeta.vercel.app",
+        ]
+        for origin in required:
+            if origin not in configured:
+                configured.append(origin)
+        return configured
 
     @property
     def max_file_size_bytes(self) -> int:

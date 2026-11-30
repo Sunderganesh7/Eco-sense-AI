@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { resolveMainPortalUrl } from '../../utils/portal';
 
 export const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const mainPortalUrl = resolveMainPortalUrl();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,11 +49,11 @@ export const LoginPage = () => {
     <div className="auth-container">
       {/* Top-Left Navigation Button */}
       <a
-        href="http://localhost:8000"
+        href={mainPortalUrl}
         onClick={(e) => {
           if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
             e.preventDefault();
-            window.location.href = 'http://localhost:8000';
+            window.location.href = mainPortalUrl;
           }
         }}
         className="auth-back-btn"

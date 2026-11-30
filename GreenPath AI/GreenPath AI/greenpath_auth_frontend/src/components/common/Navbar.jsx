@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, User as UserIcon, LogOut, Activity, History, Leaf } from 'lucide-react';
+import { Shield, User as UserIcon, LogOut, Activity, History, Leaf, ArrowLeft } from 'lucide-react';
+import { resolveMainPortalUrl } from '../../utils/portal';
 
 export const Navbar = () => {
   const { user, isAuthenticated, logout, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const mainPortalUrl = resolveMainPortalUrl();
 
   if (location.pathname === '/login') {
     return null;
@@ -44,6 +46,23 @@ export const Navbar = () => {
             SECURE
           </span>
         </Link>
+
+        <div className="flex items-center space-x-3">
+          <a
+            href={mainPortalUrl}
+            onClick={(e) => {
+              if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                e.preventDefault();
+                window.location.href = mainPortalUrl;
+              }
+            }}
+            id="greenpath-back-to-ecosense-btn"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-800/60 transition-colors"
+            title="Back to Eco Sense AI"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Eco Sense AI</span>
+          </a>
 
         {isAuthenticated && (
           <nav className="flex items-center space-x-4">
@@ -113,6 +132,7 @@ export const Navbar = () => {
             </button>
           </nav>
         )}
+        </div>
       </div>
     </header>
   );
