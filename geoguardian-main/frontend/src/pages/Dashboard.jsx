@@ -6,9 +6,11 @@ import { Satellite, Calendar, Map, Calculator, Download, Info, AlertCircle, Chec
 import FeatureHero from "../components/FeatureHero";
 import config from "../config";
 import { saveDemoAnalysis } from "../utils/demoStorage";
+import { getLatestAvailableObservationDate, getTodayUtcDate, SENTINEL_MIN_DATE } from "../utils/dateDefaults";
 
 const Dashboard = () => {
-  const [date, setDate] = useState("2024-07-25");
+  const defaultObservationDate = getLatestAvailableObservationDate();
+  const [date, setDate] = useState(defaultObservationDate);
   const [bbox, setBbox] = useState("72.75,18.85,73.15,19.15");
   const [imageUrl, setImageUrl] = useState(null);
   const [metadata, setMetadata] = useState(null);
@@ -195,8 +197,10 @@ const Dashboard = () => {
               </label>
               <div className="relative">
                 <input
-                  type="text"
-                  placeholder="2024-07-25"
+                  type="date"
+                  min={SENTINEL_MIN_DATE}
+                  max={getTodayUtcDate()}
+                  placeholder={defaultObservationDate}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base"
