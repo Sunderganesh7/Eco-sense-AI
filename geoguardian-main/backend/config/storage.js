@@ -1,6 +1,31 @@
 import { getDb } from "./db.js";
 
+const MAX_MEMORY_IMAGES = 30;
+const memoryImages = new Map();
+
 export const isId = (value) => /^\d+$/.test(String(value));
+export const isMemoryImageId = (value) => /^mem_[a-zA-Z0-9_-]+$/.test(String(value));
+
+export function saveMemoryImage({ filename, contentType = "image/jpeg", data, metadata = {} }) {
+  const id = `mem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  if (memoryImages.size >= MAX_MEMORY_IMAGES) {
+    const oldestKey = memoryImages.keys().next().value;
+    if (oldestKey) memoryImages.delete(oldestKey);
+  }
+  memoryImages.set(id, {
+    id,
+    filename,
+    content_type: contentType,
+    image_data: data,
+    metadata,
+  });
+  return id;
+}
+
+export function getMemoryImage(id) {
+  if (!isMemoryImageId(id)) return null;
+  return memoryImages.get(id) || null;
+}
 
 export const asDocument = (row) => {
   if (!row) return null;
