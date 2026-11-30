@@ -14,11 +14,12 @@ import cardMarketImg from '../assets/card-market.jpg';
 import heroImg from '../assets/hero-landscape.jpg';
 import ctaImg from '../assets/cta-landscape.jpg';
 
-const MAIN_PORTAL_URL = import.meta.env.VITE_MAIN_PORTAL_URL || 'http://localhost:8000';
+import { resolveMainPortalUrl } from '../utils/portal';
 
 export default function Landing() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const mainPortalUrl = resolveMainPortalUrl();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -162,11 +163,11 @@ export default function Landing() {
 
             {/* Back to Eco Sense AI Button */}
             <a
-              href={MAIN_PORTAL_URL}
+              href={mainPortalUrl}
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
                   e.preventDefault();
-                  window.location.href = MAIN_PORTAL_URL;
+                  window.location.href = mainPortalUrl;
                 }
               }}
               id="landing-back-to-ecosense-btn"
@@ -246,11 +247,11 @@ export default function Landing() {
 
             <div className="pt-2">
               <a
-                href={MAIN_PORTAL_URL}
+                href={mainPortalUrl}
                 onClick={(e) => {
                   if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
                     e.preventDefault();
-                    window.location.href = MAIN_PORTAL_URL;
+                    window.location.href = mainPortalUrl;
                   }
                 }}
                 className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"

@@ -4,5 +4,5 @@ window.ENV = {
     VITE_GEOGUARDIAN_URL: "http://localhost:3000",
     VITE_CARBONWISE_URL: "https://carbonwise-git-main-sunderganesh7s-projects.vercel.app",
     VITE_PLANTWISE_URL: "https://plantwise-git-main-sunderganesh7s-projects.vercel.app",
-    VITE_AGRISENSE_URL: "http://localhost:5176"
+    VITE_AGRISENSE_URL: "https://agri-neon-theta.vercel.app"
 };

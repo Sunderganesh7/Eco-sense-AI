@@ -24,7 +24,7 @@ import SmartAlerts from './pages/SmartAlerts'
 import ProfitPlanner from './pages/ProfitPlanner'
 import FieldScanner from './pages/FieldScanner'
 
-const MAIN_PORTAL_URL = import.meta.env.VITE_MAIN_PORTAL_URL || 'http://localhost:8000';
+import { resolveMainPortalUrl } from './utils/portal'
 import Weather from './pages/Weather'
 import Schemes from './pages/Schemes'
 import Loans from './pages/Loans'
@@ -83,6 +83,7 @@ const PAGE_TITLES = {
 function Sidebar({ isOpen, onClose }) {
   const { logout, user } = useAuth()
   const location = useLocation()
+  const mainPortalUrl = resolveMainPortalUrl()
 
   // Close sidebar on route change (mobile)
   useEffect(() => { onClose() }, [location.pathname])
@@ -177,7 +178,13 @@ function Sidebar({ isOpen, onClose }) {
         <div className="p-3 border-t border-[#073D30] space-y-2.5 shrink-0 bg-[#042F25]">
           {/* Back to Eco Sense AI Button */}
           <a
-            href={MAIN_PORTAL_URL}
+            href={mainPortalUrl}
+            onClick={(e) => {
+              if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                e.preventDefault()
+                window.location.href = mainPortalUrl
+              }
+            }}
             id="back-to-ecosense-btn"
             className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#A8E6CF] hover:bg-[#8EE0BF] text-[#042F25] font-bold text-[13px] shadow-sm hover:shadow transition-all group cursor-pointer"
             title="Back to Eco Sense AI"
@@ -470,6 +477,9 @@ function AppRouter() {
 
 /* ─── App Entry ──────────────────────────────────────── */
 function App() {
+  // Capture ?portal= query param immediately before auth redirects strip search params
+  resolveMainPortalUrl()
+
   return (
     <BrowserRouter>
       <AuthProvider>

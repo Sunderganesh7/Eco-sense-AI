@@ -12,6 +12,8 @@ import './env.js';
         || 'https://carbonwise-git-main-sunderganesh7s-projects.vercel.app';
     const PLANTWISE_URL = (window.ENV && window.ENV.VITE_PLANTWISE_URL)
         || 'https://plantwise-git-main-sunderganesh7s-projects.vercel.app';
+    const AGRISENSE_URL = (window.ENV && window.ENV.VITE_AGRISENSE_URL)
+        || 'https://agri-neon-theta.vercel.app';
 
     function buildModuleUrlWithPortal(baseUrl) {
         try {
@@ -31,11 +33,17 @@ import './env.js';
         return buildModuleUrlWithPortal(PLANTWISE_URL);
     }
 
+    function getAgriSenseTargetUrl() {
+        return buildModuleUrlWithPortal(AGRISENSE_URL);
+    }
+
     const navItemDashboard = document.getElementById('nav-item-dashboard');
     const navItemCarbonwise = document.getElementById('nav-item-carbonwise');
     const cardCarbonwise = document.getElementById('card-carbonwise');
     const navItemPlantwise = document.getElementById('nav-item-plantwise');
     const cardPlantwise = document.getElementById('card-plantwise');
+    const navItemAgrisense = document.getElementById('nav-item-agrisense');
+    const cardAgrisense = document.getElementById('card-agrisense');
     const brandElement = document.querySelector('.brand');
 
     /**
@@ -50,6 +58,13 @@ import './env.js';
      */
     function openPlantWise() {
         window.location.href = getPlantWiseTargetUrl();
+    }
+
+    /**
+     * Navigate directly to standalone AgriSense AI
+     */
+    function openAgriSense() {
+        window.location.href = getAgriSenseTargetUrl();
     }
 
     /**
@@ -109,6 +124,27 @@ import './env.js';
         });
     }
 
+    if (cardAgrisense) {
+        cardAgrisense.addEventListener('click', function (e) {
+            e.preventDefault();
+            openAgriSense();
+        });
+        cardAgrisense.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openAgriSense();
+            }
+        });
+    }
+
+    if (navItemAgrisense) {
+        navItemAgrisense.href = getAgriSenseTargetUrl();
+        navItemAgrisense.addEventListener('click', function (e) {
+            e.preventDefault();
+            openAgriSense();
+        });
+    }
+
     if (navItemDashboard) {
         navItemDashboard.addEventListener('click', function (e) {
             e.preventDefault();
@@ -130,8 +166,10 @@ import './env.js';
     window.EcoSenseDashboard = {
         openCarbonWise,
         openPlantWise,
+        openAgriSense,
         showPlatformOverview,
         CARBONWISE_URL,
-        PLANTWISE_URL
+        PLANTWISE_URL,
+        AGRISENSE_URL
     };
 })();

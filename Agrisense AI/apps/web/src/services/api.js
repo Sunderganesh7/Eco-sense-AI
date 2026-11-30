@@ -13,8 +13,12 @@ import {
  */
 
 const rawBase = (
-  (typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL)) ||
-  'http://localhost:8003'
+  (typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    (import.meta.env.VITE_API_BASE_URL?.trim() || import.meta.env.VITE_API_URL?.trim())) ||
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV
+    ? 'http://localhost:8003'
+    : 'https://eco-sense-ai-2.onrender.com')
 ).replace(/\/+$/, '');
 
 // Ensure API_BASE includes /api exactly once
