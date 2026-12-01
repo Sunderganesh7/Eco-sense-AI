@@ -8,9 +8,10 @@ import {
   classifyChangeFromMap,
   calculateBBoxAreaKm2
 } from "../services/geoguardianService.js";
-import { saveImage, getImage, isId } from "../config/storage.js";
+import { saveImage, getImage, isCachedImageId, isId } from "../config/storage.js";
 import { getDb, isDbConnected } from "../config/db.js";
 import { fetchSatelliteImage, isSentinelConfigured } from "../services/sentinelService.js";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
@@ -489,6 +490,19 @@ export const downloadReportPdf = async (req, res) => {
 export const getImageById = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (isCachedImageId(id)) {
+      const file = await getImage(id);
+      if (!file) return res.status(404).json({ error: "Generated image expired or not found in cache" });
+      res.set({
+        "Content-Type": file.content_type || "image/png",
+        "Content-Length": file.image_data.length,
+        "Cache-Control": "public, max-age=86400",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return res.send(file.image_data);
+    }
+
     if (!isDbConnected() || id === "sample_hero" || String(id).startsWith("demo")) {
       const fallbackPath = path.join(__dirname, "../../frontend/public/satellite_hero.jpg");
       if (fs.existsSync(fallbackPath)) {
