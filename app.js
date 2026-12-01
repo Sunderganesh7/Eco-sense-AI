@@ -9,7 +9,7 @@ import './env.js';
     'use strict';
 
     const GREENPATH_URL = (window.ENV && window.ENV.VITE_GREENPATH_URL)
-        || 'https://eco-sense-ai-greenpathauthfrontend-opal.vercel.app';
+        || 'https://green-path-opal.vercel.app/';
     const GEOGUARDIAN_URL = (window.ENV && window.ENV.VITE_GEOGUARDIAN_URL)
         || 'https://geo-rho-six.vercel.app';
     const CARBONWISE_URL = (window.ENV && window.ENV.VITE_CARBONWISE_URL)
