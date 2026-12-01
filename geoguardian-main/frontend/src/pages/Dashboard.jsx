@@ -72,7 +72,17 @@ const Dashboard = () => {
 
   const describeImageLoadFailure = async () => {
     try {
-      await axios.get(imageUrl, { responseType: "blob", timeout: 10000 });
+      const res = await axios.get(imageUrl, { responseType: "blob", timeout: 10000 });
+      const contentType = res.headers?.["content-type"] || "";
+      if (!contentType.startsWith("image/")) {
+        try {
+          const text = await res.data.text();
+          const parsed = JSON.parse(text);
+          return parsed?.error || parsed?.message || `Expected image but received ${contentType || "non-image response"}.`;
+        } catch {
+          return `Expected image but received ${contentType || "non-image response"}.`;
+        }
+      }
       return "The image response could not be rendered by the browser.";
     } catch (requestError) {
       const body = requestError.response?.data;

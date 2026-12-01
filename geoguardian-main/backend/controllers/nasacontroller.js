@@ -2,7 +2,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import { fetchSatelliteImage, isSentinelConfigured } from "../services/sentinelService.js";
-import { getImage, isId, saveImage } from "../config/storage.js";
+import { getImage, isCachedImageId, isId, saveImage } from "../config/storage.js";
 import { isDbConnected } from "../config/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -18,7 +18,7 @@ export const getSatelliteImage = async (req, res) => {
     }
 
     const isDemo = process.env.DEMO_MODE === "true";
-    if (!isSentinelConfigured() || !isDbConnected()) {
+    if (!isSentinelConfigured()) {
       if (isDemo) {
         return res.json({
           success: true,
@@ -27,7 +27,7 @@ export const getSatelliteImage = async (req, res) => {
           message: "Demo Mode: Live Sentinel Hub credentials not configured. Displaying calibrated sample demonstration imagery.",
           fileId: "sample_hero",
           filename: "satellite_hero.jpg",
-          imageUrl: "/satellite_hero.jpg",
+          imageUrl: "/api/nasa/image/sample_hero",
           metadata: {
             fileId: "sample_hero",
             date,
@@ -41,7 +41,7 @@ export const getSatelliteImage = async (req, res) => {
         });
       }
       return res.status(503).json({
-        error: "Sentinel Hub credentials not configured and database is unavailable."
+        error: "Sentinel Hub credentials not configured."
       });
     }
 
@@ -73,6 +73,17 @@ export const getSatelliteImage = async (req, res) => {
 export const getImageById = async (req, res) => {
   try {
     const id = req.params.id;
+
+    if (isCachedImageId(id)) {
+      const file = await getImage(id);
+      if (!file) return res.status(404).json({ error: "Satellite image expired or not found in cache. Please fetch again." });
+      res.set({
+        "Content-Type": file.content_type || "image/jpeg",
+        "Content-Length": file.image_data.length,
+        "Cache-Control": "public, max-age=3600"
+      });
+      return res.send(file.image_data);
+    }
 
     if (!isDbConnected() || id === "sample_hero" || id.startsWith("demo")) {
       const fallbackPath = path.join(__dirname, "../../frontend/public/satellite_hero.jpg");
