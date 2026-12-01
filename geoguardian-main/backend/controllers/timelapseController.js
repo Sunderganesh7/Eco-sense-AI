@@ -1,8 +1,9 @@
 import { generateTimelapseFrames, generateDateRange, saveTimelapseFrames } from "../services/timelapseService.js";
-import { getImage, getTimelapseFrames as findTimelapseFrames, isId } from "../config/storage.js";
+import { getImage, getTimelapseFrames as findTimelapseFrames, isId, isCachedImageId } from "../config/storage.js";
 import { searchSentinelScenes } from "../services/geoguardianService.js";
 import { isSentinelConfigured } from "../services/sentinelService.js";
 import { isDbConnected } from "../config/db.js";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
@@ -78,6 +79,17 @@ export const createTimelapse = async (req, res) => {
 export const getTimelapseFrames = async (req, res) => { try { const frames = await findTimelapseFrames(req.params.parentId); if (!frames.length) return res.status(404).json({ error: "Time-lapse frames not found" }); const metadata = typeof frames[0].metadata === "string" ? JSON.parse(frames[0].metadata) : frames[0].metadata; res.json({ success: true, parentId: req.params.parentId, frameCount: frames.length, frames: frames.map(f => ({ frameId: String(f.id), frameNumber: f.frame_number, date: f.frame_date, url: `/api/timelapse/frame/${f.id}` })), metadata: { startDate: metadata.startDate, endDate: metadata.endDate, bbox: metadata.bbox } }); } catch (error) { res.status(500).json({ error: error.message }); } };
 export const getFrame = async (req, res) => {
   try {
+    if (isCachedImageId(req.params.frameId)) {
+      const file = await getImage(req.params.frameId);
+      if (!file) return res.status(404).json({ error: "Frame not found" });
+      res.set({
+        "Content-Type": file.content_type || "image/png",
+        "Content-Length": file.image_data.length,
+        "Cache-Control": "public, max-age=86400",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return res.send(file.image_data);
+    }
     if (!isDbConnected() || String(req.params.frameId).startsWith("demo")) {
       const fallbackPath = path.join(__dirname, "../../frontend/public/satellite_hero.jpg");
       if (fs.existsSync(fallbackPath)) {
@@ -87,4 +99,6 @@ export const getFrame = async (req, res) => {
       return res.status(404).json({ error: "Frame not found in demo mode" });
     }
     if (!isId(req.params.frameId)) return res.status(400).json({ error: "Invalid frame ID" });
-    const file = await getImage(req.params.frameId); if (!file) return res.status(404).json({ error: "Frame not found" }); res.set({ "Content-Type": file.content_type, "Content-Length": file.image_data.length, "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" }); res.send(file.image_data); } catch (error) { res.status(500).json({ error: error.message }); } };
+    const file = await getImage(req.params.frameId); if (!file) return res.status(404).json({ error: "Frame not found" }); res.set({ "Content-Type": file.content_type, "Content-Length": file.image_data.length, "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" }); res.send(file.image_data);
+  } catch (error) { res.status(500).json({ error: error.message }); }
+};

@@ -21,6 +21,7 @@ const TimeLapse = () => {
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState(null);
+  const [imageError, setImageError] = useState(false);
   const [ndviCache, setNdviCache] = useState({});
 
   const token = localStorage.getItem("token");
@@ -32,12 +33,18 @@ const TimeLapse = () => {
     setCurrentFrame(0);
     setIsPlaying(false);
     setMetadata(null);
+    setImageError(false);
     setNdviCache({});
   }, [analysisConfig.bbox, analysisConfig.startDate, analysisConfig.endDate]);
 
-  // Fetch real NDVI statistics dynamically for the current frame date
+  useEffect(() => {
+    setImageError(false);
+  }, [currentFrame, frames]);
+
+  // Fetch real NDVI statistics dynamically for the current frame date if not already included on the frame
   useEffect(() => {
     if (!frames || frames.length === 0 || !frames[currentFrame]) return;
+    if (frames[currentFrame].meanNdvi !== undefined && frames[currentFrame].meanNdvi !== null) return;
     const date = frames[currentFrame].date;
     if (ndviCache[date] !== undefined) return;
 
@@ -277,9 +284,14 @@ const TimeLapse = () => {
             {frames.length > 0 && (() => {
               const activeFrame = frames[currentFrame];
               const matchingScene = activeFrame ? scenes.find(s => s.date === activeFrame.date) : null;
-              const cloudValue = matchingScene?.cloudCover !== undefined ? `${matchingScene.cloudCover}%` : "—";
-              const ndviVal = activeFrame ? (ndviCache[activeFrame.date] !== undefined ? ndviCache[activeFrame.date] : "Loading...") : "—";
-              const sceneIdVal = matchingScene?.id || "N/A";
+              const rawCloud = activeFrame?.cloudCover ?? matchingScene?.cloudCover;
+              const cloudValue = rawCloud !== undefined && rawCloud !== null ? `${rawCloud}%` : "—";
+              const ndviVal = activeFrame
+                ? (activeFrame.meanNdvi !== undefined && activeFrame.meanNdvi !== null
+                    ? activeFrame.meanNdvi
+                    : (ndviCache[activeFrame.date] !== undefined ? ndviCache[activeFrame.date] : "Loading..."))
+                : "—";
+              const sceneIdVal = activeFrame?.sceneId || matchingScene?.id || "N/A";
 
               return (
                 <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200 space-y-6">
@@ -298,11 +310,20 @@ const TimeLapse = () => {
 
                   {/* Image Display */}
                   <div className="flex justify-center items-center min-h-[400px] bg-slate-100 rounded-xl p-4 border border-slate-200 relative">
-                    <img
-                      src={getCurrentImageUrl()}
-                      alt={`Frame ${currentFrame + 1}`}
-                      className="max-w-full max-h-[500px] rounded-lg shadow-md border-4 border-white"
-                    />
+                    {imageError ? (
+                      <div className="text-center text-slate-500 space-y-2">
+                        <AlertCircle className="w-8 h-8 mx-auto text-amber-500" />
+                        <p className="text-sm font-medium">Frame image failed to load.</p>
+                      </div>
+                    ) : (
+                      <img
+                        src={getCurrentImageUrl()}
+                        alt={`Frame ${currentFrame + 1}`}
+                        onLoad={() => setImageError(false)}
+                        onError={() => setImageError(true)}
+                        className="max-w-full max-h-[500px] rounded-lg shadow-md border-4 border-white"
+                      />
+                    )}
                     <div className="absolute top-4 right-4 bg-slate-900/80 text-white text-xs px-3 py-1 rounded-full font-mono">
                       Frame {currentFrame + 1} / {frames.length}
                     </div>

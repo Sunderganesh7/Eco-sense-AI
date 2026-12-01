@@ -1,4 +1,4 @@
-import { fetchSatelliteImage } from "./sentinelService.js";
+import { fetchNdviData, processNdviStatistics, generateNdviColormap } from "./geoguardianService.js";
 import sharp from "sharp";
 import { saveImage } from "../config/storage.js";
 import { randomUUID } from "crypto";
@@ -30,11 +30,13 @@ export const generateTimelapseFrames = async (sceneRequests, bbox, width = 512, 
 
   for (const scene of sceneRequests) {
     try {
-      const imageBuffer = await fetchSatelliteImage(scene.date, bbox, width, height);
-      if (!imageBuffer || imageBuffer.length < 1000) throw new Error("Satellite service returned an empty image");
+      const rawNdviBuffer = await fetchNdviData(scene.date, bbox, width, height);
+      const stats = await processNdviStatistics(rawNdviBuffer);
+      const ndviMapBuffer = await generateNdviColormap(stats);
+      if (!ndviMapBuffer || ndviMapBuffer.length < 500) throw new Error("NDVI frame generation returned an empty image");
       const label = `<svg width="${width}" height="${height}"><rect x="10" y="${height - 40}" width="150" height="30" fill="rgba(0,0,0,0.7)" rx="5"/><text x="20" y="${height - 18}" font-family="Arial" font-size="16" font-weight="bold" fill="white">${scene.date}</text></svg>`;
-      const buffer = await sharp(imageBuffer).resize(width, height).composite([{ input: Buffer.from(label), gravity: "southeast" }]).jpeg({ quality: 85 }).toBuffer();
-      frames.push({ ...scene, buffer, size: buffer.length });
+      const buffer = await sharp(ndviMapBuffer).resize(width, height).composite([{ input: Buffer.from(label), gravity: "southeast" }]).png().toBuffer();
+      frames.push({ ...scene, meanNdvi: stats.meanNdvi, buffer, size: buffer.length });
     } catch (error) {
       skipped.push({ date: scene.date, reason: error.message });
       console.warn(`Time-lapse frame ${scene.date} skipped:`, error.message);
@@ -50,10 +52,10 @@ export const saveTimelapseFrames = async (frames, metadata) => {
   for (let i = 0; i < frames.length; i++) {
     const frame = frames[i];
     const fileId = await saveImage({
-      filename: `timelapse_frame_${i}_${frame.date}.jpg`, data: frame.buffer, parentId, frameNumber: i, frameDate: frame.date,
-      metadata: { type: "timelapse_frame", parentId, frameNumber: i, date: frame.date, sceneId: frame.id, cloudCover: frame.cloudCover, startDate: metadata.startDate, endDate: metadata.endDate, bbox: metadata.bbox }
+      filename: `timelapse_frame_${i}_${frame.date}.png`, contentType: "image/png", data: frame.buffer, parentId, frameNumber: i, frameDate: frame.date,
+      metadata: { type: "timelapse_frame", parentId, frameNumber: i, date: frame.date, sceneId: frame.id, cloudCover: frame.cloudCover, meanNdvi: frame.meanNdvi, startDate: metadata.startDate, endDate: metadata.endDate, bbox: metadata.bbox }
     });
-    savedFrames.push({ frameId: fileId, date: frame.date, frameNumber: i, sceneId: frame.id, cloudCover: frame.cloudCover, url: `/api/timelapse/frame/${fileId}` });
+    savedFrames.push({ frameId: fileId, date: frame.date, frameNumber: i, sceneId: frame.id, cloudCover: frame.cloudCover, meanNdvi: frame.meanNdvi, url: `/api/timelapse/frame/${fileId}` });
   }
   return { parentId, frames: savedFrames };
 };
