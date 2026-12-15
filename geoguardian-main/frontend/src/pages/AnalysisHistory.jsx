@@ -97,7 +97,6 @@ const AnalysisHistory = () => {
         icon={History}
         title="Analysis History"
         description="Browse all your saved satellite imagery analyses and detected change events. Review NDVI comparisons and environmental assessments over time."
-        imageUrl="/history_hero.jpg"
       />
 
       {/* Main Content */}
@@ -170,7 +169,7 @@ const AnalysisHistory = () => {
                     <button
                       onClick={() => setPage(Math.max(1, page - 1))}
                       disabled={page === 1}
-                      className="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
+                      className="px-5 py-2.5 bg-[#162338] border border-[rgba(148,163,184,0.16)] hover:bg-[#1B2B40] text-[#F1F5F9] rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous

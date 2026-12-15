@@ -152,38 +152,26 @@ export default function Fields() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Banner with Aerial Farmland Asset ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-10 md:p-12 shadow-sm border border-[#0A4D3D] min-h-[250px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[380px] flex flex-col justify-center">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/field-aerial.jpg"
-            alt="Cultivated farmland and field parcel boundaries"
-            className="w-full h-full object-cover object-center md:object-[center_35%]"
-            style={{ opacity: 1 }}
-            loading="eager"
-          />
-          {/* Subtle left-side gradient overlay behind text only, rest of image fully visible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25]/90 via-[#042F25]/60 35% via-[#042F25]/10 55% to-transparent hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25]/95 via-[#042F25]/60 55% to-transparent sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 sm:gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 sm:gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] font-bold text-[#087F5B] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>map</span>
               <span><AzureTranslate text="Farm Plot Management" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
-              <AzureTranslate text="My Cultivated Fields & Boundaries" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl md:text-4xl tracking-tight">
+              <AzureTranslate text="My Cultivated" />{' '}
+              <span className="highlight"><AzureTranslate text="Fields & Boundaries" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-lg">
+            <p className="font-label text-xs sm:text-sm text-[#4A5A52] mt-2 leading-relaxed max-w-lg">
               <AzureTranslate text={`${fields.length} plots registered · ${totalArea.toFixed(2)} ha total acreage monitored across your farm parcels.`} />
             </p>
           </div>
 
           <button
             onClick={() => { setShowAddModal(true); setError(null); setSuccess(null); setAddForm({ ...EMPTY_FORM }) }}
-            className="px-6 py-3.5 bg-[#087F5B] hover:bg-[#063D2E] text-white font-bold rounded-2xl shadow-lg shadow-[#087F5B]/25 flex items-center gap-2 transition-all text-xs sm:text-sm shrink-0 cursor-pointer"
+            className="px-6 py-3.5 bg-[#087F5B] hover:bg-[#066C4C] text-white font-bold rounded-2xl flex items-center gap-2 transition-all text-xs sm:text-sm shrink-0 cursor-pointer"
           >
             <span className="material-symbols-outlined text-lg">add_circle</span>
             <span>{t('fields_addField')}</span>

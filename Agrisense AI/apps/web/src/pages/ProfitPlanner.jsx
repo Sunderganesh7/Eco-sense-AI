@@ -159,43 +159,32 @@ export default function ProfitPlanner() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
-      {/* ── Forest Green Hero Banner ────────────────────────────────────────────── */}
-      <div className="relative rounded-3xl overflow-hidden shadow-lg border border-[#087F5B]/20 min-h-[160px] sm:min-h-[175px] flex items-center bg-[#042F25]">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/profit-planner-banner.jpg"
-            alt="Agricultural harvest and profit planning"
-            className="w-full h-full object-cover object-center md:object-[center_35%]"
-            loading="eager"
-          />
-          {/* Dual gradient overlay: horizontal on desktop, vertical on mobile */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25] via-[#042F25]/90 45% via-[#042F25]/60 75% to-[#042F25]/30 hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25] via-[#042F25]/95 70% to-[#042F25]/40 sm:hidden" />
-        </div>
-
-        <div className="relative z-10 p-6 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 w-full">
+      {/* ── Feature Header ── */}
+      <div className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 w-full">
           <div className="flex-1 min-w-0 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 backdrop-blur-md mb-2.5">
-              <span className="material-symbols-outlined text-[#9DEBC1] text-xs">payments</span>
-              <span className="font-label text-[10px] font-bold text-[#9DEBC1] tracking-wider uppercase">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 mb-2.5">
+              <span className="material-symbols-outlined text-[#34D399] text-xs">payments</span>
+              <span className="font-label text-[10px] font-bold text-[#34D399] tracking-wider uppercase">
                 <AzureTranslate text="Agro-Economic Intelligence" />
               </span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
-              <AzureTranslate text="Profit & Revenue Planner" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl tracking-tight">
+              <AzureTranslate text="Profit &" />{' '}
+              <span className="highlight"><AzureTranslate text="Revenue Planner" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-xl">
+            <p className="font-label text-xs sm:text-sm text-white font-medium mt-2 leading-relaxed max-w-xl">
               <AzureTranslate text="Calculate net profit margins, projected gross revenue, and operational cultivation costs across crops based on live Agmarknet mandi trends and ML yield forecasts." />
             </p>
           </div>
 
-          <div className="flex items-center gap-3 bg-[#063D2E]/80 backdrop-blur-md border border-white/15 px-4 py-3 rounded-2xl shrink-0 self-start md:self-auto shadow-sm">
-            <div className="w-9 h-9 rounded-xl bg-[#087F5B]/50 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[#9DEBC1] text-xl">trending_up</span>
+          <div className="flex items-center gap-3 bg-white border border-white/15 px-4 py-3 rounded-2xl shrink-0 self-start md:self-auto">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[#34D399] text-xl">trending_up</span>
             </div>
             <div className="text-left md:text-right">
               <div className="font-headline font-black text-sm text-white">ROI Optimization</div>
-              <div className="font-label text-[10px] text-[#9DEBC1]/90 font-medium">Yield × Mandi - Cultivation</div>
+              <div className="font-label text-[10px] text-[#34D399] font-medium">Yield × Mandi - Cultivation</div>
             </div>
           </div>
         </div>

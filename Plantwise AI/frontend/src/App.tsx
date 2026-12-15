@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from './components/layout/Sidebar';
-import { Header } from './components/layout/Header';
 import { HomePage } from './pages/HomePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NewCheckPage } from './pages/NewCheckPage';
@@ -10,29 +9,16 @@ import { SpeciesPage } from './pages/SpeciesPage';
 import { MonitoringPage } from './pages/MonitoringPage';
 import { CertificatesPage } from './pages/CertificatesPage';
 import { AssistantPage } from './pages/AssistantPage';
-import type { UserRole } from './types';
 
 export function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [userRole, setUserRole] = useState<UserRole>('citizen');
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    // Default to dark mode unless 'light' is explicitly saved
-    const savedTheme = localStorage.getItem('plantwise-theme');
-    return savedTheme !== 'light';
-  });
   const [navigationPayload, setNavigationPayload] = useState<any>(null);
 
-  // Sync dark mode class on html root element and persist to localStorage
+  // Keep dark glass theme active
   useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('plantwise-theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('plantwise-theme', 'light');
-    }
-  }, [darkMode]);
+    document.documentElement.classList.add('dark');
+    localStorage.setItem('plantwise-theme', 'dark');
+  }, []);
 
   const handleNavigate = (tab: string, payload?: any) => {
     setCurrentTab(tab);
@@ -71,26 +57,36 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-150">
-      {/* Sidebar */}
-      <Sidebar
-        currentTab={currentTab}
-        onSelectTab={(tab) => handleNavigate(tab)}
-      />
+    <div className="relative flex min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100 transition-colors duration-150">
+      {/* Persistent Full-Screen PlantWise Theme Video Background */}
+      <div className="pw-video-bg no-print" aria-hidden="true">
+        <video
+          className="pw-video-el"
+          src="/plantwise.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={(e) => e.currentTarget.classList.add('is-ready')}
+          onCanPlay={(e) => e.currentTarget.classList.add('is-ready')}
+        />
+        <div className="pw-video-overlay" />
+      </div>
 
-      {/* Main Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        <Header
+      <div className="relative z-10 flex min-h-screen w-full">
+        {/* Sidebar */}
+        <Sidebar
           currentTab={currentTab}
-          userRole={userRole}
-          onChangeRole={(role) => setUserRole(role)}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
+          onSelectTab={(tab) => handleNavigate(tab)}
         />
 
-        <main className="flex-1 pb-16">
-          {renderCurrentPage()}
-        </main>
+        {/* Main Area */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+          <main className="flex-1 pt-4 pb-16">
+            {renderCurrentPage()}
+          </main>
+        </div>
       </div>
     </div>
   );

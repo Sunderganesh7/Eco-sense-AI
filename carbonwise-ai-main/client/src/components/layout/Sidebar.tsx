@@ -94,11 +94,11 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const mainPortalUrl = resolveMainPortalUrl();
 
   const sidebarContent = (
-    <aside className="w-[260px] shrink-0 flex flex-col border-r border-[#386858] bg-[#164B3C] relative overflow-hidden h-full select-none shadow-sm">
+    <aside className="w-[260px] shrink-0 flex flex-col border-r border-white/15 bg-[rgba(10,16,13,0.60)] backdrop-blur-sm relative overflow-hidden h-full select-none">
       {/* Brand Header */}
-      <div className="px-5 pt-6 pb-5 border-b border-[#386858] flex items-center justify-between">
+      <div className="px-5 pt-6 pb-5 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-3 text-white">
-          <div className="flex items-center justify-center text-white bg-[#278566] border border-[#65C9A5]/40 rounded-lg p-1.5 flex-shrink-0">
+          <div className="flex items-center justify-center text-[#34D399] rounded-lg p-1.5 flex-shrink-0 border bg-[rgba(22,30,26,0.65)] border-white/15">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path
                 fillRule="evenodd"
@@ -111,7 +111,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             <h2 className="text-[18px] font-bold tracking-[-0.5px] leading-tight text-[#FFFFFF]">
               CarbonWise AI
             </h2>
-            <p className="text-[10px] text-[#D1E8DE] font-medium mt-0.5 tracking-wider uppercase">
+            <p className="text-[10px] font-medium mt-0.5 tracking-wider uppercase text-[#98A69E]">
               For a Greener Tomorrow
             </p>
           </div>
@@ -121,7 +121,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           <button
             type="button"
             onClick={onClose}
-            className="lg:hidden p-1.5 rounded-lg text-[#D1E8DE] hover:text-white hover:bg-[#278566]/50 transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-[#D1E8DE] hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Close navigation menu"
           >
             <MdClose className="w-5 h-5" />
@@ -131,7 +131,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
       {/* Navigation */}
       <nav className="relative z-10 flex-1 space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden">
-        <div className="px-2.5 pb-2 text-[10px] font-semibold uppercase tracking-wider text-[#D1E8DE]">
+        <div className="px-2.5 pb-2 text-[10px] font-semibold uppercase tracking-wider text-[#98A69E]">
           Menu
         </div>
 
@@ -153,23 +153,27 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               onClick={onClose}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors relative group ${
                 isActive
-                  ? 'bg-[#278566] text-[#FFFFFF] font-semibold border border-[#65C9A5] shadow-sm'
-                  : 'text-[#D1E8DE] hover:bg-[#278566]/45 hover:text-[#FFFFFF]'
+                  ? 'bg-[#122B22]/85 text-[#F4F7F5] font-semibold border border-[#10B981]/35'
+                  : 'text-[#C4D0C8] hover:bg-white/10 hover:text-[#F4F7F5] border border-transparent'
               }`}
             >
               <div className="w-5 flex justify-center items-center flex-shrink-0">
-                <Icon className="w-4 h-4 text-[#FFFFFF] transition-colors" />
+                <Icon
+                  className={`w-4 h-4 transition-colors ${
+                    isActive ? 'text-[#34D399]' : 'text-[#FFFFFF]'
+                  }`}
+                />
               </div>
               <span className="leading-[1.25]">{link.label}</span>
             </Link>
           );
         })}
 
-        <div className="pt-3 mt-3 border-t border-[#386858]" />
+        <div className="pt-3 mt-3 border-t border-white/10" />
 
         <a
           href={mainPortalUrl}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-[10px] text-[13px] font-semibold transition-all duration-200 cursor-pointer border bg-[#278566]/25 border-[#65C9A5]/50 text-[#FFFFFF] hover:bg-[#278566]/60 hover:border-[#65C9A5] focus:outline-none focus:ring-2 focus:ring-[#65C9A5]/60 group"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 mb-2 rounded-[10px] text-[13px] font-semibold transition-all duration-200 cursor-pointer border focus:outline-none group bg-[rgba(22,30,26,0.60)] border-white/15 text-[#F4F7F5] hover:bg-[rgba(30,43,38,0.80)] hover:border-[#10B981]/40"
         >
           <MdArrowBack className="w-[17px] h-[17px] shrink-0 text-[#FFFFFF] transition-transform group-hover:-translate-x-0.5" />
           <span>Back to Eco Sense AI</span>

@@ -52,33 +52,6 @@ export default function Feedback() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
-      {/* ── Forest Green Hero Banner ────────────────────────────────────────────── */}
-      <div className="relative rounded-3xl overflow-hidden shadow-lg border border-[#087F5B]/20 bg-[#042F25] text-white p-6 md:p-8">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#042F25] via-[#063D2E] to-[#087F5B]/80" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#9DEBC1]/20 border border-[#9DEBC1]/30 text-[#9DEBC1] text-[10px] font-bold uppercase tracking-wider mb-2">
-              <span className="material-symbols-outlined text-[11px]">rate_review</span>
-              <AzureTranslate text="Platform Experience" />
-            </div>
-            <h1 className="font-headline font-extrabold text-2xl md:text-3xl tracking-tight text-white">
-              <AzureTranslate text="Farmer Suggestions & Feedback" />
-            </h1>
-            <p className="font-label text-xs md:text-sm text-white/80 mt-1 leading-relaxed">
-              <AzureTranslate text="Help us refine crop recommendations, mandi price accuracy, disease detection models, and field planning tools." />
-            </p>
-          </div>
-
-          <div className="hidden sm:flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2.5 rounded-2xl">
-            <span className="material-symbols-outlined text-[#9DEBC1] text-xl">reviews</span>
-            <div className="text-right">
-              <div className="font-headline font-bold text-xs text-white">Direct Review</div>
-              <div className="font-label text-[10px] text-white/70">SIH Agritech Team</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ── Feedback Form Card ────────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-[#E3ECE6] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
         <div className="px-6 py-4 bg-[#F7F4EB] border-b border-[#E3ECE6] flex items-center justify-between">
@@ -116,13 +89,11 @@ export default function Feedback() {
                       key={opt.value}
                       type="button"
                       onClick={() => { setArea(opt.value); setError(null) }}
-                      className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold transition-all border cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#087F5B] text-white border-[#087F5B] shadow-sm shadow-[#087F5B]/20'
-                          : 'bg-[#F7F9F7] text-[#17251F] border-[#E3ECE6] hover:bg-[#E7F0E8]'
+                      className={`feedback-module-btn flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold transition-all border cursor-pointer ${
+                        isSelected ? 'is-selected' : ''
                       }`}
                     >
-                      <span className="material-symbols-outlined text-base">{opt.icon}</span>
+                      <span className="feedback-module-icon material-symbols-outlined text-base">{opt.icon}</span>
                       <span className="truncate"><AzureTranslate text={opt.label} /></span>
                     </button>
                   )

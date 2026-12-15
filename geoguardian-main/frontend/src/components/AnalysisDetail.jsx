@@ -90,7 +90,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
       <div className="mb-6">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-500 hover:text-emerald-700 font-semibold text-sm transition-colors w-fit px-3 py-1.5 -ml-3 rounded-lg hover:bg-emerald-50"
+          className="flex items-center gap-2 text-[#A0AEC0] hover:text-[#F1F5F9] font-semibold text-sm transition-colors w-fit px-3 py-1.5 -ml-3 rounded-lg hover:bg-[#1B2B40]"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Analysis History
         </button>
@@ -119,7 +119,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
         
         <button
           onClick={onDelete}
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 rounded-lg text-sm font-semibold transition-all shadow-sm flex-shrink-0"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[#3B1822] border border-red-500/30 text-red-300 hover:bg-red-900/50 hover:text-red-200 rounded-lg text-sm font-semibold transition-all shadow-sm flex-shrink-0"
         >
           <Trash2 className="w-4 h-4" /> Delete Analysis
         </button>
@@ -201,7 +201,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
             {!editMode && (
               <button 
                 onClick={() => setEditMode(true)} 
-                className="mt-6 w-full py-2.5 bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 text-slate-600 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2"
+                className="mt-6 w-full py-2.5 bg-[#162338] border border-[rgba(148,163,184,0.16)] hover:bg-[#1B2B40] hover:border-[#00B894] hover:text-[#F1F5F9] text-[#F1F5F9] rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2"
               >
                 <Edit3 className="w-4 h-4" /> Edit Analysis
               </button>
@@ -265,7 +265,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
         {/* Right Column: Satellite Visual (60%) */}
         <div className="lg:w-[60%] flex flex-col order-1 lg:order-2">
           
-          <div className="bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-slate-200 relative group min-h-[400px] flex items-center justify-center">
+          <div className="bg-slate-900 rounded-[20px] overflow-hidden shadow-lg border border-slate-200 relative group min-h-[400px] flex items-center justify-center">
             
             {/* Visual Overlay Badge */}
             <div className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md border border-white/10 text-white px-4 py-2.5 rounded-xl flex flex-col shadow-lg z-10">

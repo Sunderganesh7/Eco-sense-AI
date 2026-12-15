@@ -1,32 +1,47 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Shield, Satellite, AlertTriangle, TrendingUp, ArrowLeft } from "lucide-react";
+import { Satellite, AlertTriangle, TrendingUp, ArrowLeft, ArrowRight } from "lucide-react";
 import { resolveMainPortalUrl } from "../utils/portal";
+import GeoGuardianLogo from "../components/GeoGuardianLogo";
+
+const SATELLITE_VIDEO_PRIMARY = "/14826528_3840_2160_30fps.mp4";
 
 export default function Home() {
   const mainPortalUrl = resolveMainPortalUrl();
-  return (
-    <div 
-      className="min-h-screen w-full flex flex-col justify-center items-center relative overflow-hidden bg-slate-900"
-      style={{
-        backgroundImage: "url('/geoguardian_landing_bg.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      {/* Subtle overlay to ensure text readability against the complex background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-slate-900/40 to-slate-900/80"></div>
+  const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
 
-      {/* Very faint purposeful geospatial accents */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {/* Faint orbit curve */}
-          <path d="M -100 800 Q 800 200 1800 600" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="4 8" />
-          {/* Subtle geographic contour rings */}
-          <circle cx="50%" cy="50%" r="400" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
-          <circle cx="50%" cy="50%" r="600" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" />
-          <circle cx="50%" cy="50%" r="800" fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth="0.5" />
-        </svg>
+  useEffect(() => {
+    if (videoRef.current && videoRef.current.readyState >= 2) {
+      setVideoReady(true);
+    }
+  }, []);
+
+  return (
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#070b14] text-slate-100 flex flex-col justify-center items-center">
+      {/* Full-Screen Satellite Earth Observation Video Background */}
+      <div
+        className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#070b14]"
+        aria-hidden="true"
+      >
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ease-out ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <source src={SATELLITE_VIDEO_PRIMARY} type="video/mp4" />
+        </video>
+
+        {/* Subtle Navy Readability Overlay — keeps 4K video clearly visible */}
+        <div className="absolute inset-0 bg-[#070b14]/45" />
       </div>
 
       {/* Top-left Back to Eco Sense AI button */}
@@ -47,55 +62,72 @@ export default function Home() {
         </a>
       </div>
 
-      {/* Main content */}
-      <div className="relative z-10 text-center px-4 max-w-5xl w-full">
-        {/* Logo and title */}
-        <div className="mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-900/50 border border-slate-700/50 backdrop-blur-md rounded-2xl shadow-2xl mb-6">
-            <Shield className="w-8 h-8 text-emerald-400" />
+      {/* Main Content */}
+      <div className="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 text-center">
+        {/* Brand Identity */}
+        <div className="mb-6 sm:mb-7">
+          <div className="inline-flex items-center justify-center p-2.5 bg-[#0a1320]/65 border border-white/10 backdrop-blur-sm rounded-xl shadow-md mb-3.5">
+            <GeoGuardianLogo className="w-6 h-6" />
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-white mb-5 drop-shadow-lg">
-            Geo<span className="text-emerald-400">Guardian</span>
+
+          <h1 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-white mb-2 leading-tight">
+            Geo<span className="text-teal-400">Guardian</span>
           </h1>
-          
-          <div className="flex items-center justify-center gap-3 text-slate-300 text-lg md:text-xl font-medium tracking-wide">
-            <Satellite className="w-5 h-5 opacity-70" />
-            <p>Environmental Change Detection & Alert Intelligence</p>
+
+          <div className="inline-flex items-center justify-center gap-2 text-slate-200/90 text-sm sm:text-[15px] font-normal">
+            <Satellite className="w-4 h-4 text-teal-400/85 flex-shrink-0" />
+            <p>Environmental Change Detection &amp; Alert Intelligence</p>
           </div>
         </div>
 
-        {/* Feature cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-3xl mx-auto">
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-700/50 p-5 rounded-xl shadow-lg transition-all duration-300 hover:bg-slate-800/60 hover:border-emerald-500/40">
-            <Satellite className="w-6 h-6 text-emerald-400 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-200 tracking-wide uppercase">Satellite Imagery</p>
+        {/* Three Balanced Feature Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-7">
+          <div className="bg-[#0a1320]/60 backdrop-blur-sm border border-white/10 p-4 rounded-xl shadow-md transition-colors duration-200 hover:bg-[#0e1a2b]/75 hover:border-teal-400/25 flex flex-col items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-400/15 flex items-center justify-center mb-2.5">
+              <Satellite className="w-4 h-4 text-teal-400" />
+            </div>
+            <p className="text-[15px] font-semibold text-slate-100 leading-snug">
+              Satellite Imagery
+            </p>
+            <p className="text-[13px] text-slate-300/80 mt-1 font-normal leading-snug">
+              Sentinel-2 Multi-Spectral
+            </p>
           </div>
-          
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-700/50 p-5 rounded-xl shadow-lg transition-all duration-300 hover:bg-slate-800/60 hover:border-amber-500/40">
-            <AlertTriangle className="w-6 h-6 text-amber-400 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-200 tracking-wide uppercase">Real-time Alerts</p>
+
+          <div className="bg-[#0a1320]/60 backdrop-blur-sm border border-white/10 p-4 rounded-xl shadow-md transition-colors duration-200 hover:bg-[#0e1a2b]/75 hover:border-teal-400/25 flex flex-col items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-400/15 flex items-center justify-center mb-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-400" />
+            </div>
+            <p className="text-[15px] font-semibold text-slate-100 leading-snug">
+              Real-Time Alerts
+            </p>
+            <p className="text-[13px] text-slate-300/80 mt-1 font-normal leading-snug">
+              Automated Anomaly Detection
+            </p>
           </div>
-          
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-700/50 p-5 rounded-xl shadow-lg transition-all duration-300 hover:bg-slate-800/60 hover:border-teal-500/40">
-            <TrendingUp className="w-6 h-6 text-teal-400 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-200 tracking-wide uppercase">Change Tracking</p>
+
+          <div className="bg-[#0a1320]/60 backdrop-blur-sm border border-white/10 p-4 rounded-xl shadow-md transition-colors duration-200 hover:bg-[#0e1a2b]/75 hover:border-teal-400/25 flex flex-col items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-400/15 flex items-center justify-center mb-2.5">
+              <TrendingUp className="w-4 h-4 text-emerald-400" />
+            </div>
+            <p className="text-[15px] font-semibold text-slate-100 leading-snug">
+              Change Tracking
+            </p>
+            <p className="text-[13px] text-slate-300/80 mt-1 font-normal leading-snug">
+              Temporal Land-Cover Analysis
+            </p>
           </div>
         </div>
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col items-center gap-5">
+        {/* Primary CTA */}
+        <div className="flex justify-center">
           <Link
             to="/dashboard"
-            className="group relative px-10 py-4 bg-emerald-600 text-white rounded-lg font-semibold text-lg shadow-xl hover:shadow-emerald-900/50 hover:bg-emerald-500 transition-all duration-200"
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] border border-white/10 text-white rounded-lg font-medium text-sm shadow-md transition-colors duration-200"
           >
-            Go to Dashboard
+            <span>Go to Dashboard</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
-          
-          {/* Tagline */}
-          <p className="mt-2 text-slate-400/90 text-sm font-medium tracking-wide">
-            Monitor environmental changes with Sentinel-2 satellite data.
-          </p>
         </div>
       </div>
     </div>

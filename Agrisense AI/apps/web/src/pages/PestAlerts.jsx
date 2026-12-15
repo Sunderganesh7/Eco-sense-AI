@@ -32,42 +32,30 @@ export default function PestAlerts() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-5xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Banner ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-10 md:p-12 shadow-sm border border-[#0A4D3D] min-h-[250px] sm:min-h-[320px] md:min-h-[340px] lg:min-h-[360px] flex flex-col justify-center">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/pest-alerts-banner.jpg"
-            alt="Crop foliage and plant protection"
-            className="w-full h-full object-cover object-center md:object-[center_30%]"
-            style={{ opacity: 1 }}
-            loading="eager"
-          />
-          {/* Subtle left-side gradient overlay behind text only, rest of image fully visible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25]/90 via-[#042F25]/60 35% via-[#042F25]/10 55% to-transparent hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25]/95 via-[#042F25]/60 55% to-transparent sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] font-bold text-[#087F5B] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>pest_control</span>
               <span><AzureTranslate text="Bio-Security & Crop Protection" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
-              <AzureTranslate text="Seasonal Pest & Infestation Alerts" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl md:text-4xl tracking-tight">
+              <AzureTranslate text="Seasonal Pest &" />{' '}
+              <span className="highlight"><AzureTranslate text="Infestation Alerts" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-lg">
+            <p className="font-label text-xs sm:text-sm text-[#4A5A52] mt-2 leading-relaxed max-w-lg">
               <AzureTranslate text="Monitor outbreak risks, symptom indicators, and verified chemical and biological first-response treatments across your crops." />
             </p>
           </div>
 
-          <div className="flex items-center gap-3 bg-[#063D2E]/90 border border-white/15 rounded-2xl p-4 shrink-0 shadow-sm backdrop-blur-sm">
+          <div className="flex items-center gap-3 bg-white border border-white/15 rounded-2xl p-4 shrink-0">
             <span className="text-3xl">
               {seasonInfo.icon === 'rain' ? '🌧' : seasonInfo.icon === 'snow' ? '❄' : '☀'}
             </span>
             <div>
-              <div className="font-headline font-bold text-sm text-white"><AzureTranslate text={seasonInfo.name || 'Current Season'} /></div>
-              <div className="text-[11px] text-[#9DEBC1] font-medium">{seasonInfo.period || 'Agro-climatic period'}</div>
+              <div className="font-headline font-bold text-sm text-[#17251F]"><AzureTranslate text={seasonInfo.name || 'Current Season'} /></div>
+              <div className="text-[11px] text-[#087F5B] font-medium">{seasonInfo.period || 'Agro-climatic period'}</div>
             </div>
           </div>
         </div>

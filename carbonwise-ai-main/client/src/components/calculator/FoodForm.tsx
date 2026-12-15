@@ -3,8 +3,8 @@ import type { FoodInput } from '../../types';
 import { InputField } from '../ui/InputField';
 
 interface FoodFormProps {
-  data: FoodInput;
-  onChange: (field: keyof FoodInput, value: number) => void;
+  data: Record<keyof FoodInput, string>;
+  onChange: (field: keyof FoodInput, value: string) => void;
 }
 
 export const FoodForm = memo(function FoodForm({ data, onChange }: FoodFormProps) {
@@ -20,8 +20,9 @@ export const FoodForm = memo(function FoodForm({ data, onChange }: FoodFormProps
           type="number"
           min={0}
           max={21}
+          placeholder="0"
           value={data.vegetarianMeals}
-          onChange={(e) => onChange('vegetarianMeals', Number(e.target.value))}
+          onChange={(e) => onChange('vegetarianMeals', e.target.value)}
           unit="meals/week"
           helperText="Plant-based meals per week"
         />
@@ -30,9 +31,10 @@ export const FoodForm = memo(function FoodForm({ data, onChange }: FoodFormProps
           type="number"
           min={0}
           max={21}
+          placeholder="0"
           value={data.nonVegetarianMeals}
           onChange={(e) =>
-            onChange('nonVegetarianMeals', Number(e.target.value))
+            onChange('nonVegetarianMeals', e.target.value)
           }
           unit="meals/week"
           helperText="Meals with meat per week"

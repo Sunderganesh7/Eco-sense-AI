@@ -60,6 +60,8 @@ import './env.js';
     const cardPlantwise = document.getElementById('card-plantwise');
     const navItemAgrisense = document.getElementById('nav-item-agrisense');
     const cardAgrisense = document.getElementById('card-agrisense');
+    const viewAllFeaturesBtn = document.getElementById('view-all-features-btn');
+    const solutionsGrid = document.getElementById('solutions-grid');
     const brandElement = document.querySelector('.brand');
 
     /**
@@ -231,9 +233,104 @@ import './env.js';
         });
     }
 
+    if (viewAllFeaturesBtn && solutionsGrid) {
+        viewAllFeaturesBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            solutionsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
     if (window.location.hash === '#carbonwise') {
         showPlatformOverview();
     }
+
+    // ================= VIDEO LIFECYCLE & FAST RECOVERY =================
+    const bgVideo = document.getElementById('eco-theme-bg-video');
+    const heroVideo = document.getElementById('hero-video-single');
+    const cardVideos = Array.from(document.querySelectorAll('.card-bg-video'));
+    const visibleCardVideos = new Set();
+
+    function ensureVideoPlaying(video) {
+        if (!video) return;
+        if (video.readyState >= 2) {
+            video.classList.add('is-ready');
+        }
+        if (video.paused) {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () { });
+            }
+        }
+    }
+
+    function hydrateAndPlayCardVideo(video) {
+        if (!video) return;
+        const source = video.querySelector('source[data-src]');
+        if (source && !source.getAttribute('src')) {
+            source.setAttribute('src', source.dataset.src);
+            video.preload = 'metadata';
+            video.load();
+        }
+        ensureVideoPlaying(video);
+    }
+
+    function setupCardVideoObserver() {
+        if (!cardVideos.length) return;
+        if (!('IntersectionObserver' in window)) {
+            cardVideos.forEach(hydrateAndPlayCardVideo);
+            return;
+        }
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                const video = entry.target;
+                if (entry.isIntersecting) {
+                    visibleCardVideos.add(video);
+                    hydrateAndPlayCardVideo(video);
+                } else {
+                    visibleCardVideos.delete(video);
+                    if (!video.paused) video.pause();
+                }
+            });
+        }, { rootMargin: '180px 0px' });
+
+        cardVideos.forEach(function (video) {
+            observer.observe(video);
+        });
+    }
+
+    ensureVideoPlaying(bgVideo);
+    ensureVideoPlaying(heroVideo);
+
+    // Defer offscreen card video hydration until primary videos/main thread settle
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(setupCardVideoObserver, { timeout: 600 });
+    } else {
+        setTimeout(setupCardVideoObserver, 250);
+    }
+
+    window.addEventListener('pageshow', function () {
+        ensureVideoPlaying(bgVideo);
+        ensureVideoPlaying(heroVideo);
+        visibleCardVideos.forEach(ensureVideoPlaying);
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            cardVideos.forEach(function (video) {
+                if (!video.paused) video.pause();
+            });
+        } else {
+            ensureVideoPlaying(bgVideo);
+            ensureVideoPlaying(heroVideo);
+            visibleCardVideos.forEach(ensureVideoPlaying);
+        }
+    });
+
+    window.addEventListener('pagehide', function () {
+        cardVideos.forEach(function (video) {
+            if (!video.paused) video.pause();
+        });
+    });
 
     window.EcoSenseDashboard = {
         openGreenPath,

@@ -3,8 +3,8 @@ import type { TransportationInput } from '../../types';
 import { InputField } from '../ui/InputField';
 
 interface TransportFormProps {
-  data: TransportationInput;
-  onChange: (field: keyof TransportationInput, value: number) => void;
+  data: Record<keyof TransportationInput, string>;
+  onChange: (field: keyof TransportationInput, value: string) => void;
 }
 
 export const TransportForm = memo(function TransportForm({ data, onChange }: TransportFormProps) {
@@ -22,8 +22,9 @@ export const TransportForm = memo(function TransportForm({ data, onChange }: Tra
           type="number"
           min={0}
           max={500}
+          placeholder="0"
           value={data.carDistance}
-          onChange={(e) => onChange('carDistance', Number(e.target.value))}
+          onChange={(e) => onChange('carDistance', e.target.value)}
           unit="km/day"
           helperText="Distance driven per day"
         />
@@ -32,8 +33,9 @@ export const TransportForm = memo(function TransportForm({ data, onChange }: Tra
           type="number"
           min={0}
           max={500}
+          placeholder="0"
           value={data.bikeDistance}
-          onChange={(e) => onChange('bikeDistance', Number(e.target.value))}
+          onChange={(e) => onChange('bikeDistance', e.target.value)}
           unit="km/day"
           helperText="Distance cycled per day"
         />
@@ -42,8 +44,9 @@ export const TransportForm = memo(function TransportForm({ data, onChange }: Tra
           type="number"
           min={0}
           max={500}
+          placeholder="0"
           value={data.busDistance}
-          onChange={(e) => onChange('busDistance', Number(e.target.value))}
+          onChange={(e) => onChange('busDistance', e.target.value)}
           unit="km/day"
           helperText="Distance by bus per day"
         />
@@ -52,8 +55,9 @@ export const TransportForm = memo(function TransportForm({ data, onChange }: Tra
           type="number"
           min={0}
           max={500}
+          placeholder="0"
           value={data.trainDistance}
-          onChange={(e) => onChange('trainDistance', Number(e.target.value))}
+          onChange={(e) => onChange('trainDistance', e.target.value)}
           unit="km/day"
           helperText="Distance by train per day"
         />

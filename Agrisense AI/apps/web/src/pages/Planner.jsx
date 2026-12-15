@@ -152,7 +152,7 @@ export default function Planner() {
   const [showCustom, setShowCustom] = useState(false)
 
   useEffect(() => {
-    getStates().then(d => setStates(d.states || [])).catch(() => {})
+    getStates().then(d => setStates(d.states || [])).catch(() => { })
     const loadData = () => {
       return Promise.all([
         getFields().catch(() => ({ fields: [] })),
@@ -259,47 +259,35 @@ export default function Planner() {
   const filteredPlans = selectedSeason === 'all'
     ? fieldPlans
     : fieldPlans.map(fp => ({
-        ...fp,
-        plan: fp.plan.filter(p => p.season === selectedSeason),
-      }))
+      ...fp,
+      plan: fp.plan.filter(p => p.season === selectedSeason),
+    }))
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Header Banner ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-10 md:p-12 shadow-sm border border-[#0A4D3D] min-h-[250px] sm:min-h-[320px] md:min-h-[340px] lg:min-h-[360px] flex flex-col justify-center">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/field-rotation-banner.jpg"
-            alt="Field rotation agricultural plots"
-            className="w-full h-full object-cover object-center md:object-[center_40%]"
-            style={{ opacity: 1 }}
-            loading="eager"
-          />
-          {/* Subtle left-side gradient overlay behind text only, rest of image fully visible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25]/90 via-[#042F25]/60 35% via-[#042F25]/10 55% to-transparent hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25]/95 via-[#042F25]/60 55% to-transparent sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] font-bold text-[#087F5B] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>agriculture</span>
               <span><AzureTranslate text="Multi-Season Agro-Planning" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
-              <AzureTranslate text="Field Rotation Timeline & Soil Renewal" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl md:text-4xl tracking-tight">
+              <AzureTranslate text="Field Rotation" />{' '}
+              <span className="highlight"><AzureTranslate text="Timeline & Soil Renewal" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-lg">
+            <p className="font-label text-xs sm:text-sm text-[#4A5A52] mt-2 leading-relaxed max-w-lg">
               <AzureTranslate text="Optimize rotational planting to fix atmospheric nitrogen, disrupt pest life cycles, and maximize annual crop yields across your farm plots." />
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             {/* Year Navigator */}
-            <div className="flex items-center bg-[#063D2E]/90 border border-white/15 rounded-xl px-2 py-1 shadow-xs">
+            <div className="flex items-center bg-white border border-white/15 rounded-xl px-2 py-1">
               <button
                 onClick={() => setSelectedYear(y => y - 1)}
-                className="p-1 hover:text-[#9DEBC1] text-white/70 transition-colors"
+                className="p-1 hover:text-[#34D399] text-slate-200 transition-colors"
                 aria-label="Previous year"
               >
                 <span className="material-symbols-outlined text-sm">chevron_left</span>
@@ -307,7 +295,7 @@ export default function Planner() {
               <span className="font-headline font-bold text-xs px-2.5 text-white">{selectedYear}</span>
               <button
                 onClick={() => setSelectedYear(y => y + 1)}
-                className="p-1 hover:text-[#9DEBC1] text-white/70 transition-colors"
+                className="p-1 hover:text-[#34D399] text-slate-200 transition-colors"
                 aria-label="Next year"
               >
                 <span className="material-symbols-outlined text-sm">chevron_right</span>
@@ -316,7 +304,7 @@ export default function Planner() {
 
             <button
               onClick={() => handleGenerateCustom()}
-              className="px-4 py-2 bg-[#087F5B] hover:bg-[#066C4C] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 bg-[#087F5B] hover:bg-[#066C4C] text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <span className="material-symbols-outlined text-sm">auto_awesome</span>
               <span><AzureTranslate text="Re-calculate Plan" /></span>
@@ -360,11 +348,10 @@ export default function Planner() {
           <span className="font-label text-[10px] font-bold text-[#718078] uppercase tracking-wider mr-1"><AzureTranslate text="Filter Season" />:</span>
           {['all', 'rabi', 'kharif', 'zaid'].map(s => (
             <button key={s} onClick={() => setSelectedSeason(s)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                selectedSeason === s
-                  ? 'bg-[#087F5B] text-white shadow-xs'
-                  : 'bg-[#F4F6F4] text-[#17251F] hover:bg-[#E7F0E8]'
-              }`}>
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${selectedSeason === s
+                ? 'bg-[#087F5B] text-white shadow-xs'
+                : 'bg-[#F4F6F4] text-[#17251F] hover:bg-[#E7F0E8]'
+                }`}>
               {s === 'all' ? 'All Seasons' : SEASON_MONTHS[s]?.emoji + ' ' + s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
@@ -387,12 +374,11 @@ export default function Planner() {
             {/* Timeline cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {customPlan.map((entry, i) => (
-                <div key={i} className={`rounded-2xl p-4 border-2 transition-all hover:-translate-y-0.5 ${
-                  selectedSeason !== 'all' && entry.season !== selectedSeason ? 'opacity-30' : ''
-                }`} style={{
-                  borderColor: `${entry.color}40`,
-                  background: `${entry.color}08`,
-                }}>
+                <div key={i} className={`rounded-2xl p-4 border-2 transition-all hover:-translate-y-0.5 ${selectedSeason !== 'all' && entry.season !== selectedSeason ? 'opacity-30' : ''
+                  }`} style={{
+                    borderColor: `${entry.color}40`,
+                    background: `${entry.color}08`,
+                  }}>
                   <div className="flex items-center justify-between mb-2">
                     <span className={`smart-chip ${SEASON_MONTHS[entry.season]?.color}`}>
                       {SEASON_MONTHS[entry.season]?.emoji} {entry.season}
@@ -422,23 +408,32 @@ export default function Planner() {
 
       {/* Visual Gantt Calendar */}
       {fieldPlans.length > 0 && (
-        <div className="bg-white rounded-2xl editorial-shadow overflow-hidden">
-          <div className="p-5 bg-surface-container-low flex items-center justify-between">
-            <h3 className="font-headline font-bold text-on-surface flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">calendar_month</span>
-              <AzureTranslate text="Field Rotation Calendar" />
+        <div
+          className="rounded-2xl border border-white/15 overflow-hidden shadow-lg backdrop-blur-md"
+          style={{ backgroundColor: 'rgba(5, 18, 13, 0.58)' }}
+        >
+          <div
+            className="p-5 border-b border-white/15 flex items-center justify-between"
+            style={{ backgroundColor: 'rgba(6, 24, 17, 0.65)' }}
+          >
+            <h3 className="main-title font-headline flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#34D399]">calendar_month</span>
+              <AzureTranslate text="Field Rotation" />{' '}
+              <span className="highlight"><AzureTranslate text="Calendar" /></span>
             </h3>
-            <span className="smart-chip bg-primary/10 text-primary">{selectedYear}</span>
+            <span className="px-3 py-1 rounded-full bg-emerald-500/25 text-[#34D399] border border-emerald-400/40 text-xs font-bold">
+              {selectedYear}
+            </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px]">
               <thead>
-                <tr>
-                  <th className="text-left p-3 md:p-4 font-label text-xs uppercase tracking-wider text-on-surface-variant/50 bg-surface-container-low w-36">
+                <tr style={{ backgroundColor: 'rgba(6, 22, 16, 0.65)' }}>
+                  <th className="text-left p-3 md:p-4 font-label text-xs font-bold uppercase tracking-wider text-white w-36">
                     <AzureTranslate text="Field" />
                   </th>
                   {MONTHS.map(m => (
-                    <th key={m} className="text-center p-2 md:p-3 font-label text-[10px] uppercase tracking-wider text-on-surface-variant/50 bg-surface-container-low">{m}</th>
+                    <th key={m} className="text-center p-2 md:p-3 font-label text-xs font-bold uppercase tracking-wider text-[#E5EDE8]">{m}</th>
                   ))}
                 </tr>
               </thead>
@@ -459,14 +454,14 @@ export default function Planner() {
                       while (j < 12 && cells[j] === entry) { span++; j++ }
                       const color = entry.color
                       rendered.push(
-                        <td key={i} colSpan={span} className="p-1">
-                          <div className="gantt-bar cursor-default min-h-[50px] flex-col" style={{
-                            background: entry.crop === 'Fallow' ? '#f2f4f3' : `${color}15`,
-                            color: entry.crop === 'Fallow' ? '#6e7a71' : color,
-                            border: `2px solid ${entry.crop === 'Fallow' ? '#e6e9e8' : `${color}40`}`,
+                        <td key={i} colSpan={span} className="p-1.5">
+                          <div className="gantt-bar cursor-default min-h-[58px] flex-col justify-center py-2 px-2.5 text-center" style={{
+                            background: entry.crop === 'Fallow' ? 'rgba(15, 28, 22, 0.72)' : `linear-gradient(135deg, rgba(6, 22, 16, 0.72), ${color}40)`,
+                            color: '#FFFFFF',
+                            border: `1.5px solid ${entry.crop === 'Fallow' ? 'rgba(255, 255, 255, 0.22)' : `${color}AA`}`,
                           }}>
-                            <div className="font-headline font-bold text-xs capitalize"><AzureTranslate text={entry.crop} /></div>
-                            <div className="font-label text-[9px] opacity-60 mt-0.5">{entry.season}</div>
+                            <div className="font-headline font-semibold text-sm capitalize text-white leading-tight"><AzureTranslate text={entry.crop} /></div>
+                            <div className="font-label text-xs text-[#D1DDD5] mt-0.5 uppercase tracking-wide">{entry.season}</div>
                           </div>
                         </td>
                       )
@@ -474,11 +469,11 @@ export default function Planner() {
                     }
                   }
                   return (
-                    <tr key={fi} className="border-b border-surface-container-high/40 last:border-0">
+                    <tr key={fi} className="border-b border-white/10 last:border-0">
                       <td className="p-3 md:p-4">
-                        <div className="font-headline font-bold text-sm text-on-surface"><AzureTranslate text={field.name} /></div>
-                        <div className="font-label text-[10px] text-on-surface-variant/50 mt-0.5">
-                          <AzureTranslate text="Previous" />: <span className="capitalize">{field.previousCrop}</span>
+                        <div className="font-headline font-bold text-sm text-white"><AzureTranslate text={field.name} /></div>
+                        <div className="font-label text-xs text-[#D1DDD5] mt-0.5">
+                          <AzureTranslate text="Previous" />: <span className="capitalize text-white font-semibold">{field.previousCrop}</span>
                         </div>
                       </td>
                       {rendered}
@@ -505,23 +500,23 @@ export default function Planner() {
                 {field.plan
                   .filter(p => selectedSeason === 'all' || p.season === selectedSeason)
                   .map((entry, ei) => (
-                  <div key={ei} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: `${entry.color}08`, border: `1px solid ${entry.color}20` }}>
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${entry.color}20` }}>
-                      <span className="text-lg">{SEASON_MONTHS[entry.season]?.emoji}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-headline font-bold text-sm capitalize" style={{ color: entry.color }}>
-                        <AzureTranslate text={entry.crop} />
+                    <div key={ei} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: `${entry.color}08`, border: `1px solid ${entry.color}20` }}>
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${entry.color}20` }}>
+                        <span className="text-lg">{SEASON_MONTHS[entry.season]?.emoji}</span>
                       </div>
-                      <div className="font-label text-[10px] text-on-surface-variant/50">
-                        {entry.season} · {MONTHS[entry.startMonth]}–{MONTHS[entry.endMonth]}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-headline font-bold text-sm capitalize" style={{ color: entry.color }}>
+                          <AzureTranslate text={entry.crop} />
+                        </div>
+                        <div className="font-label text-[10px] text-on-surface-variant/50">
+                          {entry.season} · {MONTHS[entry.startMonth]}–{MONTHS[entry.endMonth]}
+                        </div>
                       </div>
+                      <span className={`smart-chip ${SEASON_MONTHS[entry.season]?.color} text-[9px]`}>
+                        {entry.familyLabel}
+                      </span>
                     </div>
-                    <span className={`smart-chip ${SEASON_MONTHS[entry.season]?.color} text-[9px]`}>
-                      {entry.familyLabel}
-                    </span>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           ))}
@@ -564,26 +559,32 @@ export default function Planner() {
       )}
 
       {/* Rotation Tips */}
-      <div className="bg-white rounded-2xl editorial-shadow p-5 md:p-6 flex gap-4 items-start">
-        <div className="w-11 h-11 rounded-2xl bg-tertiary-fixed/30 flex items-center justify-center flex-shrink-0">
-          <span className="material-symbols-outlined text-tertiary">lightbulb</span>
+      <div
+        className="rounded-2xl border border-white/15 p-5 md:p-6 flex gap-4 items-start backdrop-blur-md"
+        style={{ backgroundColor: 'rgba(5, 18, 13, 0.58)' }}
+      >
+        <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center flex-shrink-0">
+          <span className="material-symbols-outlined text-[#FCD34D]">lightbulb</span>
         </div>
         <div>
-          <h4 className="font-headline font-bold text-on-surface mb-2"><AzureTranslate text="Rotation Tips" /></h4>
-          <ul className="space-y-1.5 font-label text-sm text-on-surface-variant/60 leading-relaxed list-disc pl-5">
-            <li><AzureTranslate text="Rotate cereals (rice, wheat) with legumes (gram, lentil) to restore soil nitrogen naturally" /></li>
-            <li><AzureTranslate text="Avoid growing the same crop family in consecutive seasons to break pest and disease cycles" /></li>
-            <li><AzureTranslate text="Include a short fallow period if your soil health indicators are declining" /></li>
-            <li><AzureTranslate text="Deep-rooted crops after shallow-rooted ones help access different soil nutrient layers" /></li>
+          <h4 className="font-headline font-bold text-white text-base mb-2.5"><AzureTranslate text="Rotation Tips" /></h4>
+          <ul className="space-y-2.5 font-label text-sm text-[#E5EDE8] leading-relaxed list-disc pl-5 marker:text-[#34D399]">
+            <li className="text-[#E5EDE8]"><AzureTranslate text="Rotate cereals (rice, wheat) with legumes (gram, lentil) to restore soil nitrogen naturally" /></li>
+            <li className="text-[#E5EDE8]"><AzureTranslate text="Avoid growing the same crop family in consecutive seasons to break pest and disease cycles" /></li>
+            <li className="text-[#E5EDE8]"><AzureTranslate text="Include a short fallow period if your soil health indicators are declining" /></li>
+            <li className="text-[#E5EDE8]"><AzureTranslate text="Deep-rooted crops after shallow-rooted ones help access different soil nutrient layers" /></li>
           </ul>
         </div>
       </div>
 
       {/* Crop color legend */}
-      <div className="bg-surface-container-low rounded-2xl p-4 flex flex-wrap gap-3 items-center font-label text-xs">
-        <span className="font-bold text-on-surface-variant/50 uppercase tracking-widest text-[10px]"><AzureTranslate text="Crop Colors" />:</span>
+      <div
+        className="rounded-2xl border border-white/15 p-4 flex flex-wrap gap-3 items-center font-label text-xs text-[#E5EDE8] backdrop-blur-md"
+        style={{ backgroundColor: 'rgba(5, 18, 13, 0.58)' }}
+      >
+        <span className="font-bold text-white uppercase tracking-widest text-xs"><AzureTranslate text="Crop Colors" />:</span>
         {['Rice', 'Wheat', 'Maize', 'Cotton(lint)', 'Chickpea', 'Mustard', 'Sugarcane', 'Soyabean', 'Groundnut'].map(crop => (
-          <span key={crop} className="flex items-center gap-1.5 font-bold">
+          <span key={crop} className="flex items-center gap-1.5 font-semibold text-[#E5EDE8]">
             <span className="w-2.5 h-2.5 rounded-sm" style={{ background: getCropColor(crop) }} />
             <AzureTranslate text={crop.replace('(lint)', '')} />
           </span>

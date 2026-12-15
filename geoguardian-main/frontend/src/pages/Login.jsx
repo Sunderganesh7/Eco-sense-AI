@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield } from 'lucide-react';
+import GeoGuardianLogo from '../components/GeoGuardianLogo';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -11,29 +11,43 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-emerald-50 via-teal-50 to-blue-50">
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+    <div className="relative min-h-screen flex flex-col justify-center items-center bg-[#070b14] px-4 overflow-hidden">
+      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover object-center"
+        >
+          <source src="/theme.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-[#070b14]/65" />
+      </div>
+
+      <div className="relative z-10 bg-[#0a1320]/75 backdrop-blur-md border border-white/15 p-8 rounded-[20px] shadow-2xl w-full max-w-md text-slate-100">
         <div className="flex justify-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg">
-            <Shield className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#091322] border border-teal-400/20 rounded-2xl shadow-lg">
+            <GeoGuardianLogo className="w-9 h-9" />
           </div>
         </div>
-        <h2 className="text-3xl font-bold text-center text-slate-800 mb-6">Welcome Back</h2>
+        <h2 className="text-3xl font-bold text-center text-white mb-6">Welcome Back</h2>
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-            <input type="email" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Enter your email" />
+            <label className="block text-sm font-medium text-slate-300 mb-1">Email</label>
+            <input type="email" required className="w-full px-4 py-2 bg-[#070b14]/75 border border-white/15 text-slate-100 placeholder-slate-400 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" placeholder="Enter your email" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-            <input type="password" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Enter your password" />
+            <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
+            <input type="password" required className="w-full px-4 py-2 bg-[#070b14]/75 border border-white/15 text-slate-100 placeholder-slate-400 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" placeholder="Enter your password" />
           </div>
-          <button type="submit" className="w-full bg-emerald-600 text-white font-semibold py-3 rounded-lg hover:bg-emerald-700 transition duration-300">
+          <button type="submit" className="w-full bg-[#0d9488] text-white font-semibold py-3 rounded-lg hover:bg-[#0f766e] transition duration-300">
             Sign In
           </button>
         </form>
-        <p className="mt-6 text-center text-slate-600">
-          Don't have an account? <Link to="/register" className="text-emerald-600 font-semibold hover:underline">Sign up</Link>
+        <p className="mt-6 text-center text-slate-300">
+          Don't have an account? <Link to="/register" className="text-teal-400 font-semibold hover:underline">Sign up</Link>
         </p>
       </div>
     </div>

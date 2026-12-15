@@ -71,3 +71,206 @@
     animation-delay: 0.3s;
   }
 }
+
+/* ================= CARBONWISE FEATURE PAGES VIDEO THEME SHELL ================= */
+.carbon-theme-shell {
+  color-scheme: dark;
+  color: #F4F7F5;
+}
+
+.carbon-theme-shell .min-h-screen.bg-\[\#F8FCF9\],
+.carbon-theme-shell .min-h-full.bg-\[\#F8FCF9\] {
+  background-color: transparent !important;
+}
+
+.carbon-theme-shell .bg-white,
+.carbon-theme-shell .bg-white\/90,
+.carbon-theme-shell .bg-white\/80,
+.carbon-theme-shell .bg-\[\#FFFFFF\] {
+  background-color: rgba(14, 19, 17, 0.65) !important;
+  backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #F4F7F5;
+}
+
+.carbon-theme-shell .bg-\[\#F8FCF9\],
+.carbon-theme-shell .bg-\[\#EDF8F1\],
+.carbon-theme-shell .bg-\[\#F2FBF6\],
+.carbon-theme-shell .bg-\[\#F2F9F5\],
+.carbon-theme-shell .bg-\[\#E2F5EA\],
+.carbon-theme-shell .bg-\[\#E8F6EE\],
+.carbon-theme-shell .bg-\[\#DDF2E5\],
+.carbon-theme-shell .bg-\[\#DCEBE3\],
+.carbon-theme-shell .bg-\[\#E6F2EC\],
+.carbon-theme-shell .bg-slate-50,
+.carbon-theme-shell .bg-slate-100,
+.carbon-theme-shell .bg-slate-200,
+.carbon-theme-shell .bg-gray-50,
+.carbon-theme-shell .bg-gray-100,
+.carbon-theme-shell .bg-emerald-50,
+.carbon-theme-shell .bg-emerald-100,
+.carbon-theme-shell .bg-green-50,
+.carbon-theme-shell .bg-amber-50,
+.carbon-theme-shell .bg-red-50,
+.carbon-theme-shell .bg-red-100,
+.carbon-theme-shell .bg-blue-50 {
+  background-color: rgba(20, 28, 24, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.carbon-theme-shell .border-\[\#D8E8DF\],
+.carbon-theme-shell .border-\[\#DCEBE3\],
+.carbon-theme-shell .border-\[\#E6F2EC\],
+.carbon-theme-shell .border-\[\#C6E7D4\],
+.carbon-theme-shell .border-\[\#CFE2D7\],
+.carbon-theme-shell .border-\[\#9FD3B6\],
+.carbon-theme-shell .border-slate-200,
+.carbon-theme-shell .border-gray-200,
+.carbon-theme-shell .border-emerald-100,
+.carbon-theme-shell .border-emerald-200 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.carbon-theme-shell .text-\[\#124734\],
+.carbon-theme-shell .text-slate-900,
+.carbon-theme-shell .text-slate-800,
+.carbon-theme-shell .text-gray-900,
+.carbon-theme-shell .text-gray-800 {
+  color: #F4F7F5 !important;
+}
+
+.carbon-theme-shell .text-\[\#52645A\],
+.carbon-theme-shell .text-slate-700,
+.carbon-theme-shell .text-slate-600,
+.carbon-theme-shell .text-gray-700,
+.carbon-theme-shell .text-gray-600 {
+  color: #C4D0C8 !important;
+}
+
+.carbon-theme-shell .text-slate-500,
+.carbon-theme-shell .text-slate-400,
+.carbon-theme-shell .text-gray-500,
+.carbon-theme-shell .text-gray-400 {
+  color: #98A69E !important;
+}
+
+.carbon-theme-shell .text-\[\#087A45\],
+.carbon-theme-shell .text-emerald-800,
+.carbon-theme-shell .text-emerald-700,
+.carbon-theme-shell .text-emerald-600 {
+  color: #34D399 !important;
+}
+
+.carbon-theme-shell .text-amber-800,
+.carbon-theme-shell .text-amber-700 {
+  color: #FCD34D !important;
+}
+
+.carbon-theme-shell .text-red-800,
+.carbon-theme-shell .text-red-700,
+.carbon-theme-shell .text-red-600 {
+  color: #FCA5A5 !important;
+}
+
+.carbon-theme-shell .text-\[\#7C9084\] {
+  color: #98A69E !important;
+}
+
+.carbon-theme-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.carbon-theme-shell select,
+.carbon-theme-shell textarea {
+  background-color: rgba(9, 13, 11, 0.94) !important;
+  color: #F4F7F5 !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  color-scheme: dark;
+}
+
+.carbon-theme-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.carbon-theme-shell select:focus,
+.carbon-theme-shell textarea:focus,
+.carbon-theme-shell .focus\:bg-white:focus {
+  background-color: #090D0B !important;
+  color: #F4F7F5 !important;
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.38) !important;
+  outline: none !important;
+}
+
+.carbon-theme-shell input::placeholder,
+.carbon-theme-shell textarea::placeholder {
+  color: #98A69E !important;
+  opacity: 1;
+}
+
+.carbon-theme-shell input[type="range"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.carbon-theme-shell input[type="range"]::-webkit-slider-thumb {
+  background: #10B981 !important;
+  border: 2px solid #F4F7F5;
+}
+
+.carbon-theme-shell input[type="range"]::-moz-range-thumb {
+  background: #10B981 !important;
+  border: 2px solid #F4F7F5;
+}
+
+.carbon-theme-shell select option,
+.carbon-theme-shell select optgroup {
+  background-color: #121816;
+  color: #F4F7F5;
+}
+
+.carbon-theme-shell .hover\:bg-white:hover,
+.carbon-theme-shell .hover\:bg-slate-50:hover,
+.carbon-theme-shell .hover\:bg-gray-50:hover,
+.carbon-theme-shell .hover\:bg-\[\#EDF8F1\]:hover,
+.carbon-theme-shell .hover\:bg-\[\#F8FCF9\]:hover,
+.carbon-theme-shell .hover\:bg-\[\#DDF2E5\]:hover {
+  background-color: #1E2823 !important;
+  color: #F4F7F5 !important;
+}
+
+.carbon-theme-shell .recharts-default-tooltip {
+  background-color: #121816 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #F4F7F5 !important;
+}
+
+.carbon-theme-shell .recharts-tooltip-cursor {
+  fill: rgba(255, 255, 255, 0.06) !important;
+}
+
+.carbon-theme-shell .recharts-cartesian-axis-tick-value {
+  fill: #98A69E !important;
+}
+
+
+/* ================= CUSTOM DARK SCROLLBAR (CARBONWISE) ================= */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(52, 211, 153, 0.35) #090D0B;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090D0B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.32);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.65);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

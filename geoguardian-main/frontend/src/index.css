@@ -41,8 +41,8 @@
   
   body {
     font-family: 'Inter', sans-serif;
-    color: var(--gg-text-primary);
-    background-color: var(--gg-background);
+    color: #F1F5F9;
+    background-color: #080F1C;
   }
 }
 
@@ -86,13 +86,13 @@
   
   /* Buttons */
   .gg-btn-primary {
-    @apply h-11 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
+    @apply h-11 px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] text-[#F8FAFC] border border-[#38BDF8]/25 text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
   }
   .gg-btn-secondary {
-    @apply h-11 px-5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
+    @apply h-11 px-5 rounded-lg bg-[#162338] border border-[rgba(148,163,184,0.18)] hover:bg-[#1B2B40] active:bg-[#20364D] text-[#F1F5F9] text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
   }
   .gg-btn-danger {
-    @apply h-11 px-5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-red-600 text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
+    @apply h-11 px-5 rounded-lg bg-[#3B1822] border border-red-500/30 hover:bg-red-900/50 text-red-300 text-[13px] font-semibold transition-colors flex items-center justify-center gap-2;
   }
   
   /* Status Badges */
@@ -111,4 +111,314 @@
   .gg-badge-info {
     @apply gg-badge bg-blue-50 text-blue-700 border-blue-200;
   }
+}
+
+/* ================= GEOGUARDIAN VIDEO THEME SHELL ================= */
+.geoguardian-theme-shell {
+  color-scheme: dark;
+}
+
+.geoguardian-theme-shell .min-h-screen.bg-slate-50 {
+  background-color: transparent !important;
+}
+
+.geoguardian-theme-shell nav.bg-white {
+  background-color: rgba(9, 15, 25, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.geoguardian-theme-shell .bg-white,
+.geoguardian-theme-shell .gg-card,
+.geoguardian-theme-shell .gg-card-sm {
+  background-color: rgba(17, 28, 46, 0.35) !important;
+  border-color: rgba(148, 163, 184, 0.12) !important;
+  color: #F1F5F9;
+  box-shadow: none !important;
+}
+
+.geoguardian-theme-shell .bg-slate-50:not(.min-h-screen),
+.geoguardian-theme-shell .bg-slate-100 {
+  background-color: rgba(22, 35, 56, 0.42) !important;
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+.geoguardian-theme-shell .bg-emerald-700,
+.geoguardian-theme-shell .bg-emerald-600 {
+  background-color: #0284C7 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+}
+
+.geoguardian-theme-shell .hover\:bg-emerald-800:hover,
+.geoguardian-theme-shell .hover\:bg-emerald-700:hover {
+  background-color: #0369A1 !important;
+  color: #F8FAFC !important;
+}
+
+.geoguardian-theme-shell .gg-btn-secondary {
+  background-color: rgba(22, 35, 56, 0.55) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .gg-btn-secondary:hover {
+  background-color: #1B2B40 !important;
+  border-color: rgba(0, 184, 148, 0.45) !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .gg-btn-secondary:active {
+  background-color: #20364D !important;
+}
+
+.geoguardian-theme-shell .gg-btn-danger {
+  background-color: rgba(127, 29, 29, 0.35) !important;
+  border-color: rgba(248, 113, 113, 0.25) !important;
+  color: #FCA5A5 !important;
+}
+
+.geoguardian-theme-shell .gg-btn-danger:hover {
+  background-color: rgba(127, 29, 29, 0.55) !important;
+  color: #FEE2E2 !important;
+}
+
+/* Prevent white/light hover, focus, active & selected states */
+.geoguardian-theme-shell .hover\:bg-white:hover,
+.geoguardian-theme-shell .hover\:bg-slate-50:hover,
+.geoguardian-theme-shell .hover\:bg-slate-100:hover,
+.geoguardian-theme-shell .hover\:bg-gray-50:hover,
+.geoguardian-theme-shell .hover\:bg-gray-100:hover {
+  background-color: #1B2B40 !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .hover\:bg-slate-300:hover {
+  background-color: #20364D !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .hover\:bg-emerald-50:hover,
+.geoguardian-theme-shell .hover\:bg-emerald-100:hover {
+  background-color: #183C3A !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .hover\:bg-red-50:hover {
+  background-color: rgba(127, 29, 29, 0.45) !important;
+  color: #FCA5A5 !important;
+}
+
+.geoguardian-theme-shell .bg-slate-200 {
+  background-color: #1B2B40 !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .bg-white\/90,
+.geoguardian-theme-shell .bg-white\/95,
+.geoguardian-theme-shell .bg-slate-50\/80 {
+  background-color: rgba(17, 28, 46, 0.88) !important;
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell table tbody tr:hover {
+  background-color: #1B2B40 !important;
+}
+
+.geoguardian-theme-shell button:focus-visible,
+.geoguardian-theme-shell a:focus-visible,
+.geoguardian-theme-shell [tabindex]:focus-visible {
+  outline: 2px solid rgba(0, 184, 148, 0.55);
+  outline-offset: 2px;
+}
+
+.geoguardian-theme-shell .gg-page-title,
+.geoguardian-theme-shell .gg-section-title,
+.geoguardian-theme-shell .gg-card-title,
+.geoguardian-theme-shell .gg-important-value,
+.geoguardian-theme-shell .gg-primary-kpi,
+.geoguardian-theme-shell .text-slate-900,
+.geoguardian-theme-shell .text-slate-800 {
+  color: #F1F5F9 !important;
+}
+
+.geoguardian-theme-shell .gg-body-text,
+.geoguardian-theme-shell .text-slate-700,
+.geoguardian-theme-shell .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+.geoguardian-theme-shell .gg-page-subtitle,
+.geoguardian-theme-shell .gg-label,
+.geoguardian-theme-shell .text-slate-500,
+.geoguardian-theme-shell .text-slate-400 {
+  color: #A0AEC0 !important;
+}
+
+.geoguardian-theme-shell .border-slate-200,
+.geoguardian-theme-shell .border-slate-100,
+.geoguardian-theme-shell .border-slate-300 {
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+.geoguardian-theme-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.geoguardian-theme-shell select,
+.geoguardian-theme-shell textarea {
+  background-color: rgba(8, 15, 28, 0.72) !important;
+  color: #F1F5F9 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color-scheme: dark;
+}
+
+.geoguardian-theme-shell input[type="radio"],
+.geoguardian-theme-shell input[type="checkbox"] {
+  accent-color: #00B894;
+  color-scheme: dark;
+}
+
+.geoguardian-theme-shell select option,
+.geoguardian-theme-shell select optgroup {
+  background-color: #111C2E;
+  color: #F1F5F9;
+}
+
+.geoguardian-theme-shell select option:hover,
+.geoguardian-theme-shell select option:focus,
+.geoguardian-theme-shell select option:checked {
+  background-color: #183C3A;
+  color: #F1F5F9;
+}
+
+.geoguardian-theme-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.geoguardian-theme-shell select:focus,
+.geoguardian-theme-shell textarea:focus {
+  background-color: #111C2E !important;
+  border-color: #00B894 !important;
+  box-shadow: 0 0 0 2px rgba(0, 184, 148, 0.55) !important;
+  outline: none !important;
+}
+
+.geoguardian-theme-shell input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22) !important;
+  border: none !important;
+  accent-color: #00B894;
+}
+
+.geoguardian-theme-shell input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #00B894;
+  border: 2px solid #F1F5F9;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.geoguardian-theme-shell input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #00B894;
+  border: 2px solid #F1F5F9;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.geoguardian-theme-shell input::placeholder,
+.geoguardian-theme-shell textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.geoguardian-theme-shell .bg-emerald-50,
+.geoguardian-theme-shell .bg-emerald-100,
+.geoguardian-theme-shell .bg-green-50,
+.geoguardian-theme-shell .bg-teal-100 {
+  background-color: rgba(22, 35, 56, 0.65) !important;
+  border-color: rgba(0, 184, 148, 0.3) !important;
+}
+
+.geoguardian-theme-shell .text-emerald-800,
+.geoguardian-theme-shell .text-emerald-700 {
+  color: #36D6C0 !important;
+}
+
+.geoguardian-theme-shell .bg-amber-50,
+.geoguardian-theme-shell .bg-amber-100 {
+  background-color: rgba(22, 35, 56, 0.65) !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+.geoguardian-theme-shell .text-amber-800,
+.geoguardian-theme-shell .text-amber-700 {
+  color: #FCD34D !important;
+}
+
+.geoguardian-theme-shell .bg-blue-50,
+.geoguardian-theme-shell .bg-blue-50\/50,
+.geoguardian-theme-shell .bg-blue-100 {
+  background-color: rgba(22, 35, 56, 0.65) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+.geoguardian-theme-shell .text-blue-900,
+.geoguardian-theme-shell .text-blue-800,
+.geoguardian-theme-shell .text-blue-800\/80 {
+  color: #CBD5E1 !important;
+}
+
+.geoguardian-theme-shell .bg-red-50,
+.geoguardian-theme-shell .bg-red-100 {
+  background-color: rgba(22, 35, 56, 0.65) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+.geoguardian-theme-shell .text-red-800,
+.geoguardian-theme-shell .text-red-700 {
+  color: #FCA5A5 !important;
+}
+
+/* Keep Leaflet controls & map attribution readable */
+.geoguardian-theme-shell .leaflet-container {
+  background-color: #0b1420;
+}
+
+.geoguardian-theme-shell .leaflet-popup-content-wrapper,
+.geoguardian-theme-shell .leaflet-popup-tip {
+  background-color: #111C2E !important;
+  color: #F1F5F9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+
+/* ================= CUSTOM DARK SCROLLBAR (GEOGUARDIAN) ================= */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) #080F1C;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080F1C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #26364D;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0284C7;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }

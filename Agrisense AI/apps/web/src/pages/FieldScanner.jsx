@@ -113,37 +113,25 @@ export default function FieldScanner() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Banner with Generated Asset ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-10 md:p-12 shadow-sm border border-[#0A4D3D] min-h-[250px] sm:min-h-[320px] md:min-h-[340px] lg:min-h-[360px] flex flex-col justify-center">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/leaf-inspection.jpg"
-            alt="Plant pathology leaf diagnostic examination"
-            className="w-full h-full object-cover object-center md:object-[center_30%]"
-            style={{ opacity: 1 }}
-            loading="eager"
-          />
-          {/* Subtle left-side gradient overlay behind text only, rest of image fully visible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25]/90 via-[#042F25]/60 35% via-[#042F25]/10 55% to-transparent hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25]/95 via-[#042F25]/60 55% to-transparent sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-[#34D399] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>document_scanner</span>
               <span><AzureTranslate text="AI Plant Pathology & Diagnosis" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
-              <AzureTranslate text="Crop Disease Diagnostic Scanner" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl md:text-4xl tracking-tight">
+              <AzureTranslate text="Crop Disease Diagnostic" />{' '}
+              <span className="highlight"><AzureTranslate text="Scanner" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-lg">
+            <p className="font-label text-xs sm:text-sm text-white font-medium mt-2 leading-relaxed max-w-lg">
               <AzureTranslate text="Upload high-resolution leaf photos to detect pathogens, fungal infections, and nutritional deficiencies with verified treatment recommendations." />
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#087F5B] text-white text-xs font-bold shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#087F5B] text-white text-xs font-bold">
               <span className="material-symbols-outlined text-sm">psychiatry</span>
               <span><AzureTranslate text="TFLite + Vision Engine" /></span>
             </span>
@@ -152,11 +140,14 @@ export default function FieldScanner() {
       </section>
 
       {/* Expert Tips Banner */}
-      <div className="bg-[#E7F0E8] border border-[#D1E0D4] rounded-2xl p-4 flex items-start gap-3">
-        <span className="material-symbols-outlined text-[#087F5B] text-lg mt-0.5">lightbulb</span>
+      <div
+        className="border border-emerald-400/35 rounded-2xl p-4 flex items-start gap-3 backdrop-blur-md"
+        style={{ backgroundColor: 'rgba(5, 18, 13, 0.68)' }}
+      >
+        <span className="material-symbols-outlined text-[#34D399] text-lg mt-0.5">lightbulb</span>
         <div>
-          <p className="font-headline font-bold text-xs sm:text-sm text-[#17251F]"><AzureTranslate text="Expert Tips for Accurate Diagnosis" /></p>
-          <p className="font-label text-xs text-[#526359] mt-0.5">
+          <p className="font-headline font-bold text-xs sm:text-sm text-white"><AzureTranslate text="Expert Tips for Accurate Diagnosis" /></p>
+          <p className="font-label text-xs sm:text-sm text-[#F1F5F2] mt-1">
             <AzureTranslate text="📸 Use natural daytime lighting • 🍃 Focus directly on symptomatic leaf spots • 📐 Keep the leaf flat and centered in frame" />
           </p>
         </div>

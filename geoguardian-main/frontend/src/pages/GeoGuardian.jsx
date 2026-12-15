@@ -29,11 +29,11 @@ const API = config.API_URL;
 
 const Badge = ({ children, color = "gray" }) => {
   const colors = {
-    green: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    amber: "bg-amber-100 text-amber-800 border-amber-200",
-    red: "bg-red-100 text-red-800 border-red-200",
-    gray: "bg-slate-100 text-slate-600 border-slate-200",
-    blue: "bg-blue-100 text-blue-800 border-blue-200",
+    green: "bg-[#183C3A] text-[#36D6C0] border-[#00B894]/35",
+    amber: "bg-amber-950/60 text-amber-300 border-amber-500/30",
+    red: "bg-red-950/60 text-red-300 border-red-500/30",
+    gray: "bg-[#162338] text-[#A0AEC0] border-[rgba(148,163,184,0.2)]",
+    blue: "bg-blue-950/60 text-blue-300 border-blue-500/30",
   };
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${colors[color]}`}>
@@ -312,7 +312,6 @@ const GeoGuardian = () => {
         icon={Satellite}
         title="GeoGuardian"
         description="Satellite vegetation monitoring and environmental assessment using Sentinel-2 L2A data from Copernicus Data Space."
-        imageUrl="/satellite_hero.jpg"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -327,12 +326,12 @@ const GeoGuardian = () => {
               </div>
               <button
                 onClick={resetAnalysis}
-                className="border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold px-5 py-2.5 rounded-lg text-sm transition shadow-sm flex items-center gap-2"
+                className="border border-[rgba(148,163,184,0.22)] bg-[#162338] hover:bg-[#1B2B40] active:bg-[#20364D] text-[#F1F5F9] font-semibold px-5 py-2.5 rounded-lg text-sm transition flex items-center gap-2"
               >
-                <RefreshCw className="w-4 h-4" /> Change Analysis Area
+                <RefreshCw className="w-4 h-4 text-[#00B894]" /> Change Analysis Area
               </button>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-8">
               <div className="flex gap-4">
                 <MapPin className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -341,19 +340,19 @@ const GeoGuardian = () => {
                   <span className="text-sm text-slate-800 font-medium">{analysisConfig.locationName || analysisResult?.locationName || "Location name unavailable"}</span>
                 </div>
               </div>
-              
+
               <div className="flex gap-4">
                 <Target className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col">
                   <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-1">Coordinates</span>
                   <span className="text-sm font-mono text-slate-800 bg-slate-50 px-2 py-0.5 rounded-md w-fit">
-                    {centerLatLon && Number.isFinite(Number(centerLatLon.lat)) && Number.isFinite(Number(centerLatLon.lon)) 
-                      ? `${Number(centerLatLon.lat).toFixed(4)}°N, ${Number(centerLatLon.lon).toFixed(4)}°E` 
+                    {centerLatLon && Number.isFinite(Number(centerLatLon.lat)) && Number.isFinite(Number(centerLatLon.lon))
+                      ? `${Number(centerLatLon.lat).toFixed(4)}°N, ${Number(centerLatLon.lon).toFixed(4)}°E`
                       : "—"}
                   </span>
                 </div>
               </div>
-              
+
               <div className="flex gap-4">
                 <Map className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col overflow-hidden">
@@ -361,7 +360,7 @@ const GeoGuardian = () => {
                   <span className="text-xs font-mono text-slate-800 truncate" title={analysisConfig.bbox}>{analysisConfig.bbox}</span>
                 </div>
               </div>
-              
+
               <div className="flex gap-4">
                 <Calendar className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col">
@@ -369,7 +368,7 @@ const GeoGuardian = () => {
                   <span className="text-sm text-slate-800 font-medium">{analysisConfig.startDate} → {analysisConfig.endDate}</span>
                 </div>
               </div>
-              
+
               <div className="flex gap-4">
                 <Cloud className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col">
@@ -377,7 +376,7 @@ const GeoGuardian = () => {
                   <span className="text-sm text-slate-800 font-medium">≤ {analysisConfig.cloudThreshold}%</span>
                 </div>
               </div>
-              
+
               <div className="flex gap-4">
                 <Activity className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col">
@@ -391,11 +390,11 @@ const GeoGuardian = () => {
 
         {/* ── Query Configuration ───────────────────────────────────────────── */}
         {!analysisConfig.bbox ? (
-          <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <section className="bg-[rgba(17,28,46,0.35)] rounded-2xl border border-[rgba(148,163,184,0.12)] p-6 md:p-7">
             <SectionHeader title="Select Area of Interest" subtitle="Specify bounding box coordinates and timeframe to query satellite data." icon={MapPin} />
 
             {parsedBbox && (
-              <div className="mb-5 rounded-xl overflow-hidden border border-slate-200" style={{ height: 220 }}>
+              <div className="mb-6 rounded-xl overflow-hidden border border-[rgba(148,163,184,0.14)]" style={{ height: 220 }}>
                 <MapContainer
                   center={[(parsedBbox[1] + parsedBbox[3]) / 2, (parsedBbox[0] + parsedBbox[2]) / 2]}
                   zoom={11} style={{ height: "100%", width: "100%" }}
@@ -404,7 +403,7 @@ const GeoGuardian = () => {
                   <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap" />
                   <Rectangle
                     bounds={[[parsedBbox[1], parsedBbox[0]], [parsedBbox[3], parsedBbox[2]]]}
-                    pathOptions={{ color: "#059669", weight: 2, fillOpacity: 0.1 }}
+                    pathOptions={{ color: "#00B894", weight: 2, fillOpacity: 0.12 }}
                   />
                 </MapContainer>
               </div>
@@ -412,64 +411,74 @@ const GeoGuardian = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
               <div className="lg:col-span-2">
-                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Bounding Box <span className="text-slate-400 normal-case font-normal">(minLon, minLat, maxLon, maxLat)</span>
+                <label className="block text-xs font-semibold text-[#A0AEC0] uppercase tracking-wider mb-2">
+                  Bounding Box <span className="text-[#A0AEC0]/80 normal-case font-normal">(minLon, minLat, maxLon, maxLat)</span>
                 </label>
                 <input
                   type="text"
                   value={bboxInput}
                   onChange={e => setBboxInput(e.target.value)}
                   placeholder="e.g. 73.00,18.98,73.06,19.07"
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
+                  className="w-full h-11 rounded-xl px-3.5 text-sm font-mono transition"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Start Date</label>
+                <label className="block text-xs font-semibold text-[#A0AEC0] uppercase tracking-wider mb-2">Start Date</label>
                 <input type="date" value={startDateInput} onChange={e => setStartDateInput(e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition" />
+                  className="w-full h-11 rounded-xl px-3.5 text-sm transition" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">End Date</label>
+                <label className="block text-xs font-semibold text-[#A0AEC0] uppercase tracking-wider mb-2">End Date</label>
                 <input type="date" value={endDateInput} onChange={e => setEndDateInput(e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition" />
+                  className="w-full h-11 rounded-xl px-3.5 text-sm transition" />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Cloud Cover Threshold — <span className="text-emerald-700">≤ {cloudThresholdInput}%</span>
-                </label>
+              <div className="bg-[rgba(22,35,56,0.42)] border border-[rgba(148,163,184,0.12)] rounded-xl p-4">
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-xs font-semibold text-[#A0AEC0] uppercase tracking-wider">
+                    Cloud Cover Threshold
+                  </label>
+                  <span className="text-xs font-semibold text-[#36D6C0] bg-[rgba(17,28,46,0.45)] border border-[rgba(148,163,184,0.14)] px-2.5 py-0.5 rounded-full">
+                    ≤ {cloudThresholdInput}%
+                  </span>
+                </div>
                 <input type="range" min={5} max={80} step={5} value={cloudThresholdInput}
                   onChange={e => setCloudThresholdInput(Number(e.target.value))}
-                  className="w-full accent-emerald-700" />
-                <div className="flex justify-between gg-small-meta mt-0.5"><span>5%</span><span>80%</span></div>
+                  className="w-full" />
+                <div className="flex justify-between text-[11px] text-[#A0AEC0] mt-1.5"><span>5%</span><span>80%</span></div>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  NDVI Change Threshold — <span className="text-emerald-700">{changeThresholdInput.toFixed(2)}</span>
-                </label>
+              <div className="bg-[rgba(22,35,56,0.42)] border border-[rgba(148,163,184,0.12)] rounded-xl p-4">
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-xs font-semibold text-[#A0AEC0] uppercase tracking-wider">
+                    NDVI Change Threshold
+                  </label>
+                  <span className="text-xs font-semibold text-[#36D6C0] bg-[rgba(17,28,46,0.45)] border border-[rgba(148,163,184,0.14)] px-2.5 py-0.5 rounded-full">
+                    {changeThresholdInput.toFixed(2)}
+                  </span>
+                </div>
                 <input type="range" min={0.05} max={0.30} step={0.01} value={changeThresholdInput}
                   onChange={e => setChangeThresholdInput(parseFloat(e.target.value))}
-                  className="w-full accent-emerald-700" />
-                <div className="flex justify-between gg-small-meta mt-0.5">
-                  <span>0.05</span><span className="text-slate-400 text-2xs">(decline difference ≤ −{changeThresholdInput.toFixed(2)})</span><span>0.30</span>
+                  className="w-full" />
+                <div className="flex justify-between text-[11px] text-[#A0AEC0] mt-1.5">
+                  <span>0.05</span><span>(decline ≤ −{changeThresholdInput.toFixed(2)})</span><span>0.30</span>
                 </div>
               </div>
             </div>
 
             <button onClick={handleSearch} disabled={loadingScenes}
-              className="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-semibold px-6 py-2.5 rounded-lg flex items-center gap-2 text-sm transition shadow-sm">
+              className="h-11 bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] disabled:opacity-50 text-[#F8FAFC] border border-[#38BDF8]/25 font-semibold px-6 rounded-xl inline-flex items-center gap-2 text-sm transition shadow-sm">
               {loadingScenes ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Satellite className="w-4 h-4" />}
               {loadingScenes ? "Searching scenes…" : "Analyze Area"}
             </button>
 
             {scenesError && (
-              <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4 flex gap-3 items-start">
-                <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+              <div className="mt-4 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex gap-3 items-start">
+                <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-red-700">Scene search failed</p>
-                  <p className="text-sm text-red-600 mt-0.5">{scenesError}</p>
+                  <p className="text-sm font-semibold text-red-300">Scene search failed</p>
+                  <p className="text-sm text-red-200/90 mt-0.5">{scenesError}</p>
                 </div>
               </div>
             )}
@@ -478,10 +487,12 @@ const GeoGuardian = () => {
 
         {/* Please select analysis area placeholder */}
         {!analysisConfig.bbox && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400">
-            <Globe className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-            <p className="text-slate-600 font-semibold text-base">Please select an analysis area.</p>
-            <p className="text-slate-400 text-sm mt-1">Configure and analyze a bounding box to review environmental indices.</p>
+          <div className="bg-[rgba(17,28,46,0.35)] border border-[rgba(148,163,184,0.12)] rounded-2xl p-10 text-center">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[rgba(22,35,56,0.45)] border border-[rgba(148,163,184,0.12)] mb-4">
+              <Globe className="w-7 h-7 text-[#00B894]" />
+            </div>
+            <p className="text-[#F1F5F9] font-semibold text-base">Please select an analysis area.</p>
+            <p className="text-[#A0AEC0] text-sm mt-1.5 max-w-md mx-auto">Configure and analyze a bounding box to review environmental indices.</p>
           </div>
         )}
 
@@ -528,12 +539,12 @@ const GeoGuardian = () => {
                         <td className="px-4 py-3">
                           <input type="radio" name="beforeScene" value={s.date} checked={analysisConfig.beforeDate === s.date}
                             onChange={() => handleDateSelection(s.date, analysisConfig.afterDate)} disabled={!isUsable}
-                            className="accent-emerald-700" />
+                            className="w-4 h-4 accent-[#00B894] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" />
                         </td>
                         <td className="px-4 py-3">
                           <input type="radio" name="afterScene" value={s.date} checked={analysisConfig.afterDate === s.date}
                             onChange={() => handleDateSelection(analysisConfig.beforeDate, s.date)} disabled={!isUsable}
-                            className="accent-emerald-700" />
+                            className="w-4 h-4 accent-[#00B894] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" />
                         </td>
                       </tr>
                     );
@@ -551,7 +562,7 @@ const GeoGuardian = () => {
                 <Badge color={analysisConfig.afterDate ? "green" : "gray"}>{analysisConfig.afterDate || "Not selected"}</Badge>
               </div>
               <button onClick={() => runAnalysis()} disabled={analyzing || !analysisConfig.beforeDate || !analysisConfig.afterDate}
-                className="ml-auto bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-semibold px-7 py-2.5 rounded-lg flex items-center gap-2 text-sm transition shadow-sm">
+                className="ml-auto bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] disabled:opacity-45 text-[#F8FAFC] border border-[#38BDF8]/25 font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2 text-sm transition">
                 {analyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
                 {analyzing ? "Analyzing…" : "Analyze Vegetation"}
               </button>
@@ -622,9 +633,9 @@ const GeoGuardian = () => {
                 <p className="gg-label mb-1">Scientific Assessment</p>
                 <h3 className="gg-section-title">Environmental Change Summary</h3>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
+
                 {/* KPI Value Card */}
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 flex flex-col justify-center items-center text-center shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 left-0 w-full h-1 bg-amber-500" />
@@ -666,27 +677,27 @@ const GeoGuardian = () => {
               </div>
 
               {/* Scientific Explanation */}
-              <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex gap-3 mt-2">
-                <span className="text-[14px] text-slate-400 mt-0.5">ⓘ</span>
+              <div className="bg-[rgba(22,35,56,0.55)] border border-[rgba(148,163,184,0.16)] rounded-xl p-4 flex gap-3 mt-2">
+                <span className="text-[14px] text-[#36D6C0] mt-0.5">ⓘ</span>
                 <div className="flex flex-col">
-                  <span className="text-[13px] font-bold text-slate-700 mb-1">Scientific Definition</span>
-                  <p className="text-[13px] leading-[1.6] text-slate-500">
+                  <span className="text-[13px] font-bold text-[#F1F5F9] mb-1">Scientific Definition</span>
+                  <p className="text-[13px] leading-[1.6] text-[#CBD5E1]">
                     Significant local decline is defined as pixels with NDVI decrease greater than −{analysisConfig.changeThreshold.toFixed(2)} change threshold.
                   </p>
                 </div>
               </div>
-              
+
               {/* Status */}
-              <div className="bg-blue-50/50 border border-blue-200 rounded-xl p-5 flex gap-3 mt-2">
-                <span className="text-[14px] text-blue-500 mt-0.5">ⓘ</span>
+              <div className="bg-[rgba(22,35,56,0.65)] border border-[rgba(56,189,248,0.25)] border-l-[3px] border-l-[#38BDF8] rounded-xl p-5 flex gap-3 mt-2">
+                <span className="text-[14px] text-[#38BDF8] mt-0.5">ⓘ</span>
                 <div className="flex flex-col">
-                  <span className="text-[13px] font-bold text-blue-900 mb-1">Scientific Interpretation</span>
-                  <p className="text-[13px] leading-[1.6] text-blue-800/80">
+                  <span className="text-[13px] font-bold text-[#F1F5F9] mb-1">Scientific Interpretation</span>
+                  <p className="text-[13px] leading-[1.6] text-[#CBD5E1]">
                     {analysisResult.analysis.status}
                   </p>
                 </div>
               </div>
-              
+
               <div className="flex flex-col md:flex-row items-center justify-between gap-4 mt-2 bg-slate-800 text-white p-5 rounded-xl">
                 <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8 text-center md:text-left">
                   <div className="flex flex-col">
@@ -714,10 +725,10 @@ const GeoGuardian = () => {
               <SectionHeader title="Vegetation Index & Classification maps" subtitle="NDVI datasets calculated from Sentinel-2 Band 4 and Band 8." icon={Layers} />
 
               {/* Tabs */}
-              <div className="flex gap-1 bg-slate-100 rounded-lg p-1 mb-5 w-fit">
+              <div className="flex gap-1 bg-[#162338] border border-[rgba(148,163,184,0.14)] rounded-lg p-1 mb-5 w-fit">
                 {["before", "after", "change"].map(tab => (
                   <button key={tab} onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-1.5 rounded-md text-sm font-medium transition capitalize ${activeTab === tab ? "bg-white shadow text-emerald-700 font-semibold" : "text-slate-500 hover:text-slate-700"}`}>
+                    className={`px-4 py-1.5 rounded-md text-sm font-medium transition capitalize ${activeTab === tab ? "bg-[#183C3A] text-[#00B894] border border-[#00B894]/30 font-semibold" : "text-[#A0AEC0] hover:bg-[#1B2B40] hover:text-[#F1F5F9]"}`}>
                     {tab === "change" ? "Change Map" : `${tab.charAt(0).toUpperCase() + tab.slice(1)} NDVI`}
                   </button>
                 ))}
@@ -726,7 +737,7 @@ const GeoGuardian = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Main map display */}
                 <div className="lg:col-span-2">
-                  <div className="aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200 relative">
+                  <div className="aspect-video bg-slate-100 rounded-[20px] overflow-hidden border border-slate-200 relative">
                     {activeTab === "before" && analysisResult.beforeImageUrl && (
                       <img src={analysisResult.beforeImageUrl} alt="Before NDVI" className="w-full h-full object-cover" />
                     )}
@@ -737,7 +748,7 @@ const GeoGuardian = () => {
                       <img src={analysisResult.changeImageUrl} alt="Vegetation Change Map" className="w-full h-full object-cover" />
                     )}
                     {/* Date overlay */}
-                    <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 shadow-sm">
+                    <div className="absolute bottom-3 left-3 bg-[#111C2E]/90 border border-[rgba(148,163,184,0.2)] px-3 py-1.5 rounded-lg text-xs font-medium text-[#F1F5F9]">
                       {activeTab === "before" ? analysisResult.analysis.beforeDate : activeTab === "after" ? analysisResult.analysis.afterDate : `${analysisResult.analysis.beforeDate} → ${analysisResult.analysis.afterDate}`}
                     </div>
                   </div>
@@ -810,7 +821,7 @@ const GeoGuardian = () => {
 
                 {timelapseFrames.length > 0 ? (
                   <>
-                    <div className="aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200 relative mb-4">
+                    <div className="aspect-video bg-slate-100 rounded-[20px] overflow-hidden border border-slate-200 relative mb-4">
                       <img src={timelapseFrames[timelapseIdx].url} alt="Timelapse frame" className="w-full h-full object-cover" />
                       <div className="absolute bottom-3 left-3 bg-white/90 border border-slate-200 px-3 py-1.5 rounded-lg text-xs shadow-sm space-x-3">
                         <span className="font-semibold text-slate-800">{timelapseFrames[timelapseIdx].date}</span>

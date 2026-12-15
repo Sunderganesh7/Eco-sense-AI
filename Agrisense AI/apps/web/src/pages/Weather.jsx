@@ -141,8 +141,9 @@ export default function Weather() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="font-headline font-extrabold text-2xl text-[#17251F] tracking-tight">
-            <AzureTranslate text="Agricultural Weather Intelligence" />
+          <h1 className="main-title font-headline text-2xl sm:text-3xl tracking-tight">
+            <AzureTranslate text="Agricultural" />{' '}
+            <span className="highlight"><AzureTranslate text="Weather Intelligence" /></span>
           </h1>
           <p className="font-label text-xs sm:text-sm text-[#718078] mt-0.5">
             <AzureTranslate text="Live 7-day forecast, agro-climatic advisories, and spraying windows for" /> <span className="font-semibold text-[#17251F]">{city || 'your location'}{state ? `, ${state}` : ''}</span>
@@ -159,20 +160,9 @@ export default function Weather() {
         </div>
       </div>
 
-      {/* ── Current Weather Hero Banner (Deep Forest Green & Mint) ── */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#042F25] text-white p-6 md:p-8 shadow-sm border border-[#0A4D3D]">
-        {/* Scenic Sunny Landscape Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/weather-sunny.jpg"
-            alt="Sunny Weather Background"
-            className="w-full h-full object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25] via-[#042F25]/85 45% via-[#042F25]/40 75% to-[#042F25]/15 hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25] via-[#042F25]/85 60% to-[#042F25]/30 sm:hidden" />
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+      {/* ── Current Weather Header ── */}
+      <div className="py-3 sm:py-5 px-1 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           {/* Left — Temp & Condition */}
           <div className="md:col-span-1 text-center md:text-left">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">

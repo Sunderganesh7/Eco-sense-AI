@@ -74,7 +74,7 @@ export const MonthlyTrend = memo(function MonthlyTrend({ data }: MonthlyTrendPro
       <div className="flex-1 min-h-[250px] w-full pt-2">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={50}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6F2EC" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255, 255, 255, 0.08)" />
             <XAxis
               dataKey="name"
               stroke="#52645A"
@@ -101,16 +101,18 @@ export const MonthlyTrend = memo(function MonthlyTrend({ data }: MonthlyTrendPro
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#ffffff',
+                backgroundColor: '#121816',
                 borderRadius: '8px',
-                border: '1px solid #D8E8DF',
-                color: '#124734',
-                boxShadow: '0 4px 12px rgb(18 71 52 / 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: '#F4F7F5',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.45)',
                 fontSize: '13px',
                 fontWeight: '600'
               }}
+              itemStyle={{ color: '#F4F7F5' }}
+              labelStyle={{ color: '#34D399' }}
               formatter={(value: number) => [`${value} kg`, 'Emissions']}
-              cursor={{ fill: '#F2F9F5' }}
+              cursor={{ fill: 'rgba(255, 255, 255, 0.06)' }}
             />
             <Bar
               dataKey="value"

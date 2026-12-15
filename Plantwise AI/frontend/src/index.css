@@ -31,14 +31,14 @@
   }
 
   .dark {
-    --color-bg: #0d120f;
-    --color-card: #141a15;
-    --color-card-subtle: #19221b;
-    --color-border: #232f25;
-    --color-border-hover: #324335;
-    --color-text-primary: #edf3ee;
-    --color-text-secondary: #97a69b;
-    --color-text-muted: #6e7d72;
+    --color-bg: #06110b;
+    --color-card: rgba(7, 22, 16, 0.44);
+    --color-card-subtle: rgba(10, 29, 21, 0.48);
+    --color-border: rgba(255, 255, 255, 0.16);
+    --color-border-hover: rgba(52, 211, 153, 0.38);
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #d5e2da;
+    --color-text-muted: #b2c4b9;
 
     --color-forest-50: #142218;
     --color-forest-100: #1a3122;
@@ -56,10 +56,105 @@
   }
 
   body {
-    background-color: var(--color-bg);
+    background-color: #06110b;
     color: var(--color-text-primary);
     @apply font-sans antialiased min-h-screen transition-colors duration-150;
   }
+}
+
+/* ================= FULL-SCREEN PLANTWISE THEME VIDEO ================= */
+.pw-video-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background-color: #06110b;
+}
+
+.pw-video-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.pw-video-el.is-ready {
+  opacity: 1;
+}
+
+.pw-video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 14, 9, 0.36) 0%,
+    rgba(4, 14, 9, 0.44) 55%,
+    rgba(4, 14, 9, 0.54) 100%
+  );
+}
+
+/* Global translucent glassmorphism so the video shows across every page & panel */
+.dark aside {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+}
+
+.dark aside button,
+.dark aside a,
+.dark aside span {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.dark header {
+  background-color: rgba(6, 18, 13, 0.30) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.dark .dark\:bg-\[\#141a15\],
+.dark .dark\:bg-\[\#131914\],
+.dark .dark\:bg-zinc-900 {
+  background-color: rgba(7, 22, 16, 0.44) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .dark\:bg-\[\#19221b\],
+.dark .dark\:bg-zinc-800 {
+  background-color: rgba(10, 29, 21, 0.48) !important;
+}
+
+html:not(.dark) aside {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+}
+
+html:not(.dark) header {
+  background-color: rgba(248, 252, 249, 0.44) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html:not(.dark) .bg-white,
+html:not(.dark) .bg-card {
+  background-color: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html:not(.dark) .bg-stone-50 {
+  background-color: rgba(244, 249, 245, 0.52) !important;
 }
 
 /* Subtle, clean scrollbars */
@@ -97,4 +192,29 @@
     background: white !important;
     color: black !important;
   }
+}
+
+
+/* Custom Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 184, 166, 0.4) #0b1412;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1412;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 184, 166, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 184, 166, 0.65);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }

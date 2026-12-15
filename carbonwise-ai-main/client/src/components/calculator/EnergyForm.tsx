@@ -3,8 +3,8 @@ import type { EnergyInput } from '../../types';
 import { InputField } from '../ui/InputField';
 
 interface EnergyFormProps {
-  data: EnergyInput;
-  onChange: (field: keyof EnergyInput, value: number) => void;
+  data: Record<keyof EnergyInput, string>;
+  onChange: (field: keyof EnergyInput, value: string) => void;
 }
 
 export const EnergyForm = memo(function EnergyForm({ data, onChange }: EnergyFormProps) {
@@ -20,8 +20,9 @@ export const EnergyForm = memo(function EnergyForm({ data, onChange }: EnergyFor
           type="number"
           min={0}
           max={10000}
+          placeholder="0"
           value={data.electricityUsage}
-          onChange={(e) => onChange('electricityUsage', Number(e.target.value))}
+          onChange={(e) => onChange('electricityUsage', e.target.value)}
           unit="kWh/month"
           helperText="Monthly electricity bill in kWh"
         />
@@ -30,8 +31,9 @@ export const EnergyForm = memo(function EnergyForm({ data, onChange }: EnergyFor
           type="number"
           min={0}
           max={720}
+          placeholder="0"
           value={data.acUsage}
-          onChange={(e) => onChange('acUsage', Number(e.target.value))}
+          onChange={(e) => onChange('acUsage', e.target.value)}
           unit="hours/month"
           helperText="Hours of AC use per month"
         />

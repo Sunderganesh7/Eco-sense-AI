@@ -36,6 +36,103 @@
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
   }
+
+  .greenpath-glass {
+    background: rgba(12, 19, 15, 0.56);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 22px 48px -12px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .greenpath-input {
+    @apply w-full bg-[#080d0a]/55 border border-white/15 rounded-[9px] text-[#F5F7F5] placeholder-[#B8C4BC]/45
+      transition-all duration-200 ease-out
+      hover:border-white/25
+      focus:outline-none focus:bg-[#080d0a]/75 focus:border-[#2E9B6B] focus:ring-2 focus:ring-[#2E9B6B]/25;
+  }
+
+  .greenpath-btn-emerald {
+    background: linear-gradient(135deg, #258E61 0%, #1C724D 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 18px rgba(16, 23, 19, 0.38);
+  }
+
+  .greenpath-btn-emerald:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(16, 23, 19, 0.45);
+  }
+}
+
+@keyframes cinematicFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cinematicFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-cinematic-up {
+  opacity: 0;
+  animation: cinematicFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cinematic-in {
+  opacity: 0;
+  animation: cinematicFadeIn 0.8s ease-out forwards;
+}
+
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 140ms; }
+.stagger-3 { animation-delay: 220ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cinematic-up,
+  .animate-cinematic-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Custom Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 185, 129, 0.4) #080d0a;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080d0a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.65);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 /* GreenPath Authentication Portal (matches templates/index.html dark navy theme) */

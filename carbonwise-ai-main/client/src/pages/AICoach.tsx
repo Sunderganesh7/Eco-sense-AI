@@ -73,17 +73,17 @@ export function AICoach() {
       <div className="grid lg:grid-cols-12 gap-6 items-start min-h-[600px]">
         {/* Chat Interface (Left Column) */}
         <div className="lg:col-span-9">
-          <div className="bg-white rounded-2xl border border-[#D8E8DF] shadow-[0_2px_12px_rgba(18,71,52,0.05)] flex flex-col relative overflow-hidden">
-            <div className="p-4 border-b border-[#E6F2EC] flex items-center justify-between bg-[#F2F9F5]">
+          <div className="bg-[rgba(14,19,17,0.65)] backdrop-blur-sm rounded-2xl border border-[rgba(255,255,255,0.14)] flex flex-col relative overflow-hidden">
+            <div className="p-4 border-b border-[rgba(255,255,255,0.12)] flex items-center justify-between bg-[rgba(20,28,24,0.72)]">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#E2F5EA] flex items-center justify-center text-[#087A45]">
+                <div className="w-8 h-8 rounded-full bg-[#122B22] border border-[#10B981]/35 flex items-center justify-center text-[#34D399]">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#124734]">CarbonWise Assistant</h3>
+                  <h3 className="text-sm font-bold text-[#F4F7F5]">CarbonWise Assistant</h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#079653] animate-pulse" />
-                    <span className="text-xs text-[#52645A] font-medium">Online & ready to help</span>
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                    <span className="text-xs text-[#B8C4BC] font-medium">Online & ready to help</span>
                   </div>
                 </div>
               </div>

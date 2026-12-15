@@ -236,28 +236,19 @@ export default function SmartAlerts() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-6xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Banner ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-8 shadow-sm border border-[#0A4D3D]">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/smart-alerts-banner.jpg"
-            alt="Agricultural landscape under alert sky conditions"
-            className="w-full h-full object-cover object-right md:object-[center_35%]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25] via-[#042F25]/85 45% via-[#042F25]/40 75% to-[#042F25]/15 hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25] via-[#042F25]/85 60% to-[#042F25]/30 sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] font-bold text-[#087F5B] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>notifications_active</span>
               <span><AzureTranslate text="Automated Early Warning Hub" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
-              <AzureTranslate text="Farm Operations & Emergency Alerts" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl tracking-tight">
+              <AzureTranslate text="Farm Operations &" />{' '}
+              <span className="highlight"><AzureTranslate text="Emergency Alerts" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-1.5 leading-relaxed">
+            <p className="font-label text-xs sm:text-sm text-[#4A5A52] mt-1.5 leading-relaxed">
               <AzureTranslate text="Context-aware monitoring synthesizing extreme weather thresholds, pest emergence windows, and market volatility for rapid tactical response." />
             </p>
           </div>
@@ -266,9 +257,9 @@ export default function SmartAlerts() {
             <button
               onClick={fetchAlerts}
               disabled={loading}
-              className="px-4 py-2 rounded-full bg-white border border-[#D5E2D9] hover:border-[#087F5B] text-[#17251F] text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#087F5B] hover:bg-[#066C4C] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm text-[#087F5B]">{loading ? 'hourglass_empty' : 'refresh'}</span>
+              <span className="material-symbols-outlined text-sm">{loading ? 'hourglass_empty' : 'refresh'}</span>
               <span><AzureTranslate text={loading ? 'Refreshing...' : 'Refresh Alerts'} /></span>
             </button>
           </div>

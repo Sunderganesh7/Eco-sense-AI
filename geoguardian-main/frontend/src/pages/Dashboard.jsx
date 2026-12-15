@@ -180,25 +180,25 @@ const Dashboard = () => {
       />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
 
         {/* Input Form Section */}
-        <div className="bg-white rounded-[24px] shadow-[0_12px_40px_rgb(0,0,0,0.12)] p-10 mb-12 border border-slate-100">
-          <div className="flex items-center gap-5 mb-10">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
-              <Settings className="w-8 h-8 text-emerald-700" />
+        <div className="bg-[rgba(17,28,46,0.35)] rounded-2xl p-6 md:p-8 mb-8 border border-[rgba(148,163,184,0.12)]">
+          <div className="flex items-center gap-4 mb-7 pb-5 border-b border-[rgba(148,163,184,0.12)]">
+            <div className="w-12 h-12 bg-[rgba(22,35,56,0.45)] border border-[rgba(148,163,184,0.14)] rounded-xl flex items-center justify-center shrink-0">
+              <Settings className="w-6 h-6 text-[#00B894]" />
             </div>
             <div>
-              <h2 className="gg-page-title">Configure Your Query</h2>
-              <p className="text-[15px] text-slate-500 font-medium mt-1">Set date, select satellite source and define the region to fetch high-resolution imagery.</p>
+              <h2 className="text-xl md:text-2xl font-bold text-[#F1F5F9]">Configure Your Query</h2>
+              <p className="text-sm text-[#A0AEC0] mt-0.5">Set date, select satellite source and define the region to fetch high-resolution imagery.</p>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-10 mb-8">
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
             {/* Date Input */}
             <div>
-              <label className="flex items-center gap-2 text-[15px] font-bold text-slate-600 mb-3">
-                <Calendar className="w-5 h-5 text-emerald-700" />
+              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A0AEC0] mb-2">
+                <Calendar className="w-4 h-4 text-[#00B894]" />
                 Date (YYYY-MM-DD)
               </label>
               <div className="relative">
@@ -207,85 +207,87 @@ const Dashboard = () => {
                   placeholder="2024-01-10"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base"
+                  className="w-full h-11 px-4 pr-11 bg-[#080F1C] border border-[#26364D] rounded-xl focus:border-[#00B894] transition-all outline-none font-medium text-[#F1F5F9] text-sm"
                 />
-                <Calendar className="w-6 h-6 text-slate-400 absolute right-5 top-1/2 -translate-y-1/2" />
+                <Calendar className="w-4 h-4 text-[#A0AEC0] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-              <p className="text-[12px] text-slate-500 mt-3 font-medium">Sentinel-2 data available from 2015 onwards, updated every 5 days</p>
+              <p className="text-xs text-[#A0AEC0] mt-2">Sentinel-2 data available from 2015 onwards, updated every 5 days</p>
             </div>
 
             {/* Satellite Source */}
             <div>
-              <label className="flex items-center gap-2 text-[15px] font-bold text-slate-600 mb-3">
-                <Satellite className="w-5 h-5 text-emerald-700" />
+              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A0AEC0] mb-2">
+                <Satellite className="w-4 h-4 text-[#00B894]" />
                 Satellite Source
               </label>
               <div className="relative">
-                <select className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base appearance-none bg-white">
+                <select className="w-full h-11 px-4 pr-10 bg-[#080F1C] border border-[#26364D] rounded-xl focus:border-[#00B894] transition-all outline-none font-medium text-[#F1F5F9] text-sm appearance-none">
                   <option>Sentinel-2 L2A (High Resolution, Cloud-Masked)</option>
                 </select>
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg className="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <svg className="w-4 h-4 text-[#A0AEC0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
               </div>
-              <div className="flex items-center gap-5 text-[12px] text-emerald-700 mt-3 font-bold">
-                <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4" /> 10m resolution</span>
-                <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4" /> Automatic cloud masking</span>
-                <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4" /> Professional-grade data</span>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#00B894] mt-2 font-medium">
+                <span className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> 10m resolution</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Automatic cloud masking</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Professional-grade data</span>
               </div>
             </div>
           </div>
 
           {/* Bounding Box */}
-          <div className="mb-10">
-            <label className="flex items-center gap-2 text-[15px] font-bold text-slate-600 mb-3">
-              <MapPin className="w-5 h-5 text-emerald-700" />
+          <div className="mb-7">
+            <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A0AEC0] mb-2">
+              <MapPin className="w-4 h-4 text-[#00B894]" />
               Bounding Box (Region)
             </label>
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <input
                   type="text"
                   placeholder="72.75,18.85,73.15,19.15"
                   value={bbox}
                   onChange={(e) => setBbox(e.target.value)}
-                  className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none font-medium text-slate-700 text-base pr-12"
+                  className="w-full h-11 px-4 pr-11 bg-[#080F1C] border border-[#26364D] rounded-xl focus:border-[#00B894] transition-all outline-none font-mono font-medium text-[#F1F5F9] text-sm"
                 />
-                <MapPin className="w-6 h-6 text-slate-400 absolute right-5 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-[#A0AEC0] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-              <button
-                onClick={() => {
-                  setShowMap(!showMap);
-                  setShowConverter(false);
-                }}
-                className="px-8 py-4 rounded-2xl font-bold transition-all flex items-center gap-3 bg-[#059669] hover:bg-[#047857] text-white text-base shadow-lg shadow-emerald-500/20"
-              >
-                <Map className="w-5 h-5" />
-                {showMap ? "Close" : "Map"}
-              </button>
-              <button
-                onClick={() => {
-                  setShowConverter(!showConverter);
-                  setShowMap(false);
-                }}
-                className="px-8 py-4 rounded-2xl font-bold transition-all flex items-center gap-3 bg-[#3b82f6] hover:bg-[#2563eb] text-white text-base shadow-lg shadow-blue-500/20"
-              >
-                <Calculator className="w-5 h-5" />
-                {showConverter ? "Close" : "Convert"}
-              </button>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowMap(!showMap);
+                    setShowConverter(false);
+                  }}
+                  className="h-11 px-5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-[rgba(22,35,56,0.45)] hover:bg-[rgba(30,48,74,0.65)] text-[#F1F5F9] border border-[rgba(148,163,184,0.16)] hover:border-[#00B894] text-sm"
+                >
+                  <Map className="w-4 h-4 text-[#00B894]" />
+                  {showMap ? "Close" : "Map"}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowConverter(!showConverter);
+                    setShowMap(false);
+                  }}
+                  className="h-11 px-5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-[rgba(22,35,56,0.45)] hover:bg-[rgba(30,48,74,0.65)] text-[#F1F5F9] border border-[rgba(148,163,184,0.16)] hover:border-[#36D6C0] text-sm"
+                >
+                  <Calculator className="w-4 h-4 text-[#36D6C0]" />
+                  {showConverter ? "Close" : "Convert"}
+                </button>
+              </div>
             </div>
-            <p className="text-[12px] text-slate-500 mt-3 font-medium">Format: west,south,east,north (e.g., 72.75,18.85,73.15,19.15 for Navi Mumbai)</p>
+            <p className="text-xs text-[#A0AEC0] mt-3 font-medium">Format: west,south,east,north (e.g., 72.75,18.85,73.15,19.15 for Navi Mumbai)</p>
           </div>
 
           {/* Fetch Button */}
           <button
             onClick={fetchImage}
             disabled={loading}
-            className="w-full bg-[#059669] hover:bg-[#047857] text-white py-5 rounded-2xl font-bold text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-xl shadow-emerald-500/20"
+            className="w-full h-12 bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] text-[#F8FAFC] border border-[#38BDF8]/25 rounded-xl font-semibold text-sm sm:text-base transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-sm"
           >
-            <Download className="w-6 h-6" />
+            <Download className="w-5 h-5" />
             {loading ? "Fetching from Sentinel..." : "Fetch Satellite Image"}
-            <ArrowRight className="w-6 h-6" />
+            <ArrowRight className="w-5 h-5" />
           </button>
         </div>
 
@@ -372,7 +374,7 @@ const Dashboard = () => {
               <Satellite className="w-6 h-6 text-emerald-600" />
               Satellite Image Result
             </h3>
-            <div className="rounded-lg overflow-hidden shadow-xl border border-slate-200 mb-4">
+            <div className="rounded-[20px] overflow-hidden shadow-xl border border-slate-200 mb-4">
               {imageLoading && !imageLoadError && <div className="p-10 text-center text-slate-600">Loading satellite image…</div>}
               {!imageLoadError && <img
                 key={imageRetry}
@@ -406,42 +408,40 @@ const Dashboard = () => {
 
         {/* Placeholder - Get Started */}
         {!imageUrl && !loading && !error && (
-          <div className="bg-gradient-to-br from-emerald-50 to-teal-50/50 rounded-[32px] p-16 text-center border border-emerald-100 relative overflow-hidden mt-8 shadow-sm">
-            <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
-            <div className="relative z-10 max-w-5xl mx-auto">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-emerald-100 rounded-full mb-6 shadow-sm border border-emerald-200">
-                <Satellite className="w-10 h-10 text-emerald-600" />
+          <div className="bg-[rgba(17,28,46,0.35)] rounded-2xl p-8 md:p-10 text-center border border-[rgba(148,163,184,0.12)] mt-6">
+            <div className="max-w-5xl mx-auto">
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[rgba(22,35,56,0.45)] rounded-2xl mb-5 border border-[rgba(148,163,184,0.12)]">
+                <Satellite className="w-7 h-7 text-[#00B894]" />
               </div>
-              <h3 className="text-3xl font-extrabold text-slate-800 mb-4">Get Started</h3>
-              <p className="text-slate-600 mb-12 max-w-2xl mx-auto font-medium text-lg">Select a date and region, then click "Fetch Satellite Image" to view high-resolution satellite imagery</p>
+              <h3 className="text-2xl font-bold text-[#F1F5F9] mb-2.5 tracking-tight">Get Started</h3>
+              <p className="text-[#A0AEC0] mb-8 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">Select a date and region, then click &quot;Fetch Satellite Image&quot; to view high-resolution satellite imagery</p>
 
-              <div className="grid md:grid-cols-3 gap-8">
-                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] flex items-center gap-6 hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)] transition-all">
-                  <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center shrink-0">
-                    <MapPin className="w-8 h-8 text-emerald-600" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="bg-[rgba(22,35,56,0.42)] p-5 rounded-xl border border-[rgba(148,163,184,0.12)] flex items-center gap-4 hover:border-[#00B894] transition-colors">
+                  <div className="w-12 h-12 bg-[rgba(17,28,46,0.45)] border border-[rgba(148,163,184,0.12)] rounded-xl flex items-center justify-center shrink-0">
+                    <MapPin className="w-6 h-6 text-[#00B894]" />
                   </div>
                   <div className="text-left">
-                    <h4 className="font-bold text-slate-800 text-lg">High Resolution</h4>
-                    <p className="text-sm text-slate-500 font-medium mt-1">10m per pixel clarity</p>
+                    <h4 className="font-semibold text-[#F1F5F9] text-base">High Resolution</h4>
+                    <p className="text-sm text-[#A0AEC0] mt-0.5">10m per pixel clarity</p>
                   </div>
                 </div>
-                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] flex items-center gap-6 hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)] transition-all">
-                  <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center shrink-0">
-                    <Cloud className="w-8 h-8 text-blue-600" />
+                <div className="bg-[rgba(22,35,56,0.42)] p-5 rounded-xl border border-[rgba(148,163,184,0.12)] flex items-center gap-4 hover:border-[#00B894] transition-colors">
+                  <div className="w-12 h-12 bg-[rgba(17,28,46,0.45)] border border-[rgba(148,163,184,0.12)] rounded-xl flex items-center justify-center shrink-0">
+                    <Cloud className="w-6 h-6 text-[#36D6C0]" />
                   </div>
                   <div className="text-left">
-                    <h4 className="font-bold text-slate-800 text-lg">Cloud Masked</h4>
-                    <p className="text-sm text-slate-500 font-medium mt-1">Maximum 30% cloud coverage</p>
+                    <h4 className="font-semibold text-[#F1F5F9] text-base">Cloud Masked</h4>
+                    <p className="text-sm text-[#A0AEC0] mt-0.5">Maximum 30% cloud coverage</p>
                   </div>
                 </div>
-                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] flex items-center gap-6 hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)] transition-all">
-                  <div className="w-16 h-16 bg-teal-50 rounded-full flex items-center justify-center shrink-0">
-                    <RefreshCw className="w-8 h-8 text-teal-600" />
+                <div className="bg-[rgba(22,35,56,0.42)] p-5 rounded-xl border border-[rgba(148,163,184,0.12)] flex items-center gap-4 hover:border-[#00B894] transition-colors">
+                  <div className="w-12 h-12 bg-[rgba(17,28,46,0.45)] border border-[rgba(148,163,184,0.12)] rounded-xl flex items-center justify-center shrink-0">
+                    <RefreshCw className="w-6 h-6 text-[#00B894]" />
                   </div>
                   <div className="text-left">
-                    <h4 className="font-bold text-slate-800 text-lg">Updated Regularly</h4>
-                    <p className="text-sm text-slate-500 font-medium mt-1">Fresh data every 5 days</p>
+                    <h4 className="font-semibold text-[#F1F5F9] text-base">Updated Regularly</h4>
+                    <p className="text-sm text-[#A0AEC0] mt-0.5">Fresh data every 5 days</p>
                   </div>
                 </div>
               </div>

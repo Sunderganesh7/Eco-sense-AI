@@ -3,8 +3,8 @@ import type { LifestyleInput } from '../../types';
 import { InputField } from '../ui/InputField';
 
 interface LifestyleFormProps {
-  data: LifestyleInput;
-  onChange: (field: keyof LifestyleInput, value: number) => void;
+  data: Record<keyof LifestyleInput, string>;
+  onChange: (field: keyof LifestyleInput, value: string) => void;
 }
 
 export const LifestyleForm = memo(function LifestyleForm({ data, onChange }: LifestyleFormProps) {
@@ -20,9 +20,10 @@ export const LifestyleForm = memo(function LifestyleForm({ data, onChange }: Lif
           type="number"
           min={0}
           max={50}
+          placeholder="0"
           value={data.onlineShoppingFrequency}
           onChange={(e) =>
-            onChange('onlineShoppingFrequency', Number(e.target.value))
+            onChange('onlineShoppingFrequency', e.target.value)
           }
           unit="orders/month"
           helperText="Online orders per month"
@@ -32,8 +33,9 @@ export const LifestyleForm = memo(function LifestyleForm({ data, onChange }: Lif
           type="number"
           min={0}
           max={50}
+          placeholder="0"
           value={data.wasteGeneration}
-          onChange={(e) => onChange('wasteGeneration', Number(e.target.value))}
+          onChange={(e) => onChange('wasteGeneration', e.target.value)}
           unit="bags/week"
           helperText="Waste bags per week"
         />

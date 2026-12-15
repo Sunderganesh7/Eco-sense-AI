@@ -100,37 +100,25 @@ export default function Recommend() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto text-[#17251F]">
-      {/* ── Feature Hero Banner with Generated Asset ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white p-6 sm:p-10 md:p-12 shadow-sm border border-[#0A4D3D] min-h-[250px] sm:min-h-[320px] md:min-h-[340px] lg:min-h-[360px] flex flex-col justify-center">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src="/crop-advisory-banner.jpg"
-            alt="Young crop seedlings in fertile soil"
-            className="w-full h-full object-cover object-center md:object-[center_35%]"
-            style={{ opacity: 1 }}
-            loading="eager"
-          />
-          {/* Subtle left-side gradient overlay behind text only, rest of image fully visible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#042F25]/90 via-[#042F25]/60 35% via-[#042F25]/10 55% to-transparent hidden sm:block" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#042F25]/95 via-[#042F25]/60 55% to-transparent sm:hidden" />
-        </div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
+      {/* ── Feature Header ── */}
+      <section className="py-3 sm:py-5 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 border border-[#9DEBC1]/30 text-[10px] font-bold text-[#9DEBC1] uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] font-bold text-[#087F5B] uppercase tracking-wider mb-2">
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
               <span><AzureTranslate text="AI Precision Crop Advisory" /></span>
             </div>
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
-              <AzureTranslate text="Smart Crop Recommendation Workspace" />
+            <h1 className="main-title font-headline text-2xl sm:text-3xl md:text-4xl tracking-tight">
+              <AzureTranslate text="Smart Crop Recommendation" />{' '}
+              <span className="highlight"><AzureTranslate text="Workspace" /></span>
             </h1>
-            <p className="font-label text-xs sm:text-sm text-[#D4E8DC] mt-2 leading-relaxed max-w-lg">
+            <p className="font-label text-xs sm:text-sm text-[#4A5A52] mt-2 leading-relaxed max-w-lg">
               <AzureTranslate text="Scientific multi-crop ranking powered by regional agro-climatic intelligence, soil chemistry, and real-time Open-Meteo forecasts." />
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#087F5B] text-white text-xs font-bold shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#087F5B] text-white text-xs font-bold">
               <span className="material-symbols-outlined text-sm">verified</span>
               <span>{totalCrops} <AzureTranslate text="Supported Varieties" /></span>
             </span>
@@ -139,7 +127,7 @@ export default function Recommend() {
               type="button"
               onClick={fillCurrentWeather}
               disabled={weatherLoading}
-              className="px-4 py-2 rounded-full bg-white border border-[#D5E2D9] hover:border-[#087F5B] text-[#17251F] text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-white border border-[#D5E2D9] hover:border-[#087F5B] text-[#17251F] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-sm text-[#087F5B]">my_location</span>
               <span>{weatherLoading ? <AzureTranslate text="Loading..." /> : <AzureTranslate text="Auto-fill Weather" />}</span>

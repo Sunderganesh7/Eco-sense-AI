@@ -12,6 +12,10 @@ import { FeatureHero } from '../components/ui/FeatureHero';
 import { calculateCarbonFootprint } from '../utils/calculations';
 import { useCarbonData } from '../hooks/useCarbonData';
 
+type RawCarbonInput = {
+  [K in keyof CarbonInput]: Record<keyof CarbonInput[K], string>;
+};
+
 const initialInput: CarbonInput = {
   transportation: { carDistance: 0, bikeDistance: 0, busDistance: 0, trainDistance: 0 },
   energy: { electricityUsage: 0, acUsage: 0 },
@@ -19,10 +23,18 @@ const initialInput: CarbonInput = {
   lifestyle: { onlineShoppingFrequency: 0, wasteGeneration: 0 },
 };
 
+const initialRawInput: RawCarbonInput = {
+  transportation: { carDistance: '', bikeDistance: '', busDistance: '', trainDistance: '' },
+  energy: { electricityUsage: '', acUsage: '' },
+  food: { vegetarianMeals: '', nonVegetarianMeals: '' },
+  lifestyle: { onlineShoppingFrequency: '', wasteGeneration: '' },
+};
+
 type FormStep = 'transport' | 'energy' | 'food' | 'lifestyle' | 'results';
 
 export function Calculator() {
   const [input, setInput] = useState<CarbonInput>(initialInput);
+  const [rawInput, setRawInput] = useState<RawCarbonInput>(initialRawInput);
   const [step, setStep] = useState<FormStep>('transport');
   const [showResults, setShowResults] = useState(false);
   const { addEntry } = useCarbonData();
@@ -33,11 +45,19 @@ export function Calculator() {
     <K extends keyof CarbonInput>(
       category: K,
       field: keyof CarbonInput[K],
-      value: number,
+      rawValue: string,
     ) => {
+      setRawInput((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], [field]: rawValue },
+      }));
+      const numericValue = rawValue.trim() === '' ? 0 : Number(rawValue);
       setInput((prev) => ({
         ...prev,
-        [category]: { ...prev[category], [field]: value },
+        [category]: {
+          ...prev[category],
+          [field]: Number.isFinite(numericValue) ? numericValue : 0,
+        },
       }));
     },
     [],
@@ -71,18 +91,18 @@ export function Calculator() {
       {!showResults && (
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8">
-            <div className="mb-6 flex flex-col gap-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#52645A]">
+            <div className="mb-6 flex flex-col gap-1.5 rounded-2xl bg-[rgba(14,19,17,0.64)] backdrop-blur-sm border border-[rgba(255,255,255,0.14)] px-6 py-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#98A69E]">
                 Step {currentStepIndex + 1} of {steps.length}
               </div>
               <div className="flex items-center gap-4">
-                <h2 className="text-xl font-bold text-[#124734]">{steps[currentStepIndex].label}</h2>
+                <h2 className="text-xl font-bold text-[#F4F7F5]">{steps[currentStepIndex].label}</h2>
                 <div className="flex items-center gap-1.5 pt-1">
                   {steps.map((s, idx) => (
                     <div
                       key={s.key}
-                      className={`h-1.5 rounded-full transition-all ${idx === currentStepIndex ? 'w-10 bg-[#087A45]' :
-                        idx < currentStepIndex ? 'w-4 bg-[#079653]' : 'w-4 bg-[#DCEBE3]'
+                      className={`h-1.5 rounded-full transition-all ${idx === currentStepIndex ? 'w-10 bg-[#10B981]' :
+                        idx < currentStepIndex ? 'w-4 bg-[#34D399]' : 'w-4 bg-[rgba(255,255,255,0.18)]'
                         }`}
                     />
                   ))}
@@ -93,7 +113,7 @@ export function Calculator() {
             <Card className="border-[#D8E8DF] shadow-[0_2px_12px_rgba(18,71,52,0.04)]">
               {step === 'transport' && (
                 <TransportForm
-                  data={input.transportation}
+                  data={rawInput.transportation}
                   onChange={(field, value) =>
                     updateField('transportation', field, value)
                   }
@@ -101,7 +121,7 @@ export function Calculator() {
               )}
               {step === 'energy' && (
                 <EnergyForm
-                  data={input.energy}
+                  data={rawInput.energy}
                   onChange={(field, value) =>
                     updateField('energy', field, value)
                   }
@@ -109,7 +129,7 @@ export function Calculator() {
               )}
               {step === 'food' && (
                 <FoodForm
-                  data={input.food}
+                  data={rawInput.food}
                   onChange={(field, value) =>
                     updateField('food', field, value)
                   }
@@ -117,7 +137,7 @@ export function Calculator() {
               )}
               {step === 'lifestyle' && (
                 <LifestyleForm
-                  data={input.lifestyle}
+                  data={rawInput.lifestyle}
                   onChange={(field, value) =>
                     updateField('lifestyle', field, value)
                   }
@@ -205,6 +225,7 @@ export function Calculator() {
                 setShowResults(false);
                 setStep('transport');
                 setInput(initialInput);
+                setRawInput(initialRawInput);
               }}
             >
               Calculate Again

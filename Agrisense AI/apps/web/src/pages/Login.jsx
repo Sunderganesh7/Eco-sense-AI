@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { healthCheck } from '../services/api'
@@ -12,6 +12,19 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '', name: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el) return
+    if (el.readyState >= 2) setVideoReady(true)
+    const motionReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!motionReduced) el.play().catch(() => {})
+  }, [])
   const [backendStatus, setBackendStatus] = useState({
     checking: true,
     connected: false,
@@ -113,17 +126,37 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex bg-surface">
-      {/* Left: Hero Image Panel */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden">
-        {/* Agricultural hero image */}
-        <img
-          src="/hero-landscape.jpg"
-          alt="Golden agricultural field"
-          className="absolute inset-0 w-full h-full object-cover"
+    <div className="agrisense-glass-shell relative min-h-screen flex bg-[#06110b] overflow-x-clip">
+      {/* Full-Screen Tractor Video Background */}
+      <div
+        className="fixed inset-0 z-0 w-full h-full overflow-hidden pointer-events-none bg-[#06110b]"
+        aria-hidden="true"
+      >
+        <video
+          ref={videoRef}
+          src="/Tractor.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`w-full h-full object-cover transition-opacity duration-300 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/70 to-primary-container/80" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(3, 12, 8, 0.28) 0%, rgba(3, 12, 8, 0.36) 50%, rgba(3, 12, 8, 0.48) 100%)',
+          }}
+        />
+      </div>
 
+      {/* Left: Hero Content Panel */}
+      <div className="hidden lg:flex flex-1 relative z-10 overflow-hidden">
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           {/* Brand */}
           <div className="flex items-center gap-3">
@@ -156,18 +189,18 @@ export default function Login() {
               { icon: 'trending_up', title: 'Market Prices', desc: 'Real-time mandi data' },
               { icon: 'shutter_speed', title: 'Disease Detection', desc: 'Image-based diagnosis' },
             ].map((f, i) => (
-              <div key={i} className="bg-white/10 backdrop-blur-md rounded-2xl p-4 hover:bg-white/15 transition-colors">
-                <span className="material-symbols-outlined text-white/80 text-xl mb-2 block">{f.icon}</span>
+              <div key={i} className="bg-[rgba(6,20,14,0.56)] backdrop-blur-xl border border-white/15 rounded-2xl p-4 hover:border-emerald-400/40 transition-colors">
+                <span className="material-symbols-outlined text-[#34D399] text-xl mb-2 block">{f.icon}</span>
                 <h3 className="font-headline font-bold text-white text-sm">{f.title}</h3>
-                <p className="font-label text-[11px] text-white/50 mt-0.5">{f.desc}</p>
+                <p className="font-label text-[11px] text-[#C5D0C9] mt-0.5">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Right: Form Panel */}
-      <div className="flex-1 lg:max-w-[520px] flex items-center justify-center p-6 md:p-12 bg-white relative">
+      {/* Right: Form Panel (no background card) */}
+      <div className="flex-1 lg:max-w-[520px] flex items-center justify-center p-6 md:p-12 bg-transparent relative z-10">
         <div className="absolute top-4 right-4 z-10 hidden sm:block">
           <LanguageSwitcher />
         </div>
@@ -283,7 +316,7 @@ export default function Login() {
               id="submit-btn"
               type="submit"
               disabled={loading}
-              className="w-full py-4 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/25 hover:bg-primary-container hover:shadow-xl transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#059669] text-white font-bold text-sm shadow-lg shadow-emerald-950/40 hover:shadow-xl transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -309,10 +342,10 @@ export default function Login() {
                 id="quick-demo-btn"
                 type="button"
                 onClick={handleQuickDemo}
-                className="w-full py-3 rounded-2xl bg-[#E7F0E8] hover:bg-[#D8E6DA] text-[#042F25] font-bold text-xs flex items-center justify-center gap-2 transition-colors border border-[#CDE0D1] cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/75 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors border border-emerald-400/35 backdrop-blur-md cursor-pointer"
                 title="Autofill verified demo account credentials"
               >
-                <span className="material-symbols-outlined text-sm text-[#087F5B]">bolt</span>
+                <span className="material-symbols-outlined text-sm text-[#34D399]">bolt</span>
                 <span><AzureTranslate text="Quick Demo Access" /></span>
               </button>
             )}

@@ -96,9 +96,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
   ];
 
   return (
-    <aside className="w-60 shrink-0 bg-white dark:bg-[#131914] border-r border-[#e2e8e2] dark:border-[#232f25] flex flex-col h-screen sticky top-0 select-none z-30">
+    <aside className="w-60 shrink-0 bg-transparent border-0 flex flex-col h-screen sticky top-0 select-none z-30">
       {/* Brand Header */}
-      <div className="h-14 px-5 border-b border-[#e2e8e2] dark:border-[#232f25] flex items-center gap-2.5">
+      <div className="h-14 px-5 flex items-center gap-2.5">
         <div className="w-7 h-7 rounded-lg bg-forest-700 dark:bg-forest-600 text-white flex items-center justify-center font-bold shadow-xs p-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
             <path d="M12 22C12 22 4 16 4 10C4 6.5 6.5 4 10 4C11.5 4 12 5.5 12 5.5C12 5.5 12.5 4 14 4C17.5 4 20 6.5 20 10C20 16 12 22 12 22Z" />
@@ -140,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
           );
         })}
 
-        <div className="mt-3 mb-4 border-t border-[#e2e8e2] dark:border-[#232f25]"></div>
+        <div className="mt-4 mb-3"></div>
         
         <a
           href={mainPortalUrl}
@@ -152,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       </nav>
 
       {/* Footer Status */}
-      <div className="p-3 border-t border-[#e2e8e2] dark:border-[#232f25] text-[11px] text-[#506154] dark:text-[#97a69b] flex items-center justify-between px-4">
+      <div className="p-3 text-[11px] text-[#506154] dark:text-[#97a69b] flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-forest-600"></span>
           <span>Engine Online</span>

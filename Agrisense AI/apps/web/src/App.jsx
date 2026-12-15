@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { LocationProvider, useLocation as useDetectedLocation } from './contexts/LocationContext'
 import LanguageSwitcher from './components/LanguageSwitcher'
 import AzureTranslate from './components/AzureTranslate'
+import PageVideoBackground from './components/PageVideoBackground'
 import Dashboard from './pages/Dashboard'
 import Recommend from './pages/Recommend'
 import Fields from './pages/Fields'
@@ -102,10 +103,9 @@ function Sidebar({ isOpen, onClose }) {
       )}
 
       <aside className={`
-        fixed md:sticky top-0 left-0 h-screen z-[200]
-        w-[250px] bg-[#042F25] text-white flex flex-col justify-between
+        fixed top-0 left-0 bottom-0 h-screen z-[200]
+        w-[250px] bg-[#06120e]/45 backdrop-blur-xl text-white flex flex-col justify-between
         transition-transform duration-300 ease-out overflow-hidden select-none
-        border-r border-[#073D30]
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
         {/* Brand & Navigation */}
@@ -153,14 +153,14 @@ function Sidebar({ isOpen, onClose }) {
                   end={item.end}
                   className={({ isActive }) =>
                     isActive
-                      ? 'flex items-center gap-3 bg-[#9DEBC1] text-[#042F25] font-bold rounded-xl px-3.5 py-2.5 transition-all font-body text-[13px] shadow-sm'
-                      : 'flex items-center gap-3 text-[#94A99F] hover:text-white hover:bg-white/5 rounded-xl px-3.5 py-2.5 transition-colors duration-150 font-body text-[13px] font-medium'
+                      ? 'flex items-center gap-3 bg-[#10B981]/25 text-white border border-[#34D399]/50 font-bold rounded-xl px-3.5 py-2.5 transition-all font-body text-[13px]'
+                      : 'flex items-center gap-3 text-slate-100 hover:text-white hover:bg-white/15 rounded-xl px-3.5 py-2.5 transition-colors duration-150 font-body text-[13px] font-medium'
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <span
-                        className={`material-symbols-outlined text-[19px] ${isActive ? 'text-[#042F25]' : 'text-[#7A988C]'}`}
+                        className={`material-symbols-outlined text-[19px] ${isActive ? 'text-[#34D399]' : 'text-slate-200'}`}
                         style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
                       >
                         {item.icon}
@@ -175,7 +175,7 @@ function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Bottom Section (Always docked at bottom of sidebar) */}
-        <div className="p-3 border-t border-[#073D30] space-y-2.5 shrink-0 bg-[#042F25]">
+        <div className="p-3 border-t border-white/10 space-y-2.5 shrink-0 bg-transparent">
           {/* Back to Eco Sense AI Button */}
           <a
             href={mainPortalUrl}
@@ -186,7 +186,7 @@ function Sidebar({ isOpen, onClose }) {
               }
             }}
             id="back-to-ecosense-btn"
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#A8E6CF] hover:bg-[#8EE0BF] text-[#042F25] font-bold text-[13px] shadow-sm hover:shadow transition-all group cursor-pointer"
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#10b981]/20 hover:bg-[#10b981]/30 border border-[#34d399]/35 text-[#a7f3d0] font-bold text-[13px] transition-all group cursor-pointer"
             title="Back to Eco Sense AI"
           >
             <span className="text-base leading-none font-bold transition-transform group-hover:-translate-x-1">←</span>
@@ -194,7 +194,7 @@ function Sidebar({ isOpen, onClose }) {
           </a>
 
           {/* User Profile Section */}
-          <div className="bg-[#063B2F] border border-[#085241] rounded-2xl p-2.5 flex items-center justify-between gap-2.5">
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between gap-2.5">
             <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0 flex-1 group">
               <div className="w-9 h-9 rounded-full bg-[#087F5B] border border-[#9DEBC1]/30 flex items-center justify-center text-white font-bold text-sm shrink-0">
                 {displayInitial}
@@ -237,19 +237,19 @@ function TopBar({ onMenuToggle }) {
   const displayLocation = detectedLoc?.city ? `${detectedLoc.city}, ${detectedLoc.state || 'Maharashtra'}` : 'Thane, Maharashtra'
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F4F6F4]/90 backdrop-blur-md border-b border-[#E3ECE6] w-full px-4 md:px-8 py-3">
+    <header className="sticky top-0 z-40 bg-[#06130d]/55 backdrop-blur-xl border-b border-white/10 w-full px-4 md:px-8 py-3">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         <div className="flex items-center gap-3">
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 rounded-xl bg-white border border-[#E3ECE6] text-[#17251F] hover:bg-slate-50 transition-colors"
+            className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/15 transition-colors"
             onClick={onMenuToggle}
             aria-label="Open menu"
           >
             <span className="material-symbols-outlined text-lg">menu</span>
           </button>
           <div>
-            <h1 className="font-headline font-extrabold text-xl text-[#17251F] tracking-tight">
+            <h1 className="main-title font-headline text-xl tracking-tight">
               <AzureTranslate text={title} />
             </h1>
           </div>
@@ -257,11 +257,11 @@ function TopBar({ onMenuToggle }) {
 
         <div className="flex items-center gap-2.5">
           {/* Location Pin */}
-          <div className="hidden sm:flex items-center gap-1.5 bg-white border border-[#E3ECE6] rounded-full px-3.5 py-1.5 shadow-xs">
-            <span className="material-symbols-outlined text-[#087F5B] text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
+          <div className="hidden sm:flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5">
+            <span className="material-symbols-outlined text-[#34d399] text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
               location_on
             </span>
-            <span className="font-label text-xs font-semibold text-[#17251F]">
+            <span className="font-label text-xs font-semibold text-slate-100">
               {displayLocation}
             </span>
           </div>
@@ -273,33 +273,33 @@ function TopBar({ onMenuToggle }) {
 
           {/* Search Button */}
           <button
-            className="w-9 h-9 rounded-full bg-white border border-[#E3ECE6] flex items-center justify-center text-[#17251F] hover:bg-slate-50 transition-colors shadow-xs hidden sm:flex"
+            className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 hover:bg-white/15 transition-colors hidden sm:flex"
             title="Search"
           >
-            <span className="material-symbols-outlined text-lg text-[#556960]">search</span>
+            <span className="material-symbols-outlined text-lg text-slate-200">search</span>
           </button>
 
           {/* Notifications Button */}
           <button
-            className="w-9 h-9 rounded-full bg-white border border-[#E3ECE6] flex items-center justify-center text-[#17251F] hover:bg-slate-50 transition-colors shadow-xs hidden sm:flex relative"
+            className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 hover:bg-white/15 transition-colors hidden sm:flex relative"
             title="Notifications"
           >
-            <span className="material-symbols-outlined text-lg text-[#556960]">notifications</span>
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#C94040] rounded-full ring-2 ring-white" />
+            <span className="material-symbols-outlined text-lg text-slate-200">notifications</span>
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ef4444] rounded-full ring-2 ring-[#06130d]" />
           </button>
 
           {/* User profile avatar dropdown */}
           <NavLink
             to="/profile"
-            className="flex items-center gap-2 bg-white border border-[#E3ECE6] rounded-full pl-1.5 pr-3 py-1 shadow-xs hover:border-[#087F5B]/30 transition-all"
+            className="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full pl-1.5 pr-3 py-1 hover:border-[#34d399]/40 transition-all"
           >
             <div className="w-7 h-7 rounded-full bg-[#087F5B] text-white flex items-center justify-center font-bold text-xs">
               {(displayName || 'S')[0].toUpperCase()}
             </div>
-            <span className="font-label text-xs font-semibold text-[#17251F] hidden md:inline truncate max-w-[120px]">
+            <span className="font-label text-xs font-semibold text-slate-100 hidden md:inline truncate max-w-[120px]">
               {displayName}
             </span>
-            <span className="material-symbols-outlined text-xs text-[#718078]">expand_more</span>
+            <span className="material-symbols-outlined text-xs text-slate-300">expand_more</span>
           </NavLink>
         </div>
       </div>
@@ -420,12 +420,14 @@ function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-surface">
+    <div className="agrisense-glass-shell relative flex min-h-screen overflow-x-clip">
+      <PageVideoBackground />
+
       {/* Desktop sidebar */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content */}
-      <main className="flex-1 min-w-0 md:ml-0 relative">
+      <main className="relative z-10 flex-1 min-w-0 md:ml-[250px]">
         <TopBar onMenuToggle={() => setSidebarOpen(prev => !prev)} />
         <div className="p-4 md:p-8 max-w-screen-2xl mx-auto pb-24 md:pb-8">
           <Routes>

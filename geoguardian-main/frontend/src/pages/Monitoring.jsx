@@ -195,7 +195,6 @@ const Monitoring = () => {
         icon={Clock}
         title="Automated Monitoring"
         description="Configure regions for scheduled satellite checks. Receive alerts when significant vegetation or environmental changes are detected."
-        imageUrl="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=2074&auto=format&fit=crop"
       />
 
       {/* Main Content */}
@@ -230,9 +229,9 @@ const Monitoring = () => {
         {/* Add Region Button */}
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className={`mb-8 px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 ${showAddForm
-              ? 'bg-red-500 hover:bg-red-600 text-white'
-              : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white'
+          className={`mb-8 px-6 py-3 rounded-xl font-semibold transition-all flex items-center gap-2 border ${showAddForm
+              ? 'bg-[#3B1822] hover:bg-red-900/60 text-red-200 border-red-500/35'
+              : 'bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] text-[#F8FAFC] border-[#38BDF8]/25'
             }`}
         >
           {showAddForm ? (
@@ -315,7 +314,7 @@ const Monitoring = () => {
                   />
                   <button
                     onClick={() => setShowMap(!showMap)}
-                    className={`px-6 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg flex items-center gap-2 ${showMap ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                    className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 border ${showMap ? 'bg-[#3B1822] hover:bg-red-900/60 text-red-200 border-red-500/35' : 'bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] text-[#F8FAFC] border-[#38BDF8]/25'
                       }`}
                   >
                     {showMap ? <X className="w-5 h-5" /> : <Map className="w-5 h-5" />}
@@ -447,66 +446,107 @@ const Monitoring = () => {
               <p className="text-slate-500">Add a region to start automated monitoring</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {regions.map((region) => (
-                <div key={region._id} className="bg-gradient-to-br from-white to-slate-50 border border-slate-200 rounded-xl p-6 shadow-md hover:shadow-lg transition-all">
-                  <div className="flex justify-between items-start mb-4">
-                    <h4 className="gg-section-title">{region.name}</h4>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${region.monitoring.enabled
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-200 text-slate-600'
-                      }`}>
-                      {region.monitoring.enabled ? "Active" : "Paused"}
-                    </span>
+                <div
+                  key={region._id}
+                  className="bg-[rgba(17,28,46,0.35)] border border-[rgba(148,163,184,0.12)] rounded-2xl p-6 flex flex-col justify-between hover:border-[#00B894] transition-colors"
+                >
+                  <div>
+                    <div className="flex justify-between items-start gap-3 mb-2">
+                      <h4 className="text-lg font-semibold text-[#F1F5F9] leading-snug">
+                        {region.name}
+                      </h4>
+                      <span
+                        className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${
+                          region.monitoring.enabled
+                            ? "bg-[#00B894]/15 text-[#36D6C0] border-[#00B894]/30"
+                            : "bg-[#162338] text-[#A0AEC0] border-[rgba(148,163,184,0.2)]"
+                        }`}
+                      >
+                        {region.monitoring.enabled ? "Active" : "Paused"}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-[#A0AEC0] mb-5 line-clamp-2 min-h-[2.5rem]">
+                      {region.description || "No description"}
+                    </p>
+
+                    <div className="bg-[rgba(22,35,56,0.42)] border border-[rgba(148,163,184,0.12)] rounded-xl p-4 space-y-2.5 text-sm mb-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <MapPin className="w-4 h-4 text-[#00B894] shrink-0" />
+                          <span>Location</span>
+                        </span>
+                        <span className="text-[#F1F5F9] font-medium text-right truncate">
+                          {region.location}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <Clock className="w-4 h-4 text-[#00B894] shrink-0" />
+                          <span>Frequency</span>
+                        </span>
+                        <span className="text-[#F1F5F9] font-medium capitalize">
+                          {region.monitoring.frequency}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <Bell className="w-4 h-4 text-[#00B894] shrink-0" />
+                          <span>Alert Severity</span>
+                        </span>
+                        <span className="text-[#F1F5F9] font-medium capitalize text-right">
+                          {region.monitoring.alertOnSeverity.join(", ")}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <Calendar className="w-4 h-4 text-[#00B894] shrink-0" />
+                          <span>Last Check</span>
+                        </span>
+                        <span className="text-[#F1F5F9] font-medium">
+                          {region.lastChecked
+                            ? new Date(region.lastChecked).toLocaleDateString()
+                            : "Never"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[rgba(148,163,184,0.12)]">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <BarChart2 className="w-4 h-4 text-[#36D6C0] shrink-0" />
+                          <span>Last Change</span>
+                        </span>
+                        <span className="font-bold text-[#00B894]">
+                          {region.lastChangePercentage}%
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[#A0AEC0]">
+                          <Mail className="w-4 h-4 text-[#36D6C0] shrink-0" />
+                          <span>Total Alerts</span>
+                        </span>
+                        <span className="font-bold text-[#F1F5F9]">
+                          {region.totalAlertsSent}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
-                  <p className="text-sm text-slate-600 mb-4">{region.description || "No description"}</p>
-
-                  <div className="space-y-2 text-sm mb-4">
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <MapPin className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Location:</span>
-                      <span>{region.location}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <Clock className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Frequency:</span>
-                      <span className="capitalize">{region.monitoring.frequency}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <Bell className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Alerts:</span>
-                      <span className="capitalize">{region.monitoring.alertOnSeverity.join(", ")}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <Calendar className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Last Check:</span>
-                      <span>{region.lastChecked ? new Date(region.lastChecked).toLocaleDateString() : "Never"}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <BarChart2 className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Last Change:</span>
-                      <span className="font-bold text-emerald-600">{region.lastChangePercentage}%</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-700">
-                      <Mail className="w-4 h-4 text-emerald-500" />
-                      <span className="font-medium">Total Alerts:</span>
-                      <span className="font-bold">{region.totalAlertsSent}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2.5">
                     <button
                       onClick={() => triggerManualCheck(region._id)}
                       disabled={checkingRegionId === region._id}
-                      className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 px-4 rounded-lg font-medium transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+                      className="flex-1 bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] disabled:opacity-60 text-[#F8FAFC] border border-[#38BDF8]/25 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2"
                     >
                       <Search className="w-4 h-4" />
-                      {checkingRegionId === region._id ? "Checking latest satellite data..." : "Check Now"}
+                      {checkingRegionId === region._id
+                        ? "Checking..."
+                        : "Check Now"}
                     </button>
                     <button
                       onClick={() => deleteRegion(region._id)}
-                      className="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg font-medium transition-all shadow-sm hover:shadow-md"
+                      title="Delete region"
+                      className="bg-[#162338] hover:bg-red-500/20 text-red-400 border border-red-500/25 hover:border-red-500/45 py-2.5 px-3.5 rounded-xl transition-all flex items-center justify-center"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

@@ -17,7 +17,9 @@
 }
 
 /* ── Base Reset ────────────────────────────────────── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -89,13 +91,16 @@ img {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #bdcac0;
   border-radius: 10px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #6e7a71;
 }
@@ -103,6 +108,7 @@ img {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -110,7 +116,9 @@ img {
 
 /* ── Spinner ───────────────────────────────────────── */
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .spinner {
@@ -133,43 +141,91 @@ img {
 
 /* ── Animations ────────────────────────────────────── */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fadeInScale {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes slideInRight {
-  from { opacity: 0; transform: translateX(20px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes slideInLeft {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes slideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .animate-fade-in {
@@ -199,17 +255,41 @@ img {
 }
 
 /* Staggered animations for children */
-.stagger-children > * {
+.stagger-children>* {
   animation: fadeInUp 0.45s ease-out both;
 }
-.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
-.stagger-children > *:nth-child(6) { animation-delay: 300ms; }
-.stagger-children > *:nth-child(7) { animation-delay: 360ms; }
-.stagger-children > *:nth-child(8) { animation-delay: 420ms; }
+
+.stagger-children>*:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.stagger-children>*:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.stagger-children>*:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.stagger-children>*:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.stagger-children>*:nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.stagger-children>*:nth-child(6) {
+  animation-delay: 300ms;
+}
+
+.stagger-children>*:nth-child(7) {
+  animation-delay: 360ms;
+}
+
+.stagger-children>*:nth-child(8) {
+  animation-delay: 420ms;
+}
 
 /* ── Input Fields (Verdant Core) ──────────────────── */
 input[type="text"],
@@ -236,6 +316,7 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
 input[type="number"] {
   -moz-appearance: textfield;
 }
@@ -251,6 +332,7 @@ input[type="range"] {
   outline: none;
   cursor: pointer;
 }
+
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -262,9 +344,11 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 2px 8px rgba(0, 107, 71, 0.3);
   transition: transform 0.15s ease;
 }
+
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
 }
+
 input[type="range"]::-moz-range-thumb {
   width: 20px;
   height: 20px;
@@ -298,6 +382,7 @@ input[type="range"]::-moz-range-thumb {
   border: 2px dashed #bdcac0;
   transition: all 0.3s ease;
 }
+
 .upload-zone:hover,
 .upload-zone.dragover {
   border-color: #006b47;
@@ -320,6 +405,7 @@ input[type="range"]::-moz-range-thumb {
 .metric-card {
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
 }
+
 .metric-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 48px -8px rgba(0, 107, 71, 0.12);
@@ -344,6 +430,7 @@ input[type="range"]::-moz-range-thumb {
 .hero-overlay {
   position: relative;
 }
+
 .hero-overlay::after {
   content: '';
   position: absolute;
@@ -351,7 +438,8 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(135deg, rgba(0, 59, 33, 0.8) 0%, rgba(0, 107, 71, 0.5) 100%);
   border-radius: inherit;
 }
-.hero-overlay > * {
+
+.hero-overlay>* {
   position: relative;
   z-index: 1;
 }
@@ -360,6 +448,7 @@ input[type="range"]::-moz-range-thumb {
 .circular-progress {
   transform: rotate(-90deg);
 }
+
 .circular-progress circle {
   transition: stroke-dashoffset 1.2s ease-out;
 }
@@ -376,6 +465,7 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
   transition: opacity 0.2s;
 }
+
 .gantt-bar:hover {
   opacity: 0.85;
 }
@@ -386,13 +476,27 @@ input[type="range"]::-moz-range-thumb {
 
 /* ── Small Screens (≤ 640px) ─────────────────────────── */
 @media (max-width: 640px) {
+
   /* Typography scaling */
-  h1, .text-2xl { font-size: 1.35rem !important; }
-  h2, .text-xl { font-size: 1.15rem !important; }
-  h3, .text-lg { font-size: 1rem !important; }
+  h1,
+  .text-2xl {
+    font-size: 1.35rem !important;
+  }
+
+  h2,
+  .text-xl {
+    font-size: 1.15rem !important;
+  }
+
+  h3,
+  .text-lg {
+    font-size: 1rem !important;
+  }
 
   /* Touch-friendly buttons — min 44px tap target */
-  button, a[role="button"], [type="submit"] {
+  button,
+  a[role="button"],
+  [type="submit"] {
     min-height: 44px;
   }
 
@@ -404,7 +508,8 @@ input[type="range"]::-moz-range-thumb {
   input[type="password"],
   textarea,
   select {
-    font-size: 16px !important;  /* prevents iOS zoom */
+    font-size: 16px !important;
+    /* prevents iOS zoom */
     min-height: 44px;
   }
 
@@ -420,9 +525,17 @@ input[type="range"]::-moz-range-thumb {
   }
 
   /* Grid overrides — stack on mobile */
-  .grid-cols-3 { grid-template-columns: repeat(2, 1fr) !important; }
-  .grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
-  .grid-cols-5 { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid-cols-5 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 
   /* Prevent horizontal overflow */
   .overflow-x-auto {
@@ -437,7 +550,9 @@ input[type="range"]::-moz-range-thumb {
 
 /* ── Medium Screens (641px — 768px) ──────────────────── */
 @media (min-width: 641px) and (max-width: 768px) {
-  h1 { font-size: 1.5rem !important; }
+  h1 {
+    font-size: 1.5rem !important;
+  }
 
   .smart-chip {
     padding: 3px 10px;
@@ -450,6 +565,7 @@ input[type="range"]::-moz-range-thumb {
   .hover\:-translate-y-1:active {
     transform: translateY(-2px);
   }
+
   .metric-card:active {
     transform: translateY(-2px);
     box-shadow: 0 8px 30px -8px rgba(0, 107, 71, 0.1);
@@ -458,13 +574,561 @@ input[type="range"]::-moz-range-thumb {
 
 /* ── Landscape phone fix ─────────────────────────────── */
 @media (max-height: 500px) and (orientation: landscape) {
-  .py-16 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
-  .py-12 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+  .py-16 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .py-12 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
 }
 
 /* ── Print-friendly ──────────────────────────────────── */
 @media print {
-  nav, .glass-effect, .bottom-safe-area { display: none !important; }
-  .editorial-shadow { box-shadow: none !important; }
-  body { background: white !important; }
+
+  nav,
+  .glass-effect,
+  .bottom-safe-area {
+    display: none !important;
+  }
+
+  .editorial-shadow {
+    box-shadow: none !important;
+  }
+
+  body {
+    background: white !important;
+  }
+}
+
+
+/* Custom Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 158, 11, 0.4) #12100b;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #12100b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.65);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   CarbonWise-Style Full-Screen Video & Dark Glass Theme
+   ═══════════════════════════════════════════════════════ */
+.agrisense-glass-shell {
+  color: #E5ECE8;
+}
+
+.agrisense-glass-shell .bg-white,
+.agrisense-glass-shell .bg-white\/95,
+.agrisense-glass-shell .bg-white\/90,
+.agrisense-glass-shell .bg-white\/80,
+.agrisense-glass-shell .bg-white\/60,
+.agrisense-glass-shell .bg-\[\#FAFBF9\],
+.agrisense-glass-shell .bg-\[\#F7F4EB\],
+.agrisense-glass-shell .bg-\[\#F4F6F4\],
+.agrisense-glass-shell .bg-gray-50,
+.agrisense-glass-shell .bg-gray-100,
+.agrisense-glass-shell .bg-slate-50,
+.agrisense-glass-shell .bg-slate-100,
+.agrisense-glass-shell [class*="bg-surface-container"] {
+  background-color: rgba(6, 20, 14, 0.48) !important;
+  background-image: none !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  color: #FFFFFF;
+}
+
+/* Crop Recommendation & Secondary Glass Cards */
+.agrisense-glass-shell [class*="bg-secondary-container"],
+.agrisense-glass-shell [class*="bg-tertiary-fixed"] {
+  background-color: rgba(8, 24, 18, 0.50) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.agrisense-glass-shell .hover\:bg-slate-50:hover,
+.agrisense-glass-shell .hover\:bg-gray-50:hover,
+.agrisense-glass-shell .hover\:bg-white:hover,
+.agrisense-glass-shell .hover\:bg-\[\#E7F0E8\]:hover,
+.agrisense-glass-shell .hover\:bg-surface-container-low:hover,
+.agrisense-glass-shell .hover\:bg-surface-container-high:hover {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #FFFFFF !important;
+}
+
+.agrisense-glass-shell [class*="bg-secondary-container"]:hover {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.40) !important;
+}
+
+.agrisense-glass-shell .bg-\[\#E7F0E8\],
+.agrisense-glass-shell .bg-\[\#E8F5EE\],
+.agrisense-glass-shell .bg-emerald-50,
+.agrisense-glass-shell .bg-emerald-100,
+.agrisense-glass-shell .bg-green-50,
+.agrisense-glass-shell .bg-green-100,
+.agrisense-glass-shell .bg-teal-100 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  color: #A7F3D0 !important;
+}
+
+.agrisense-glass-shell .bg-amber-50,
+.agrisense-glass-shell .bg-amber-100,
+.agrisense-glass-shell .bg-yellow-100,
+.agrisense-glass-shell .bg-orange-100 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  color: #FDE68A !important;
+}
+
+.agrisense-glass-shell .bg-blue-50,
+.agrisense-glass-shell .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #BFDBFE !important;
+}
+
+.agrisense-glass-shell .bg-red-50,
+.agrisense-glass-shell .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #FECACA !important;
+}
+
+.agrisense-glass-shell .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+  border-color: rgba(192, 132, 252, 0.35) !important;
+  color: #E9D5FF !important;
+}
+
+.agrisense-glass-shell .border-\[\#E3ECE6\],
+.agrisense-glass-shell .border-\[\#F0F5F2\],
+.agrisense-glass-shell .border-\[\#D5E2D9\],
+.agrisense-glass-shell .border-\[\#D1E0D4\] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Global Text Visibility */
+.agrisense-glass-shell h1,
+.agrisense-glass-shell h2,
+.agrisense-glass-shell h3,
+.agrisense-glass-shell h4,
+.agrisense-glass-shell .text-\[\#17251F\],
+.agrisense-glass-shell .text-\[\#18251F\],
+.agrisense-glass-shell .text-on-surface,
+.agrisense-glass-shell .text-on-secondary-container {
+  color: #FFFFFF !important;
+}
+
+.agrisense-glass-shell label {
+  color: #E6EEE9 !important;
+}
+
+.agrisense-glass-shell .text-\[\#4A5A52\],
+.agrisense-glass-shell .text-\[\#526359\],
+.agrisense-glass-shell .text-\[\#556960\],
+.agrisense-glass-shell .text-\[\#68756E\],
+.agrisense-glass-shell .text-\[\#718078\],
+.agrisense-glass-shell .text-\[\#8C9B93\],
+.agrisense-glass-shell [class*="text-on-surface-variant"] {
+  color: #C2CEC7 !important;
+}
+
+.agrisense-glass-shell .text-primary {
+  color: #34D399 !important;
+}
+
+.agrisense-glass-shell .text-secondary {
+  color: #B8C7BF !important;
+}
+
+.agrisense-glass-shell .text-emerald-700,
+.agrisense-glass-shell .text-emerald-800 {
+  color: #6EE7B7 !important;
+}
+
+.agrisense-glass-shell .text-amber-700,
+.agrisense-glass-shell .text-yellow-700,
+.agrisense-glass-shell .text-orange-700 {
+  color: #FCD34D !important;
+}
+
+.agrisense-glass-shell .text-blue-700 {
+  color: #93C5FD !important;
+}
+
+.agrisense-glass-shell .text-purple-700 {
+  color: #D8B4FE !important;
+}
+
+.agrisense-glass-shell .text-error,
+.agrisense-glass-shell .text-\[\#C94040\],
+.agrisense-glass-shell .text-red-600,
+.agrisense-glass-shell .text-red-700 {
+  color: #FF8585 !important;
+  font-weight: 700;
+}
+
+.agrisense-glass-shell .bg-error\/10,
+.agrisense-glass-shell .bg-error\/20 {
+  background-color: rgba(220, 38, 38, 0.55) !important;
+  border: 1px solid rgba(252, 165, 165, 0.65) !important;
+  color: #FFFFFF !important;
+}
+
+.agrisense-glass-shell .bg-error\/10 *,
+.agrisense-glass-shell .bg-error\/20 * {
+  color: #FFFFFF !important;
+}
+
+/* Body Text Size Boost (keeps headings/titles unchanged) */
+.agrisense-glass-shell main p,
+.agrisense-glass-shell main td,
+.agrisense-glass-shell main li,
+.agrisense-glass-shell main .text-sm {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+}
+
+.agrisense-glass-shell main .text-xs {
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+.agrisense-glass-shell main .text-\[10px\],
+.agrisense-glass-shell main .text-\[11px\] {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+/* Input Fields, Selects, Textareas — Global Rounded Glass Styling */
+.agrisense-glass-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.agrisense-glass-shell select,
+.agrisense-glass-shell textarea {
+  background-color: rgba(4, 12, 9, 0.72) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: 14px !important;
+  font-size: 14.5px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.agrisense-glass-shell textarea {
+  border-radius: 16px !important;
+}
+
+.agrisense-glass-shell input.bg-transparent {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+
+.agrisense-glass-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent):hover,
+.agrisense-glass-shell select:hover,
+.agrisense-glass-shell textarea:hover {
+  border-color: rgba(255, 255, 255, 0.38) !important;
+}
+
+.agrisense-glass-shell input:-webkit-autofill,
+.agrisense-glass-shell input:-webkit-autofill:hover,
+.agrisense-glass-shell input:-webkit-autofill:focus,
+.agrisense-glass-shell select:-webkit-autofill {
+  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-box-shadow: 0 0 0px 1000px rgba(4, 12, 9, 0.9) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.agrisense-glass-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent):focus,
+.agrisense-glass-shell select:focus,
+.agrisense-glass-shell textarea:focus {
+  border-color: #10B981 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
+}
+
+.agrisense-glass-shell input::placeholder,
+.agrisense-glass-shell textarea::placeholder {
+  color: #BFCBC4 !important;
+  opacity: 1;
+}
+
+.agrisense-glass-shell select option {
+  background-color: #08130F;
+  color: #FFFFFF;
+}
+
+.agrisense-glass-shell input[type="date"]::-webkit-calendar-picker-indicator,
+.agrisense-glass-shell input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+/* Sliders / Range Inputs */
+.agrisense-glass-shell input[type="range"] {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  height: 7px;
+  accent-color: #10B981;
+}
+
+.agrisense-glass-shell input[type="range"]::-webkit-slider-thumb {
+  background: #10B981;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32);
+}
+
+.agrisense-glass-shell input[type="range"]::-webkit-slider-thumb:hover {
+  background: #34D399;
+}
+
+.agrisense-glass-shell input[type="range"]::-moz-range-thumb {
+  background: #10B981;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32);
+}
+
+/* Tables & Charts */
+.agrisense-glass-shell table {
+  color: #E5ECE8;
+}
+
+.agrisense-glass-shell th {
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.agrisense-glass-shell td {
+  color: #E5ECE8;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.agrisense-glass-shell tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.agrisense-glass-shell .recharts-cartesian-axis-tick-value {
+  fill: #C2CEC7 !important;
+}
+
+.agrisense-glass-shell .recharts-default-tooltip {
+  background-color: rgba(5, 20, 15, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+
+
+/* Community Chat Bubbles Contrast */
+.agrisense-glass-shell .community-msg-other {
+  background-color: #FFFFFF !important;
+  color: #1F2937 !important;
+  border-color: #E2E8F0 !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-author {
+  color: #243B63 !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-body {
+  color: #1F2937 !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-time {
+  color: #64748B !important;
+}
+
+/* Feedback Module Selector Buttons Contrast */
+.agrisense-glass-shell .feedback-module-btn {
+  background-color: #FFFFFF !important;
+  color: #173B2B !important;
+  border: 1px solid #DCE8DF !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn .feedback-module-icon {
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn:hover {
+  background-color: #EAF6EF !important;
+  color: #075E40 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn.is-selected {
+  background-color: #087A50 !important;
+  color: #FFFFFF !important;
+  border-color: #087A50 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn.is-selected .feedback-module-icon {
+  color: #FFFFFF !important;
+}
+
+/* Direct Official Government Portals Panel Contrast */
+.agrisense-glass-shell .schemes-portal-banner {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 50, 35, 0.15) !important;
+}
+
+.agrisense-glass-shell .schemes-portal-heading {
+  color: #173B2B !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .schemes-portal-desc {
+  color: #374151 !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .schemes-portal-sub {
+  color: #475569 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-badge {
+  background-color: rgba(8, 122, 80, 0.10) !important;
+  border: 1px solid rgba(8, 122, 80, 0.22) !important;
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-icon {
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-support {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+  border: 1px solid rgba(15, 50, 35, 0.15) !important;
+}
+
+
+/* Community Chat Bubbles Contrast */
+.agrisense-glass-shell .community-msg-other {
+  background-color: #FFFFFF !important;
+  color: #1F2937 !important;
+  border-color: #E2E8F0 !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-author {
+  color: #243B63 !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-body {
+  color: #1F2937 !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .community-msg-other .community-msg-time {
+  color: #64748B !important;
+}
+
+/* Feedback Module Selector Buttons Contrast */
+.agrisense-glass-shell .feedback-module-btn {
+  background-color: #FFFFFF !important;
+  color: #173B2B !important;
+  border: 1px solid #DCE8DF !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn .feedback-module-icon {
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn:hover {
+  background-color: #EAF6EF !important;
+  color: #075E40 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn.is-selected {
+  background-color: #087A50 !important;
+  color: #FFFFFF !important;
+  border-color: #087A50 !important;
+}
+
+.agrisense-glass-shell .feedback-module-btn.is-selected .feedback-module-icon {
+  color: #FFFFFF !important;
+}
+
+/* Direct Official Government Portals Panel Contrast */
+.agrisense-glass-shell .schemes-portal-banner {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 50, 35, 0.15) !important;
+}
+
+.agrisense-glass-shell .schemes-portal-heading {
+  color: #173B2B !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .schemes-portal-desc {
+  color: #374151 !important;
+  text-shadow: none !important;
+}
+
+.agrisense-glass-shell .schemes-portal-sub {
+  color: #475569 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-badge {
+  background-color: rgba(8, 122, 80, 0.10) !important;
+  border: 1px solid rgba(8, 122, 80, 0.22) !important;
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-icon {
+  color: #087A50 !important;
+}
+
+.agrisense-glass-shell .schemes-portal-support {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+  border: 1px solid rgba(15, 50, 35, 0.15) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   Global Main Title Design (White + #34D399 + Subtle Outline)
+   ═══════════════════════════════════════════════════════ */
+.agrisense-glass-shell .main-title {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  -webkit-text-stroke: 0.6px #000000;
+  text-shadow:
+    1px 1px 2px rgba(0, 0, 0, 0.85),
+    -1px -1px 2px rgba(0, 0, 0, 0.65) !important;
+}
+
+.agrisense-glass-shell .main-title .highlight {
+  color: #34D399 !important;
+  -webkit-text-stroke: 0.6px #000000;
+}
+
+.agrisense-glass-shell main > div > section:first-child p,
+.agrisense-glass-shell main > div > div:first-child p {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
 }

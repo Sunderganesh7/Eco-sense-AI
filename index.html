@@ -13,6 +13,7 @@
 
     <!-- Local styles: render-critical -->
     <link rel="stylesheet" href="styles.css">
+    <link rel="preload" as="video" href="/eco%20Theme.mp4" type="video/mp4">
 
     <!-- Google Fonts: non-blocking async load -->
     <link rel="stylesheet"
@@ -32,6 +33,15 @@
 </head>
 
 <body>
+    <!-- Global Page Background Video (replaces white page background) -->
+    <div class="page-video-bg" aria-hidden="true">
+        <video id="eco-theme-bg-video" class="page-video-el" autoplay muted loop playsinline preload="auto"
+            onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')">
+            <source src="/eco%20Theme.mp4" type="video/mp4">
+        </video>
+        <div class="page-video-overlay"></div>
+    </div>
+
     <div class="layout">
         <!-- LEFT SIDEBAR -->
         <aside class="sidebar">
@@ -56,7 +66,8 @@
 
                 <nav class="sidebar-nav">
                     <!-- Dashboard Active Item -->
-                    <a href="#overview" class="nav-item-dashboard active" id="nav-item-dashboard" title="Platform Overview">
+                    <a href="#overview" class="nav-item-dashboard active" id="nav-item-dashboard"
+                        title="Platform Overview">
                         <i class="fa-solid fa-house"></i>
                         <span>Dashboard</span>
                     </a>
@@ -113,8 +124,96 @@
             <main class="main-content" id="dashboard-overview">
                 <!-- HERO SECTION -->
                 <section class="hero">
-                    <div class="hero-bg"></div>
+                    <div class="hero-bg">
+                        <video id="hero-video-single" class="hero-video" autoplay muted loop playsinline preload="auto"
+                            onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                            aria-hidden="true">
+                            <source src="/13882457-uhd_3840_2160_24fps.mp4" type="video/mp4">
+                        </video>
+                        <audio id="hero-river-audio" loop preload="none">
+                            <source src="/nils_vega-river-sounds-547976.mp3" type="audio/mpeg">
+                        </audio>
+                    </div>
                     <div class="hero-overlay"></div>
+
+                    <button type="button" id="hero-sound-btn" class="hero-sound-btn"
+                        aria-label="Toggle river ambient sound" title="Toggle river ambient sound">
+                        <i class="fa-solid fa-volume-xmark" id="hero-sound-icon"></i>
+                    </button>
+
+                    <script>
+                        (function () {
+                            if (window.__ecoSenseAudioInit) return;
+                            window.__ecoSenseAudioInit = true;
+
+                            var SOUND_KEY = 'ecosense_river_sound';
+                            var audio = document.getElementById('hero-river-audio');
+                            var btn = document.getElementById('hero-sound-btn');
+                            var icon = document.getElementById('hero-sound-icon');
+
+                            function updateBtnUI(playing) {
+                                if (icon) icon.className = playing ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+                                if (btn) btn.classList.toggle('is-playing', playing);
+                            }
+
+                            function stopRiverAudio() {
+                                if (!audio) return;
+                                audio.pause();
+                                audio.currentTime = 0;
+                                updateBtnUI(false);
+                            }
+
+                            function playRiverAudio() {
+                                if (!audio) return;
+                                audio.volume = 0.35;
+                                var p = audio.play();
+                                if (p && typeof p.then === 'function') {
+                                    p.then(function () {
+                                        updateBtnUI(true);
+                                    }).catch(function () {
+                                        updateBtnUI(false);
+                                    });
+                                }
+                            }
+
+                            if (btn) {
+                                btn.addEventListener('click', function () {
+                                    if (!audio) return;
+                                    if (audio.paused) {
+                                        localStorage.setItem(SOUND_KEY, 'on');
+                                        playRiverAudio();
+                                    } else {
+                                        localStorage.setItem(SOUND_KEY, 'off');
+                                        stopRiverAudio();
+                                    }
+                                });
+                            }
+
+                            window.addEventListener('pagehide', stopRiverAudio);
+                            window.addEventListener('beforeunload', stopRiverAudio);
+                            document.addEventListener('visibilitychange', function () {
+                                if (document.hidden) {
+                                    stopRiverAudio();
+                                } else if (localStorage.getItem(SOUND_KEY) === 'on') {
+                                    playRiverAudio();
+                                }
+                            });
+                            document.addEventListener('click', function (e) {
+                                var target = e.target.closest('a[href^="http"], .feature-card, .nav-item-solution');
+                                if (target) {
+                                    stopRiverAudio();
+                                }
+                            }, true);
+
+                            window.addEventListener('pageshow', function (e) {
+                                if (e.persisted && localStorage.getItem(SOUND_KEY) === 'on') {
+                                    playRiverAudio();
+                                } else {
+                                    stopRiverAudio();
+                                }
+                            });
+                        })();
+                    </script>
 
                     <div class="hero-left">
                         <div class="hero-label-container">
@@ -148,14 +247,18 @@
                             <p>Explore our integrated tools to monitor, analyze and create a sustainable environment.
                             </p>
                         </div>
-                        <a href="#" class="view-all-btn">View All Features <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="#solutions-grid" class="view-all-btn" id="view-all-features-btn">View All Features <i
+                                class="fa-solid fa-arrow-right"></i></a>
                     </div>
 
-                    <div class="cards-grid">
+                    <div class="cards-grid" id="solutions-grid">
                         <!-- Card 6: GreenPath AI -->
                         <div class="feature-card card-greenpath" id="card-greenpath" role="button" tabindex="0" title="Launch GreenPath AI" onclick="window.location.href='https://green-path-opal.vercel.app/'">
-                            <img src="assets/images/features/card_greenpath.jpg" class="card-bg-image"
-                                alt="Satellite view of a lush green forest">
+                            <video class="card-bg-image card-bg-video" muted loop playsinline preload="none"
+                                onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                                aria-hidden="true">
+                                <source data-src="/Green%20Path.mp4" type="video/mp4">
+                            </video>
                             <div class="card-top">
                                 <div class="card-icon"><i class="fa-solid fa-tree"></i></div>
                                 <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
@@ -173,8 +276,11 @@
                         <!-- Card 2: GeoGuardian -->
                         <div class="feature-card card-geoguardian" id="card-geoguardian" role="button" tabindex="0" title="Launch GeoGuardian"
                             onclick="window.location.href='https://geo-rho-six.vercel.app'">
-                            <img src="assets/images/features/card_geoguardian_satellite.jpg" class="card-bg-image"
-                                alt="Satellite observation background">
+                            <video class="card-bg-image card-bg-video" muted loop playsinline preload="none"
+                                onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                                aria-hidden="true">
+                                <source data-src="/14826528_3840_2160_30fps.mp4" type="video/mp4">
+                            </video>
                             <div class="card-top">
                                 <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
                                 <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
@@ -191,8 +297,11 @@
 
                         <!-- Card 1: CarbonWise AI -->
                         <div class="feature-card card-carbonwise" id="card-carbonwise" role="button" tabindex="0" title="Launch CarbonWise AI" onclick="window.location.href='https://carbonwise-git-main-sunderganesh7s-projects.vercel.app'">
-                            <img src="assets/images/features/card_carbonwise.jpg" class="card-bg-image"
-                                alt="Carbon footprint background">
+                            <video class="card-bg-image card-bg-video" muted loop playsinline preload="none"
+                                onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                                aria-hidden="true">
+                                <source data-src="/Carbon%20wise.mp4" type="video/mp4">
+                            </video>
                             <div class="card-top">
                                 <div class="card-icon"><i class="fa-solid fa-leaf"></i></div>
                                 <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
@@ -210,8 +319,11 @@
 
                         <!-- Card 5: PlantWise AI -->
                         <div class="feature-card card-plantwise" id="card-plantwise" role="button" tabindex="0" title="Launch PlantWise AI" onclick="window.location.href='https://plantwise-git-main-sunderganesh7s-projects.vercel.app'">
-                            <img src="assets/images/features/card_plantwise.jpg" class="card-bg-image"
-                                alt="Tree plantation background">
+                            <video class="card-bg-image card-bg-video" muted loop playsinline preload="none"
+                                onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                                aria-hidden="true">
+                                <source data-src="/Plantwise%20Card.mp4" type="video/mp4">
+                            </video>
                             <div class="card-top">
                                 <div class="card-icon"><i class="fa-solid fa-seedling"></i></div>
                                 <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
@@ -228,8 +340,11 @@
 
                         <!-- Card 6: AgriSense AI -->
                         <div class="feature-card card-agrisense" id="card-agrisense" role="button" tabindex="0" title="Launch AgriSense AI" onclick="window.location.href='https://agri-neon-theta.vercel.app'">
-                            <img src="assets/images/features/card_agrisense.jpg" class="card-bg-image"
-                                alt="Aerial view of agricultural farmland">
+                            <video class="card-bg-image card-bg-video" muted loop playsinline preload="none"
+                                onloadeddata="this.classList.add('is-ready')" oncanplay="this.classList.add('is-ready')"
+                                aria-hidden="true">
+                                <source data-src="/Agri%20sense.mp4" type="video/mp4">
+                            </video>
                             <div class="card-top">
                                 <div class="card-icon"><i class="fa-solid fa-wheat-awn"></i></div>
                                 <div class="card-arrow"><i class="fa-solid fa-arrow-right"></i></div>

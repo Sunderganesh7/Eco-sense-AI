@@ -149,7 +149,6 @@ const TimeLapse = () => {
         icon={Film}
         title="Time-Lapse Generator"
         description="Generate frame-by-frame satellite animations of your selected region. Observe vegetation, land use, and environmental changes over custom time intervals."
-        imageUrl="https://images.unsplash.com/photo-1508193638397-1c4234db14d8?q=80&w=2074&auto=format&fit=crop"
       />
 
       {/* Main Content */}
@@ -309,7 +308,7 @@ const TimeLapse = () => {
                   </div>
 
                   {/* Image Display */}
-                  <div className="flex justify-center items-center min-h-[400px] bg-slate-100 rounded-xl p-4 border border-slate-200 relative">
+                  <div className="flex justify-center items-center min-h-[400px] bg-slate-100 rounded-[20px] overflow-hidden p-4 border border-slate-200 relative">
                     {imageError ? (
                       <div className="text-center text-slate-500 space-y-2">
                         <AlertCircle className="w-8 h-8 mx-auto text-amber-500" />
@@ -321,7 +320,7 @@ const TimeLapse = () => {
                         alt={`Frame ${currentFrame + 1}`}
                         onLoad={() => setImageError(false)}
                         onError={() => setImageError(true)}
-                        className="max-w-full max-h-[500px] rounded-lg shadow-md border-4 border-white"
+                        className="max-w-full max-h-[500px] rounded-[16px] shadow-md border-4 border-white"
                       />
                     )}
                     <div className="absolute top-4 right-4 bg-slate-900/80 text-white text-xs px-3 py-1 rounded-full font-mono">
@@ -354,7 +353,7 @@ const TimeLapse = () => {
                     <button
                       onClick={goToPrevFrame}
                       disabled={currentFrame === 0}
-                      className="px-5 py-2 bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-2"
+                      className="px-5 py-2 bg-[#162338] hover:bg-[#1B2B40] active:bg-[#20364D] disabled:opacity-50 text-[#F1F5F9] border border-[rgba(148,163,184,0.16)] rounded-lg text-xs font-bold transition flex items-center gap-2"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous
@@ -369,7 +368,7 @@ const TimeLapse = () => {
                     <button
                       onClick={goToNextFrame}
                       disabled={currentFrame === frames.length - 1}
-                      className="px-5 py-2 bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-2"
+                      className="px-5 py-2 bg-[#162338] hover:bg-[#1B2B40] active:bg-[#20364D] disabled:opacity-50 text-[#F1F5F9] border border-[rgba(148,163,184,0.16)] rounded-lg text-xs font-bold transition flex items-center gap-2"
                     >
                       Next
                       <ChevronRight className="w-4 h-4" />

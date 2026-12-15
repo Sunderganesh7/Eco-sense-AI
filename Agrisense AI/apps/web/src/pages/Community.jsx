@@ -75,8 +75,9 @@ export default function Community() {
             <span className="material-symbols-outlined text-[11px]">forum</span>
             <AzureTranslate text="Farmer Network" />
           </div>
-          <h1 className="font-headline font-extrabold text-2xl text-[#17251F] tracking-tight">
-            <AzureTranslate text="Community Discussions" />
+          <h1 className="main-title font-headline text-2xl sm:text-3xl tracking-tight">
+            <AzureTranslate text="Community" />{' '}
+            <span className="highlight"><AzureTranslate text="Discussions" /></span>
           </h1>
           <p className="font-label text-xs text-[#718078] mt-0.5">
             <AzureTranslate text="Exchange local agronomic practices, crop price alerts, and pest remedies." />
@@ -136,17 +137,17 @@ export default function Community() {
                   <div
                     className={`px-4 py-3 max-w-full break-words shadow-sm ${
                       isMe
-                        ? 'bg-[#063D2E] text-white rounded-2xl rounded-tr-sm border border-[#042F25]'
-                        : 'bg-[#F7F9F7] text-[#17251F] rounded-2xl rounded-tl-sm border border-[#E3ECE6]'
+                        ? 'community-msg-me bg-[#063D2E] text-white rounded-2xl rounded-tr-sm border border-[#042F25]'
+                        : 'community-msg-other bg-[#FFFFFF] text-[#1F2937] rounded-2xl rounded-tl-sm border border-[#E2E8F0]'
                     }`}
                   >
                     {!isMe && (
-                      <div className="text-[11px] font-bold mb-1" style={{ color: hashColor(msg.user_name) }}>
+                      <div className="community-msg-author text-[11px] font-bold mb-1">
                         {msg.user_name}
                       </div>
                     )}
-                    <div className="text-sm leading-relaxed">{msg.message}</div>
-                    <div className={`text-[10px] text-right mt-1.5 ${isMe ? 'text-white/60' : 'text-[#718078]'}`}>
+                    <div className="community-msg-body text-sm leading-relaxed">{msg.message}</div>
+                    <div className={`community-msg-time text-[10px] text-right mt-1.5 ${isMe ? 'text-white/80' : 'text-[#64748B]'}`}>
                       {new Date(msg.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>

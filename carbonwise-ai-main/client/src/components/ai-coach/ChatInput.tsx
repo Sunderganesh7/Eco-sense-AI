@@ -65,9 +65,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           <RiSendPlaneFill size={20} />
         </button>
       </div>
-      <p className="text-[11px] text-[#52645A] mt-2.5 text-center font-medium tracking-wide">
-        Press <kbd className="px-1.5 py-0.5 bg-[#E8F6EE] border border-[#C6E7D4] rounded text-[10px] text-[#124734]">Enter</kbd> to send &nbsp;·&nbsp;
-        <kbd className="px-1.5 py-0.5 bg-[#E8F6EE] border border-[#C6E7D4] rounded text-[10px] text-[#124734]">Shift+Enter</kbd> for new line
+      <p className="text-[11px] text-[#98A69E] mt-2.5 text-center font-medium tracking-wide">
+        Press <kbd className="px-1.5 py-0.5 bg-[#16201C] border border-[rgba(255,255,255,0.14)] rounded text-[10px] text-[#F4F7F5]">Enter</kbd> to send &nbsp;·&nbsp;
+        <kbd className="px-1.5 py-0.5 bg-[#16201C] border border-[rgba(255,255,255,0.14)] rounded text-[10px] text-[#F4F7F5]">Shift+Enter</kbd> for new line
       </p>
     </div>
   );

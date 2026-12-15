@@ -14,7 +14,6 @@ import {
 export const MonitoringPage: React.FC = () => {
   const [plots, setPlots] = useState<MonitoringPlotItem[]>([]);
   const [selectedPlot, setSelectedPlot] = useState<MonitoringPlotItem | null>(null);
-  const [sliderPosition, setSliderPosition] = useState<number>(50);
 
   // Live Simulator state
   const [simTrees, setSimTrees] = useState<number>(100);
@@ -90,90 +89,9 @@ export const MonitoringPage: React.FC = () => {
       </div>
 
       {selectedPlot && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Before / After Split Slider (7 Cols) */}
-          <div className="lg:col-span-7 p-6 rounded-xl bg-card dark:bg-zinc-900 border border-border dark:border-zinc-800 shadow-card space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-semibold text-sm text-zinc-900 dark:text-white">
-                  Baseline vs Current NDVI
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Drag the slider to compare barren baseline vs canopy gain
-                </p>
-              </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-forest-100 text-forest-800 dark:bg-forest-900/60 dark:text-forest-300 border border-forest-200 dark:border-forest-800">
-                +{selectedPlot.ndvi_growth_pct}% NDVI Gain
-              </span>
-            </div>
-
-            {/* Split Comparison Canvas */}
-            <div className="relative h-64 sm:h-72 rounded-xl overflow-hidden border border-border dark:border-zinc-700 select-none shadow-inner">
-              {/* After Layer (Green) */}
-              <div
-                className="absolute inset-0 flex items-end p-4"
-                style={{
-                  background: 'linear-gradient(135deg, #194327 0%, #245e37 50%, #2d7744 100%)',
-                }}
-              >
-                <div className="p-2.5 rounded-lg bg-zinc-950/85 backdrop-blur-xs text-white text-xs border border-forest-500/30">
-                  <span className="font-semibold text-forest-300 block text-xs">Current NDVI: {selectedPlot.current_ndvi}</span>
-                  <span className="text-[10px] text-zinc-300">Dense Native Canopy Cover</span>
-                </div>
-              </div>
-
-              {/* Before Layer (Brown/Barren) */}
-              <div
-                className="absolute inset-y-0 left-0 overflow-hidden flex items-end p-4 border-r-2 border-white transition-none"
-                style={{
-                  width: `${sliderPosition}%`,
-                  background: 'linear-gradient(135deg, #58331d 0%, #835234 50%, #bd8958 100%)',
-                }}
-              >
-                <div className="p-2.5 rounded-lg bg-zinc-950/85 backdrop-blur-xs text-white text-xs border border-earth-500/30">
-                  <span className="font-semibold text-earth-300 block text-xs">Baseline NDVI: {selectedPlot.baseline_ndvi}</span>
-                  <span className="text-[10px] text-zinc-300">Pre-Planting Baseline</span>
-                </div>
-              </div>
-
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={sliderPosition}
-                onChange={(e) => setSliderPosition(Number(e.target.value))}
-                className="absolute inset-0 opacity-0 cursor-ew-resize w-full h-full z-20"
-              />
-
-              <div
-                className="absolute inset-y-0 w-0.5 bg-white pointer-events-none z-10 flex items-center justify-center"
-                style={{ left: `${sliderPosition}%` }}
-              >
-                <div className="w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center text-[10px] font-bold border border-white shadow-md">
-                  ⟷
-                </div>
-              </div>
-            </div>
-
-            {/* Metrics Row */}
-            <div className="grid grid-cols-3 gap-3 text-center text-xs">
-              <div className="p-3 rounded-lg bg-surface-elevated dark:bg-zinc-800/80 border border-border dark:border-zinc-800">
-                <span className="text-zinc-500 dark:text-zinc-400 text-[10px] block mb-0.5">Planted</span>
-                <strong className="text-zinc-900 dark:text-white font-semibold text-sm">{selectedPlot.total_saplings_planted}</strong>
-              </div>
-              <div className="p-3 rounded-lg bg-forest-50/70 dark:bg-forest-950/40 border border-forest-200 dark:border-forest-900">
-                <span className="text-forest-700 dark:text-forest-400 text-[10px] block mb-0.5">Survival Rate</span>
-                <strong className="text-forest-800 dark:text-forest-300 font-semibold text-sm">{selectedPlot.survival_rate_pct}%</strong>
-              </div>
-              <div className="p-3 rounded-lg bg-surface-elevated dark:bg-zinc-800/80 border border-border dark:border-zinc-800">
-                <span className="text-zinc-500 dark:text-zinc-400 text-[10px] block mb-0.5">Carbon Offset</span>
-                <strong className="text-zinc-900 dark:text-white font-semibold text-sm">{selectedPlot.estimated_carbon_offset_tons} Tons</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* Growth Trajectory (5 Cols) */}
-          <div className="lg:col-span-5 p-6 rounded-xl bg-card dark:bg-zinc-900 border border-border dark:border-zinc-800 shadow-card space-y-4">
+        <div className="w-full">
+          {/* Growth Trajectory */}
+          <div className="p-6 rounded-xl bg-card dark:bg-zinc-900 border border-border dark:border-zinc-800 shadow-card space-y-4">
             <div>
               <h3 className="font-semibold text-sm text-zinc-900 dark:text-white">
                 Multi-Month NDVI Trajectory

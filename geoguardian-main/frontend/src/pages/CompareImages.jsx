@@ -95,7 +95,6 @@ const CompareImages = () => {
         icon={Satellite}
         title="Compare Satellite Images"
         description="Review Sentinel-2 observations from two dates side-by-side. Detect vegetation decline, land cover change, and environmental impact."
-        imageUrl="/compare_hero.jpg"
       />
 
       {/* Main Content */}
@@ -193,7 +192,7 @@ const CompareImages = () => {
                       <Calendar className="w-5 h-5 text-emerald-700" />
                       Before ({analysisResult.analysis.beforeDate})
                     </h3>
-                    <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden border border-slate-200 relative flex items-center justify-center">
+                    <div className="aspect-square bg-slate-100 rounded-[20px] overflow-hidden border border-slate-200 relative flex items-center justify-center">
                       {analysisResult.beforeSatImageUrl && !beforeSatErr ? (
                         <img
                           src={analysisResult.beforeSatImageUrl}
@@ -227,7 +226,7 @@ const CompareImages = () => {
                       <Calendar className="w-5 h-5 text-emerald-700" />
                       After ({analysisResult.analysis.afterDate})
                     </h3>
-                    <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden border border-slate-200 relative flex items-center justify-center">
+                    <div className="aspect-square bg-slate-100 rounded-[20px] overflow-hidden border border-slate-200 relative flex items-center justify-center">
                       {analysisResult.afterSatImageUrl && !afterSatErr ? (
                         <img
                           src={analysisResult.afterSatImageUrl}
@@ -266,11 +265,11 @@ const CompareImages = () => {
                   <div className="grid lg:grid-cols-3 gap-8">
                     {/* Change Map display */}
                     <div className="lg:col-span-2">
-                      <div className="aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200 relative shadow-inner">
+                      <div className="aspect-video bg-slate-100 rounded-[20px] overflow-hidden border border-slate-200 relative shadow-inner">
                         {analysisResult.changeImageUrl && (
                           <img src={analysisResult.changeImageUrl} alt="Change Map" className="w-full h-full object-cover" />
                         )}
-                        <div className="absolute bottom-2 left-2 bg-white/95 px-2 py-1 rounded text-2xs text-slate-500 border border-slate-200">
+                        <div className="absolute bottom-2 left-2 bg-[#111C2E]/90 px-2.5 py-1 rounded text-2xs text-[#F1F5F9] border border-[rgba(148,163,184,0.2)]">
                           {analysisResult.analysis.beforeDate} to {analysisResult.analysis.afterDate}
                         </div>
                       </div>

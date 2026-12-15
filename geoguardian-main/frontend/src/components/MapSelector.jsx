@@ -193,7 +193,8 @@ const styles = {
   map: {
     height: "400px",
     width: "100%",
-    borderRadius: "8px",
+    borderRadius: "20px",
+    overflow: "hidden",
     border: "2px solid #2196f3",
   },
   presets: {

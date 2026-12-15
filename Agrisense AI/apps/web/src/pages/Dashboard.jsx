@@ -99,48 +99,34 @@ export default function Dashboard() {
         <div className="bg-[#B7791F]/10 border border-[#B7791F]/30 text-[#8C5209] p-4 rounded-2xl flex items-center gap-3 shadow-xs">
           <span className="material-symbols-outlined text-xl flex-shrink-0 text-[#B7791F]">warning</span>
           <div className="text-xs">
-            <strong className="font-bold"><AzureTranslate text="Weather Advisory"/>:</strong>{' '}
-            <span><AzureTranslate text={weatherAlerts[0].message}/></span>
+            <strong className="font-bold"><AzureTranslate text="Weather Advisory" />:</strong>{' '}
+            <span><AzureTranslate text={weatherAlerts[0].message} /></span>
           </div>
         </div>
       )}
 
-      {/* ── Flagship Welcome Banner Matching Reference ──────────────────────── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#042F25] text-white min-h-[260px] md:min-h-[300px] flex flex-col justify-center p-6 sm:p-8 md:p-12 shadow-sm border border-[#0A4D3D]">
-        {/* Background Image: Panoramic Terraced Sunrise */}
-        <div className="absolute inset-0 z-0">
-          <img
-            alt="Lush Agricultural Terraces Sunrise"
-            className="w-full h-full object-cover object-[75%_center] md:object-right transition-opacity duration-300"
-            src="/dashboard-banner.jpg"
-            loading="eager"
-          />
-        </div>
-
-        {/* Emerald Left-to-Right Gradient Overlay */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#042F25] via-[#042F25]/85 45% via-[#042F25]/35 75% to-transparent hidden sm:block" />
-        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#042F25] via-[#042F25]/85 60% to-transparent sm:hidden" />
-
+      {/* ── Welcome Header over Full-Screen Video ── */}
+      <section className="relative text-white min-h-[190px] md:min-h-[210px] flex flex-col justify-center py-4 sm:py-6 px-1">
         {/* Left Banner Content */}
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#063D2E]/80 backdrop-blur-md border border-[#9DEBC1]/30 text-[10px] sm:text-[11px] font-bold tracking-widest text-[#9DEBC1] uppercase mb-3 shadow-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5EE] border border-[#087F5B]/20 text-[10px] sm:text-[11px] font-bold tracking-widest text-[#34D399] uppercase mb-3">
             <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
             <span><AzureTranslate text="CURRENT CYCLE: WHEAT V.24" /></span>
           </div>
 
-          <h2 className="font-headline text-3xl sm:text-4xl md:text-[44px] font-extrabold mb-2 leading-[1.15] tracking-tight text-white">
+          <h2 className="main-title font-headline text-3xl sm:text-4xl md:text-[44px] mb-2 leading-[1.15] tracking-tight">
             <AzureTranslate text="Welcome back," /><br />
-            <span className="text-[#9DEBC1]">{userName}!</span>
+            <span className="highlight">{userName}!</span>
           </h2>
 
-          <p className="font-body text-[#D4E8DC] text-xs sm:text-sm mb-6 max-w-lg leading-relaxed">
+          <p className="font-body text-[#E5EDE8] text-xs sm:text-sm mb-6 max-w-lg leading-relaxed">
             <AzureTranslate text={`Your fields are thriving. Optimal harvest window predicted in 14 days. Soil moisture levels are steady at ${currentHumidity}%.`} />
           </p>
 
           <div>
             <Link
               to="/yield"
-              className="inline-flex items-center gap-2 bg-[#087F5B] hover:bg-[#066C4C] px-6 py-2.5 rounded-full font-bold text-white text-xs sm:text-sm shadow-xs transition-all hover:translate-x-0.5"
+              className="inline-flex items-center gap-2 bg-[#087F5B] hover:bg-[#066C4C] px-6 py-2.5 rounded-full font-bold text-white text-xs sm:text-sm transition-all hover:translate-x-0.5"
             >
               <span><AzureTranslate text="View Report" /></span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -189,11 +175,6 @@ export default function Dashboard() {
                 <span className="block text-[10px] text-[#8C9B93]"><AzureTranslate text="Wind Speed" /></span>
               </div>
             </div>
-          </div>
-
-          {/* Subtle sunny graphic background overlay */}
-          <div className="absolute right-0 bottom-0 w-32 h-20 opacity-15 pointer-events-none overflow-hidden rounded-br-2xl">
-            <img src="/weather-sunny.jpg" alt="" className="w-full h-full object-cover" />
           </div>
         </div>
 
@@ -272,16 +253,6 @@ export default function Dashboard() {
 
         {/* 4. Your Fields */}
         <div className="bg-white rounded-2xl border border-[#E3ECE6] p-5 shadow-xs flex flex-col justify-between relative overflow-hidden group hover:border-[#087F5B]/30 transition-all">
-          {/* Aerial Field background image */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src="/field-aerial.jpg"
-              alt="Aerial farm fields"
-              className="w-full h-full object-cover opacity-30 group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/85 to-white/60" />
-          </div>
-
           <div className="relative z-10">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[#087F5B] text-lg">grid_view</span>
@@ -412,35 +383,35 @@ export default function Dashboard() {
                         </div>
                         <div className="col-span-9 grid grid-cols-12 gap-1.5">
                           {/* Jan-Mar: Q1 */}
-                          <div className="col-span-3 bg-[#D4F4E2] text-[#042F25] rounded-xl p-1.5 flex items-center gap-1 shadow-xs border border-[#BBEAD0]">
-                            <span className="material-symbols-outlined text-sm text-[#087F5B]">{quarters[0].icon}</span>
+                          <div className="col-span-3 bg-emerald-950/90 text-white rounded-xl p-1.5 flex items-center gap-1 border border-emerald-400/35">
+                            <span className="material-symbols-outlined text-sm text-[#34D399]">{quarters[0].icon}</span>
                             <div className="truncate">
-                              <span className="font-bold text-[10px] block leading-tight">{quarters[0].crop}</span>
-                              <span className="text-[8px] text-[#5A7E6E]">(Jan – Mar)</span>
+                              <span className="font-bold text-[11px] block leading-tight text-white">{quarters[0].crop}</span>
+                              <span className="text-[10px] text-[#D1DDD5]">(Jan – Mar)</span>
                             </div>
                           </div>
                           {/* Apr-Jun: Q2 */}
-                          <div className="col-span-3 bg-[#FEE9CE] text-[#8C5209] rounded-xl p-1.5 flex items-center gap-1 shadow-xs border border-[#FADBB0]">
-                            <span className="material-symbols-outlined text-sm text-[#B7791F]">{quarters[1].icon}</span>
+                          <div className="col-span-3 bg-amber-950/90 text-white rounded-xl p-1.5 flex items-center gap-1 border border-amber-400/35">
+                            <span className="material-symbols-outlined text-sm text-[#FCD34D]">{quarters[1].icon}</span>
                             <div className="truncate">
-                              <span className="font-bold text-[10px] block leading-tight">{quarters[1].crop}</span>
-                              <span className="text-[8px] text-[#9A6A2C]">(Apr – Jun)</span>
+                              <span className="font-bold text-[11px] block leading-tight text-white">{quarters[1].crop}</span>
+                              <span className="text-[10px] text-[#D1DDD5]">(Apr – Jun)</span>
                             </div>
                           </div>
                           {/* Jul-Sep: Q3 */}
-                          <div className="col-span-3 bg-[#E0F3DC] text-[#1E5622] rounded-xl p-1.5 flex items-center gap-1 shadow-xs border border-[#CBEACA]">
-                            <span className="material-symbols-outlined text-sm text-[#2E7D32]">{quarters[2].icon}</span>
+                          <div className="col-span-3 bg-teal-950/90 text-white rounded-xl p-1.5 flex items-center gap-1 border border-teal-400/35">
+                            <span className="material-symbols-outlined text-sm text-[#2DD4BF]">{quarters[2].icon}</span>
                             <div className="truncate">
-                              <span className="font-bold text-[10px] block leading-tight">{quarters[2].crop}</span>
-                              <span className="text-[8px] text-[#477C4B]">(Jul – Sep)</span>
+                              <span className="font-bold text-[11px] block leading-tight text-white">{quarters[2].crop}</span>
+                              <span className="text-[10px] text-[#D1DDD5]">(Jul – Sep)</span>
                             </div>
                           </div>
                           {/* Oct-Dec: Q4 */}
-                          <div className="col-span-3 bg-[#D4F4E2] text-[#042F25] rounded-xl p-1.5 flex items-center gap-1 shadow-xs border border-[#BBEAD0]">
-                            <span className="material-symbols-outlined text-sm text-[#087F5B]">{quarters[3].icon}</span>
+                          <div className="col-span-3 bg-emerald-950/90 text-white rounded-xl p-1.5 flex items-center gap-1 border border-emerald-400/35">
+                            <span className="material-symbols-outlined text-sm text-[#34D399]">{quarters[3].icon}</span>
                             <div className="truncate">
-                              <span className="font-bold text-[10px] block leading-tight">{quarters[3].crop}</span>
-                              <span className="text-[8px] text-[#5A7E6E]">(Oct – Dec)</span>
+                              <span className="font-bold text-[11px] block leading-tight text-white">{quarters[3].crop}</span>
+                              <span className="text-[10px] text-[#D1DDD5]">(Oct – Dec)</span>
                             </div>
                           </div>
                         </div>
@@ -468,37 +439,37 @@ export default function Dashboard() {
               {/* 1. Get Crop Advice */}
               <Link
                 to="/recommend"
-                className="p-3 rounded-xl bg-[#EAF8F0] hover:bg-[#DCF3E6] border border-[#CFEEDC] transition-all flex items-center gap-2 text-[#087F5B] group"
+                className="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 transition-all flex items-center gap-2 text-white group"
               >
-                <span className="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">eco</span>
-                <span className="text-xs font-bold leading-tight"><AzureTranslate text="Get Crop Advice" /></span>
+                <span className="material-symbols-outlined text-lg text-[#34D399] group-hover:scale-110 transition-transform">eco</span>
+                <span className="text-xs font-bold leading-tight text-white"><AzureTranslate text="Get Crop Advice" /></span>
               </Link>
 
               {/* 2. Scan Plant Disease */}
               <Link
                 to="/disease"
-                className="p-3 rounded-xl bg-[#E8F3FA] hover:bg-[#D7EBF6] border border-[#CCE3F2] transition-all flex items-center gap-2 text-[#0284C7] group"
+                className="p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 transition-all flex items-center gap-2 text-white group"
               >
-                <span className="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">photo_camera</span>
-                <span className="text-xs font-bold leading-tight"><AzureTranslate text="Scan Plant Disease" /></span>
+                <span className="material-symbols-outlined text-lg text-[#38BDF8] group-hover:scale-110 transition-transform">photo_camera</span>
+                <span className="text-xs font-bold leading-tight text-white"><AzureTranslate text="Scan Plant Disease" /></span>
               </Link>
 
               {/* 3. Check Market Prices */}
               <Link
                 to="/market"
-                className="p-3 rounded-xl bg-[#FFF6EB] hover:bg-[#FEEDD6] border border-[#FDE0BA] transition-all flex items-center gap-2 text-[#D97706] group"
+                className="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 transition-all flex items-center gap-2 text-white group"
               >
-                <span className="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">bar_chart</span>
-                <span className="text-xs font-bold leading-tight"><AzureTranslate text="Check Market Prices" /></span>
+                <span className="material-symbols-outlined text-lg text-[#FBBF24] group-hover:scale-110 transition-transform">bar_chart</span>
+                <span className="text-xs font-bold leading-tight text-white"><AzureTranslate text="Check Market Prices" /></span>
               </Link>
 
               {/* 4. View Weather Forecast */}
               <Link
                 to="/weather"
-                className="p-3 rounded-xl bg-[#EFF6FF] hover:bg-[#DFEDFE] border border-[#CCE0FC] transition-all flex items-center gap-2 text-[#2563EB] group"
+                className="p-3 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-400/30 transition-all flex items-center gap-2 text-white group"
               >
-                <span className="material-symbols-outlined text-lg group-hover:scale-110 transition-transform">cloud</span>
-                <span className="text-xs font-bold leading-tight"><AzureTranslate text="View Weather Forecast" /></span>
+                <span className="material-symbols-outlined text-lg text-[#60A5FA] group-hover:scale-110 transition-transform">cloud</span>
+                <span className="text-xs font-bold leading-tight text-white"><AzureTranslate text="View Weather Forecast" /></span>
               </Link>
             </div>
           </div>
