@@ -10,7 +10,7 @@ This is a comprehensive, deeply expanded guide for your PowerPoint presentation.
 *   **On-Screen Content:**
     *   SmartCrop Advisory: Empowering Small & Marginal Farmers
     *   Built for Smart India Hackathon 2025 (Problem Statement ID: SIH25010)
-    *   Presenter: Ankur Pratap Singh
+    *   Presenter: Sunderganesh Y.
 *   **Presenter Script / Speaking Notes:**
     *   "Good morning/afternoon everyone. Today I am presenting 'SmartCrop Advisory', an AI-driven platform built directly in response to Problem Statement SIH25010 for the Smart India Hackathon. Our goal is simple: to digitally empower small and marginal farmers across India by replacing guesswork with data-driven, state-aware agricultural planning."
 

@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import useStableVideo from '../hooks/useStableVideo';
 import { useNavigate, Link } from 'react-router-dom';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { useAuth } from '../contexts/AuthContext';
@@ -18,20 +19,7 @@ export default function Landing() {
   const mainPortalUrl = resolveMainPortalUrl();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (el) {
-      if (el.readyState >= 2) setVideoReady(true);
-      const motionReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!motionReduced) el.play().catch(() => {});
-    }
-  }, []);
+  const { videoRef, ready: videoReady, setReady: setVideoReady } = useStableVideo('/videos/dashboard.mp4');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -118,7 +106,7 @@ export default function Landing() {
       >
         <video
           ref={videoRef}
-          src={encodeURI('/Dahboard.mp4')}
+          src="/videos/dashboard.mp4"
           autoPlay
           muted
           loop

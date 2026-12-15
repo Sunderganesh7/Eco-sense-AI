@@ -37,7 +37,7 @@ This document outlines the comprehensive steps, phases, and key milestones we ha
 * **Objective:** Ensure proper open-source governance and version control.
 * **Details:**
   * Added a **GPL-3.0 License** to the GitHub repository to formally open-source the project.
-  * Attributed the license correctly to "ANKUR PRATAP SINGH".
+  * Attributed the license correctly to "Sunderganesh Y.".
   * Maintained a disciplined commit history, ensuring all models, documentation, and source code are securely versioned on GitHub.
 
 ## 6. Deployment and Infrastructure
