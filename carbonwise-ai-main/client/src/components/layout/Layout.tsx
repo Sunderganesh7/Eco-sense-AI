@@ -11,9 +11,67 @@ export function Layout() {
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
-    if (!isOverviewPage && videoRef.current && videoRef.current.readyState >= 2) {
-      setVideoReady(true);
+    const video = videoRef.current;
+    if (!video) return;
+
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const safePlay = () => {
+      video.muted = true;
+      video.playsInline = true;
+      if (video.readyState >= 2) {
+        setVideoReady(true);
+      }
+      if (video.paused && !document.hidden) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      }
+    };
+
+    const onPlaying = () => setVideoReady(true);
+    const onEnded = () => {
+      if (video.loop && !document.hidden) {
+        video.currentTime = 0;
+        safePlay();
+      }
+    };
+    const onStalled = () => {
+      if (document.hidden) return;
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(safePlay, 400);
+    };
+    const onError = () => setVideoReady(false);
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (!video.paused) video.pause();
+      } else {
+        safePlay();
+      }
+    };
+
+    if (video.readyState < 2) {
+      setVideoReady(false);
     }
+    safePlay();
+
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('ended', onEnded);
+    video.addEventListener('stalled', onStalled);
+    video.addEventListener('error', onError);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', safePlay);
+
+    return () => {
+      if (stallTimer) clearTimeout(stallTimer);
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('ended', onEnded);
+      video.removeEventListener('stalled', onStalled);
+      video.removeEventListener('error', onError);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', safePlay);
+    };
   }, [isOverviewPage]);
 
   return (
@@ -37,7 +95,7 @@ export function Layout() {
           }`}
         >
           <source
-            src={isOverviewPage ? '/13473383_4096_2160_50fps.mp4' : '/Carbon%20theme.mp4'}
+            src={isOverviewPage ? '/videos/overview-optimized.mp4' : '/videos/theme-optimized.mp4'}
             type="video/mp4"
           />
         </video>
