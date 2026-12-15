@@ -1,21 +1,15 @@
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Satellite, AlertTriangle, TrendingUp, ArrowLeft, ArrowRight } from "lucide-react";
 import { resolveMainPortalUrl } from "../utils/portal";
 import GeoGuardianLogo from "../components/GeoGuardianLogo";
+import useStableVideo from "../hooks/useStableVideo";
 
-const SATELLITE_VIDEO_PRIMARY = "/14826528_3840_2160_30fps.mp4";
+const SATELLITE_VIDEO_PRIMARY = "/videos/hero-satellite.mp4";
 
 export default function Home() {
   const mainPortalUrl = resolveMainPortalUrl();
-  const videoRef = useRef(null);
-  const [videoReady, setVideoReady] = useState(false);
-
-  useEffect(() => {
-    if (videoRef.current && videoRef.current.readyState >= 2) {
-      setVideoReady(true);
-    }
-  }, []);
+  const { videoRef, videoReady, setVideoReady } = useStableVideo(true);
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#070b14] text-slate-100 flex flex-col justify-center items-center">

@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GeoGuardianLogo from '../components/GeoGuardianLogo';
+import useStableVideo from '../hooks/useStableVideo';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { videoRef, videoReady, setVideoReady } = useStableVideo(true);
 
   const handleRegister = (e) => {
     e.preventDefault();
@@ -14,14 +16,19 @@ export default function Register() {
     <div className="relative min-h-screen flex flex-col justify-center items-center bg-[#070b14] px-4 overflow-hidden">
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
         <video
+          ref={videoRef}
           autoPlay
           muted
           loop
           playsInline
           preload="auto"
-          className="w-full h-full object-cover object-center"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`w-full h-full object-cover object-center transition-opacity duration-300 ease-out ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         >
-          <source src="/theme.mp4" type="video/mp4" />
+          <source src="/videos/theme-optimized.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-[#070b14]/65" />
       </div>

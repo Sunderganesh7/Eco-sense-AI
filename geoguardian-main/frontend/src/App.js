@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import useStableVideo from "./hooks/useStableVideo";
 import Home from "./pages/Home";
 
 import Dashboard from "./pages/Dashboard";
@@ -15,14 +16,7 @@ import { AnalysisProvider } from "./context/AnalysisContext";
 const Layout = ({ children }) => {
   const location = useLocation();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/";
-  const videoRef = useRef(null);
-  const [videoReady, setVideoReady] = useState(false);
-
-  useEffect(() => {
-    if (!isAuthPage && videoRef.current && videoRef.current.readyState >= 2) {
-      setVideoReady(true);
-    }
-  }, [isAuthPage]);
+  const { videoRef, videoReady, setVideoReady } = useStableVideo(!isAuthPage);
 
   if (isAuthPage) {
     return <>{children}</>;
@@ -48,7 +42,7 @@ const Layout = ({ children }) => {
             videoReady ? "opacity-100" : "opacity-0"
           }`}
         >
-          <source src="/theme.mp4" type="video/mp4" />
+          <source src="/videos/theme-optimized.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-[#070b14]/55" />
       </div>
