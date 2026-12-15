@@ -4,11 +4,11 @@
  */
 
 import './env.js';
-import greenPathVideoUrl from './Green Path.mp4';
-import geoGuardianVideoUrl from './14826528_3840_2160_30fps.mp4';
-import carbonWiseVideoUrl from './Carbon wise.mp4';
-import plantWiseVideoUrl from './Plantwise Card.mp4';
-import agriSenseVideoUrl from './Agri sense.mp4';
+import greenPathVideoUrl from './assets/videos/card-greenpath.mp4';
+import geoGuardianVideoUrl from './assets/videos/card-geoguardian.mp4';
+import carbonWiseVideoUrl from './assets/videos/card-carbonwise.mp4';
+import plantWiseVideoUrl from './assets/videos/card-plantwise.mp4';
+import agriSenseVideoUrl from './assets/videos/card-agrisense.mp4';
 
 const CARD_VIDEO_URLS = {
     greenpath: greenPathVideoUrl,
@@ -263,8 +263,43 @@ const CARD_VIDEO_URLS = {
     const cardVideos = Array.from(document.querySelectorAll('.card-bg-video'));
     const visibleCardVideos = new Set();
 
+    function bindVideoStability(video) {
+        if (!video || video.dataset.lifecycleBound) return;
+        video.dataset.lifecycleBound = '1';
+
+        video.addEventListener('playing', function () {
+            video.classList.add('is-ready');
+        });
+
+        video.addEventListener('ended', function () {
+            if (video.loop && !document.hidden) {
+                video.currentTime = 0;
+                ensureVideoPlaying(video);
+            }
+        });
+
+        video.addEventListener('stalled', function () {
+            if (document.hidden) return;
+            const isPrimary = video === bgVideo || video === heroVideo;
+            if (isPrimary || visibleCardVideos.has(video)) {
+                setTimeout(function () {
+                    if (!document.hidden && (isPrimary || visibleCardVideos.has(video))) {
+                        ensureVideoPlaying(video);
+                    }
+                }, 400);
+            }
+        });
+
+        video.addEventListener('error', function () {
+            video.classList.remove('is-ready');
+        });
+    }
+
     function ensureVideoPlaying(video) {
         if (!video) return;
+        bindVideoStability(video);
+        video.muted = true;
+        video.playsInline = true;
         if (video.readyState >= 2) {
             video.classList.add('is-ready');
         }
@@ -278,6 +313,7 @@ const CARD_VIDEO_URLS = {
 
     function hydrateAndPlayCardVideo(video) {
         if (!video) return;
+        bindVideoStability(video);
         const source = video.querySelector('source');
         const key = video.dataset.videoKey;
         const resolvedUrl = (key && CARD_VIDEO_URLS[key]) || (source && source.dataset.src);
@@ -306,7 +342,7 @@ const CARD_VIDEO_URLS = {
                     if (!video.paused) video.pause();
                 }
             });
-        }, { rootMargin: '180px 0px' });
+        }, { rootMargin: '120px 0px', threshold: 0.05 });
 
         cardVideos.forEach(function (video) {
             observer.observe(video);
