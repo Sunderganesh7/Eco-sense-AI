@@ -4,6 +4,19 @@
  */
 
 import './env.js';
+import greenPathVideoUrl from './Green Path.mp4';
+import geoGuardianVideoUrl from './14826528_3840_2160_30fps.mp4';
+import carbonWiseVideoUrl from './Carbon wise.mp4';
+import plantWiseVideoUrl from './Plantwise Card.mp4';
+import agriSenseVideoUrl from './Agri sense.mp4';
+
+const CARD_VIDEO_URLS = {
+    greenpath: greenPathVideoUrl,
+    geoguardian: geoGuardianVideoUrl,
+    carbonwise: carbonWiseVideoUrl,
+    plantwise: plantWiseVideoUrl,
+    agrisense: agriSenseVideoUrl,
+};
 
 (function () {
     'use strict';
@@ -265,9 +278,11 @@ import './env.js';
 
     function hydrateAndPlayCardVideo(video) {
         if (!video) return;
-        const source = video.querySelector('source[data-src]');
-        if (source && !source.getAttribute('src')) {
-            source.setAttribute('src', source.dataset.src);
+        const source = video.querySelector('source');
+        const key = video.dataset.videoKey;
+        const resolvedUrl = (key && CARD_VIDEO_URLS[key]) || (source && source.dataset.src);
+        if (source && resolvedUrl && !source.getAttribute('src')) {
+            source.setAttribute('src', resolvedUrl);
             video.preload = 'metadata';
             video.load();
         }
