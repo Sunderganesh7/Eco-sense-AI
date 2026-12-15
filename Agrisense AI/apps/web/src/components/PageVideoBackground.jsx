@@ -1,49 +1,29 @@
-import { useRef, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import useStableVideo from '../hooks/useStableVideo';
 
 const ROUTE_VIDEOS = {
-  '/': '/Dahboard.mp4',
-  '/recommend': '/Crop adivisory.mp4',
-  '/disease': '/Disease Scaner.mp4',
-  '/field-scanner': '/Disease Scaner.mp4',
-  '/market': '/Market.mp4',
-  '/pests': '/Pest alert.mp4',
-  '/pest': '/Pest alert.mp4',
-  '/smart-alerts': '/Pest alert.mp4',
-  '/simulator': '/what if simulator.mp4',
-  '/whatif': '/what if simulator.mp4',
-  '/profit-planner': '/Profit planner.mp4',
-  '/schemes': '/Gov scheme.mp4',
-  '/fields': '/My field , rotation planneer,.mp4',
-  '/planner': '/Tractor.mp4',
+  '/': '/videos/dashboard.mp4',
+  '/recommend': '/videos/crop-advisory.mp4',
+  '/disease': '/videos/disease-scanner.mp4',
+  '/field-scanner': '/videos/disease-scanner.mp4',
+  '/market': '/videos/market.mp4',
+  '/pests': '/videos/pest-alert.mp4',
+  '/pest': '/videos/pest-alert.mp4',
+  '/smart-alerts': '/videos/pest-alert.mp4',
+  '/simulator': '/videos/what-if-simulator.mp4',
+  '/whatif': '/videos/what-if-simulator.mp4',
+  '/profit-planner': '/videos/profit-planner.mp4',
+  '/schemes': '/videos/gov-scheme.mp4',
+  '/fields': '/videos/my-fields.mp4',
+  '/planner': '/videos/tractor.mp4',
 };
 
-const DEFAULT_VIDEO = '/Dahboard.mp4';
+const DEFAULT_VIDEO = '/videos/dashboard.mp4';
 
 export default function PageVideoBackground() {
   const { pathname } = useLocation();
   const videoSrc = ROUTE_VIDEOS[pathname] || DEFAULT_VIDEO;
-  const videoRef = useRef(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(false);
-    const el = videoRef.current;
-    if (!el) return;
-
-    if (el.readyState >= 2) {
-      setReady(true);
-    }
-
-    const motionReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!motionReduced) {
-      el.play().catch(() => {});
-    }
-  }, [videoSrc]);
+  const { videoRef, ready, setReady } = useStableVideo(videoSrc);
 
   return (
     <div

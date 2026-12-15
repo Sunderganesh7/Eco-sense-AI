@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import useStableVideo from '../hooks/useStableVideo'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { healthCheck } from '../services/api'
@@ -12,19 +13,7 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '', name: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [videoReady, setVideoReady] = useState(false)
-  const videoRef = useRef(null)
-
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el) return
-    if (el.readyState >= 2) setVideoReady(true)
-    const motionReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!motionReduced) el.play().catch(() => {})
-  }, [])
+  const { videoRef, ready: videoReady, setReady: setVideoReady } = useStableVideo('/videos/tractor.mp4')
   const [backendStatus, setBackendStatus] = useState({
     checking: true,
     connected: false,
@@ -134,7 +123,7 @@ export default function Login() {
       >
         <video
           ref={videoRef}
-          src="/Tractor.mp4"
+          src="/videos/tractor.mp4"
           autoPlay
           muted
           loop

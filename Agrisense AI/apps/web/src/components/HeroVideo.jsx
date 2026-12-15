@@ -1,32 +1,12 @@
-import { useRef, useEffect, useState } from 'react';
+import useStableVideo from '../hooks/useStableVideo';
 
 export default function HeroVideo({
   src,
   className = '',
-  preload = 'auto',
+  preload = 'metadata',
   objectPosition = 'center',
 }) {
-  const videoRef = useRef(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(false);
-    const el = videoRef.current;
-    if (!el) return;
-
-    if (el.readyState >= 2) {
-      setReady(true);
-    }
-
-    const motionReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!motionReduced) {
-      el.play().catch(() => {});
-    }
-  }, [src]);
+  const { videoRef, ready, setReady } = useStableVideo(src, { observeViewport: true });
 
   return (
     <video
