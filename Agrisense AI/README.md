@@ -68,20 +68,6 @@ The platform supports both local MySQL persistence (for farmer profiles, field p
 
 ---
 
-## 📸 Screenshots
-
-> Replace the placeholders below with actual captures of the running application before publishing.
-
-| View | Screenshot Placeholder |
-| --- | --- |
-| **Landing & Overview** | `![AgriSense AI Landing](./docs/screenshots/landing.png)` |
-| **Dashboard** | `![AgriSense AI Dashboard](./docs/screenshots/dashboard.png)` |
-| **Crop Advisory** | `![Crop Recommendation](./docs/screenshots/crop-advisory.png)` |
-| **Disease & Field Scanner** | `![Plant Disease Detection](./docs/screenshots/disease-scanner.png)` |
-| **Market Prices & Yield Prediction** | `![Market & Yield](./docs/screenshots/market-yield.png)` |
-| **Rotation Planner & What-If Simulator** | `![Planner & Simulator](./docs/screenshots/planner-simulator.png)` |
-
----
 
 ## 🏗 System Architecture
 
