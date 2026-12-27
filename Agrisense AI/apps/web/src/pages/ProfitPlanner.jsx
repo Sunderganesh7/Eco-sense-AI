@@ -1,7 +1,13 @@
-import { useState, useEffect } from 'react'
-import { predictYield, getMarketPrices, getYieldDistricts, getStates } from '../services/api'
+import { useState, useEffect, useRef } from 'react'
+import { predictYield, getMarketPrices } from '../services/api'
 import { useLocation } from '../contexts/LocationContext'
 import AzureTranslate from '../components/AzureTranslate'
+import { StateSelectField, DistrictSelectField } from '../components/RegionSelects'
+import {
+  resolveStateName,
+  resolveDistrictForState,
+  getDefaultStateAndDistrict,
+} from '../data/indiaStatesDistricts'
 
 const CROPS = [
   'Rice', 'Wheat', 'Maize', 'Cotton(lint)', 'Sugarcane', 'Soyabean',
@@ -35,37 +41,39 @@ function formatINR(amount) {
 
 export default function ProfitPlanner() {
   const { state: detectedState, city: detectedCity } = useLocation()
-  const [states, setStates] = useState([])
-  const [districts, setDistricts] = useState([])
+  const defaultRegion = getDefaultStateAndDistrict()
   const [form, setForm] = useState({
-    crop: 'Wheat', state: '', district: '', season: 'Rabi', area_ha: 5, year: 2026,
+    crop: 'Wheat',
+    state: defaultRegion.state,
+    district: defaultRegion.district,
+    season: 'Rabi',
+    area_ha: 5,
+    year: 2026,
   })
   const [result, setResult] = useState(null)
   const [comparison, setComparison] = useState([])
   const [loading, setLoading] = useState(false)
   const [comparisonLoading, setComparisonLoading] = useState(false)
   const [error, setError] = useState(null)
+  const userEditedLocationRef = useRef(false)
 
   useEffect(() => {
-    getStates().then(d => setStates(d.states || [])).catch(() => {})
-  }, [])
+    if (userEditedLocationRef.current || !detectedState) return
+    const matchedState = resolveStateName(detectedState)
+    if (!matchedState) return
+    const matchedDistrict = resolveDistrictForState(matchedState, detectedCity)
+    setForm(f => ({ ...f, state: matchedState, district: matchedDistrict }))
+  }, [detectedState, detectedCity])
 
-  useEffect(() => {
-    if (detectedState && !form.state) setForm(f => ({ ...f, state: detectedState }))
-  }, [detectedState])
+  const handleStateChange = (nextState) => {
+    userEditedLocationRef.current = true
+    setForm(f => ({ ...f, state: nextState, district: '' }))
+  }
 
-  useEffect(() => {
-    if (!form.state) { setDistricts([]); return }
-    getYieldDistricts(form.state).then(d => {
-      const dists = d.districts || []
-      setDistricts(dists)
-      if (dists.length > 0) {
-        const cityUpper = (detectedCity || '').toUpperCase()
-        const match = dists.find(x => x.toUpperCase() === cityUpper)
-        setForm(f => ({ ...f, district: match || dists[0] }))
-      }
-    }).catch(() => setDistricts([]))
-  }, [form.state, detectedCity])
+  const handleDistrictChange = (nextDistrict) => {
+    userEditedLocationRef.current = true
+    setForm(f => ({ ...f, district: nextDistrict }))
+  }
 
   async function calculateProfit() {
     setLoading(true)
@@ -238,36 +246,22 @@ export default function ProfitPlanner() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider">
-                  <AzureTranslate text="State" />
-                </label>
-                <select
-                  className={inputClass}
-                  value={form.state}
-                  onChange={e => setForm(f => ({ ...f, state: e.target.value }))}
-                >
-                  <option value="">Select State</option>
-                  {states.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider">
-                  <AzureTranslate text="District" />
-                </label>
-                <select
-                  className={inputClass}
-                  value={form.district}
-                  onChange={e => setForm(f => ({ ...f, district: e.target.value }))}
-                >
-                  {districts.length > 0 ? (
-                    districts.map(d => <option key={d} value={d}>{d}</option>)
-                  ) : (
-                    <option value="">Select state first</option>
-                  )}
-                </select>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <StateSelectField
+                label={<AzureTranslate text="State" />}
+                labelClassName="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider"
+                className={inputClass}
+                value={form.state}
+                onChange={handleStateChange}
+              />
+              <DistrictSelectField
+                state={form.state}
+                value={form.district}
+                onChange={handleDistrictChange}
+                label={<AzureTranslate text="District" />}
+                labelClassName="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider"
+                className={inputClass}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

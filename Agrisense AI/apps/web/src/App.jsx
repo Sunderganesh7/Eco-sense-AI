@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, NavLink, useLocation, Navigate } from 'react-router-dom'
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
-import { LocationProvider, useLocation as useDetectedLocation } from './contexts/LocationContext'
+import { LocationProvider } from './contexts/LocationContext'
 import LanguageSwitcher from './components/LanguageSwitcher'
 import AzureTranslate from './components/AzureTranslate'
 import PageVideoBackground from './components/PageVideoBackground'
@@ -228,79 +228,121 @@ function Sidebar({ isOpen, onClose }) {
 /* ─── TopBar ─────────────────────────────────────────── */
 function TopBar({ onMenuToggle }) {
   const location = useLocation()
-  const { user } = useAuth()
-  let detectedLoc = null
-  try { detectedLoc = useDetectedLocation() } catch (e) { }
+  const { user, logout } = useAuth()
+  const [openMenuPath, setOpenMenuPath] = useState(null)
+  const profileMenuRef = useRef(null)
 
+  const profileOpen = openMenuPath === location.pathname
   const title = PAGE_TITLES[location.pathname] || 'AgriSense AI'
   const displayName = user?.name || user?.phone || 'Sunderganesh'
-  const displayLocation = detectedLoc?.city ? `${detectedLoc.city}, ${detectedLoc.state || 'Maharashtra'}` : 'Thane, Maharashtra'
+  const initials = (displayName || 'S').trim()[0]?.toUpperCase() || 'S'
+
+  useEffect(() => {
+    if (!profileOpen) return undefined
+    const handlePointerDown = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setOpenMenuPath(null)
+      }
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpenMenuPath(null)
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [profileOpen])
 
   return (
     <header className="sticky top-0 z-40 bg-[#06130d]/55 backdrop-blur-xl border-b border-white/10 w-full px-4 md:px-8 py-3">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
-        <div className="flex items-center gap-3">
+      <div className="max-w-7xl mx-auto flex justify-between items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/15 transition-colors"
+            type="button"
+            className="md:hidden shrink-0 p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/15 transition-colors"
             onClick={onMenuToggle}
             aria-label="Open menu"
           >
             <span className="material-symbols-outlined text-lg">menu</span>
           </button>
-          <div>
-            <h1 className="main-title font-headline text-xl tracking-tight">
+          <div className="min-w-0">
+            <h1 className="main-title font-headline text-lg sm:text-xl tracking-tight truncate">
               <AzureTranslate text={title} />
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Location Pin */}
-          <div className="hidden sm:flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5">
-            <span className="material-symbols-outlined text-[#34d399] text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
-              location_on
-            </span>
-            <span className="font-label text-xs font-semibold text-slate-100">
-              {displayLocation}
-            </span>
-          </div>
-
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {/* Language switcher */}
-          <div className="block">
-            <LanguageSwitcher />
+          <LanguageSwitcher />
+
+          {/* User profile dropdown */}
+          <div className="relative" ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname))}
+              aria-expanded={profileOpen}
+              aria-haspopup="menu"
+              aria-label="User profile menu"
+              className="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full pl-1.5 pr-2.5 sm:pr-3 py-1 hover:border-[#34d399]/40 hover:bg-white/15 transition-all cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-full bg-[#087F5B] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                {initials}
+              </div>
+              <span className="font-label text-xs font-semibold text-slate-100 hidden sm:inline truncate max-w-[140px]">
+                {displayName}
+              </span>
+              <span
+                className={`material-symbols-outlined text-sm text-slate-300 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
+              >
+                expand_more
+              </span>
+            </button>
+
+            {profileOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#06140e]/95 backdrop-blur-xl border border-white/15 shadow-2xl py-1.5 z-50"
+              >
+                <div className="px-3.5 py-2.5 border-b border-white/10 mb-1">
+                  <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+                  {user?.phone && user?.name && (
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{user.phone}</p>
+                  )}
+                </div>
+                <NavLink
+                  to="/profile"
+                  role="menuitem"
+                  onClick={() => setOpenMenuPath(null)}
+                  className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-100 hover:bg-white/10 hover:text-[#34d399] transition-colors"
+                >
+                  <span className="material-symbols-outlined text-base text-[#34d399]">person</span>
+                  <span>
+                    <AzureTranslate text="Profile Settings" />
+                  </span>
+                </NavLink>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpenMenuPath(null)
+                    logout?.()
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-300 hover:bg-red-500/15 hover:text-red-200 transition-colors cursor-pointer text-left"
+                >
+                  <span className="material-symbols-outlined text-base">logout</span>
+                  <span>
+                    <AzureTranslate text="Logout" />
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
-
-          {/* Search Button */}
-          <button
-            className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 hover:bg-white/15 transition-colors hidden sm:flex"
-            title="Search"
-          >
-            <span className="material-symbols-outlined text-lg text-slate-200">search</span>
-          </button>
-
-          {/* Notifications Button */}
-          <button
-            className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 hover:bg-white/15 transition-colors hidden sm:flex relative"
-            title="Notifications"
-          >
-            <span className="material-symbols-outlined text-lg text-slate-200">notifications</span>
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ef4444] rounded-full ring-2 ring-[#06130d]" />
-          </button>
-
-          {/* User profile avatar dropdown */}
-          <NavLink
-            to="/profile"
-            className="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full pl-1.5 pr-3 py-1 hover:border-[#34d399]/40 transition-all"
-          >
-            <div className="w-7 h-7 rounded-full bg-[#087F5B] text-white flex items-center justify-center font-bold text-xs">
-              {(displayName || 'S')[0].toUpperCase()}
-            </div>
-            <span className="font-label text-xs font-semibold text-slate-100 hidden md:inline truncate max-w-[120px]">
-              {displayName}
-            </span>
-            <span className="material-symbols-outlined text-xs text-slate-300">expand_more</span>
-          </NavLink>
         </div>
       </div>
     </header>

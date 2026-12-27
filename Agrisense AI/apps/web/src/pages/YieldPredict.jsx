@@ -1,18 +1,13 @@
-import { useState, useEffect } from 'react'
-import { predictYield, getYieldDistricts } from '../services/api'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useState, useEffect, useRef } from 'react'
+import { predictYield } from '../services/api'
 import { useLocation } from '../contexts/LocationContext'
 import AzureTranslate from '../components/AzureTranslate'
-
-const STATES = [
-  'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar',
-  'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli', 'Daman and Diu', 'Delhi',
-  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir',
-  'Jharkhand', 'Karnataka', 'Kerala', 'Laddakh', 'Madhya Pradesh',
-  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
-  'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim',
-  'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
-]
+import { StateSelectField, DistrictSelectField } from '../components/RegionSelects'
+import {
+  resolveStateName,
+  resolveDistrictForState,
+  getDefaultStateAndDistrict,
+} from '../data/indiaStatesDistricts'
 
 const CROPS = [
   'Arecanut', 'Arhar/Tur', 'Bajra', 'Banana', 'Barley', 'Bean', 'Bhindi',
@@ -30,45 +25,51 @@ const SEASONS = ['Kharif', 'Rabi', 'Whole Year', 'Summer', 'Autumn', 'Winter']
 
 export default function YieldPredict() {
   const { city: detectedCity, state: detectedState } = useLocation()
-  const [form, setForm] = useState({ state: 'Punjab', district: 'LUDHIANA', crop: 'Wheat', season: 'Rabi', area_ha: 5.0, year: 2026 })
+  const defaultRegion = getDefaultStateAndDistrict()
+  const [form, setForm] = useState({
+    state: defaultRegion.state,
+    district: defaultRegion.district,
+    crop: 'Wheat',
+    season: 'Rabi',
+    area_ha: 5.0,
+    year: 2026,
+  })
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const { t } = useLanguage()
-  const [districts, setDistricts] = useState([])
-  const [districtsLoading, setDistrictsLoading] = useState(false)
   const [usingIpDistrict, setUsingIpDistrict] = useState(false)
+  const userEditedLocationRef = useRef(false)
 
   useEffect(() => {
-    if (detectedState) {
-      const matchedState = STATES.find(s => s.toLowerCase() === detectedState.toLowerCase())
-      if (matchedState) setForm(f => ({ ...f, state: matchedState }))
-    }
-  }, [detectedState])
+    if (userEditedLocationRef.current || !detectedState) return
+    const matchedState = resolveStateName(detectedState)
+    if (!matchedState) return
+    const matchedDistrict = resolveDistrictForState(matchedState, detectedCity)
+    setForm(f => ({ ...f, state: matchedState, district: matchedDistrict }))
+    setUsingIpDistrict(!!matchedDistrict)
+  }, [detectedState, detectedCity])
 
-  useEffect(() => {
-    if (!form.state) return
-    setDistrictsLoading(true); setUsingIpDistrict(false)
-    getYieldDistricts(form.state)
-      .then(data => {
-        const distList = data.districts || []
-        setDistricts(distList)
-        if (distList.length > 0) {
-          const cityUpper = (detectedCity || '').toUpperCase()
-          const match = distList.find(d => d.toUpperCase() === cityUpper)
-          setForm(f => ({ ...f, district: match || distList[0] }))
-          setUsingIpDistrict(!!match)
-        } else {
-          setForm(f => ({ ...f, district: detectedCity ? detectedCity.toUpperCase() : '' }))
-          setUsingIpDistrict(true)
-        }
-      })
-      .catch(() => { setDistricts([]); setForm(f => ({ ...f, district: detectedCity ? detectedCity.toUpperCase() : '' })); setUsingIpDistrict(true) })
-      .finally(() => setDistrictsLoading(false))
-  }, [form.state, detectedCity])
+  const handleStateChange = (nextState) => {
+    userEditedLocationRef.current = true
+    setUsingIpDistrict(false)
+    setError(null)
+    setForm(f => ({ ...f, state: nextState, district: '' }))
+  }
+
+  const handleDistrictChange = (nextDistrict) => {
+    userEditedLocationRef.current = true
+    setUsingIpDistrict(false)
+    setError(null)
+    setForm(f => ({ ...f, district: nextDistrict }))
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); setLoading(true); setError(null)
+    e.preventDefault()
+    if (!form.state || !form.district) {
+      setError('Please select both a state and district.')
+      return
+    }
+    setLoading(true); setError(null)
     try { const data = await predictYield(form); setResult(data) }
     catch (err) { setError(err.message) }
     finally { setLoading(false) }
@@ -116,35 +117,31 @@ export default function YieldPredict() {
           </div>
           <div className="p-5 md:p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider"><AzureTranslate text="State" /></label>
-                  <select className={inputClass}
-                    value={form.state} onChange={e => setForm(f => ({...f, state: e.target.value}))}>
-                    {STATES.map(s => <option key={s}>{s}</option>)}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider flex items-center gap-1">
-                    <AzureTranslate text="District" />
-                    {usingIpDistrict && <span className="smart-chip bg-primary/10 text-primary !text-[8px] !px-1.5 !py-0"><AzureTranslate text="Detected" /></span>}
-                  </label>
-                  {districtsLoading ? (
-                    <div className="bg-surface-container-highest rounded-xl px-4 py-3 flex items-center gap-2 text-sm text-on-surface-variant">
-                      <div className="spinner-sm" /> <AzureTranslate text="Loading..." />
-                    </div>
-                  ) : districts.length > 0 ? (
-                    <select className={inputClass}
-                      value={form.district} onChange={e => { setForm(f => ({...f, district: e.target.value})); setUsingIpDistrict(false) }}>
-                      {districts.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                  ) : (
-                    <div className="bg-secondary-container/20 rounded-xl px-4 py-3 flex items-center gap-2 font-medium text-sm text-primary">
-                      <span className="material-symbols-outlined text-sm">location_on</span>
-                      {form.district || detectedCity?.toUpperCase() || 'Detecting...'}
-                    </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <StateSelectField
+                  label={<AzureTranslate text="State" />}
+                  labelClassName="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider"
+                  className={inputClass}
+                  value={form.state}
+                  onChange={handleStateChange}
+                />
+                <DistrictSelectField
+                  state={form.state}
+                  value={form.district}
+                  onChange={handleDistrictChange}
+                  className={inputClass}
+                  labelClassName="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider flex items-center gap-1"
+                  label={(
+                    <>
+                      <AzureTranslate text="District" />
+                      {usingIpDistrict && (
+                        <span className="smart-chip bg-primary/10 text-primary !text-[8px] !px-1.5 !py-0">
+                          <AzureTranslate text="Detected" />
+                        </span>
+                      )}
+                    </>
                   )}
-                </div>
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">

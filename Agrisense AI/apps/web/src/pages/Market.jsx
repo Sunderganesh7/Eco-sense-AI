@@ -1,18 +1,26 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { predictPrice, getMarketMetadata } from '../services/api'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useLocation } from '../contexts/LocationContext'
 import AzureTranslate from '../components/AzureTranslate'
+import { StateSelectField, DistrictSelectField } from '../components/RegionSelects'
+import { resolveStateName, resolveDistrictForState } from '../data/indiaStatesDistricts'
 
 export default function Market() {
   const { t } = useLanguage()
   const { state: detectedState, city: detectedCity } = useLocation()
   const [metadata, setMetadata] = useState(null)
+  const userEditedLocationRef = useRef(false)
+
+  const initialState = resolveStateName(detectedState) || 'Uttar Pradesh'
+  const initialDistrict =
+    resolveDistrictForState(initialState, detectedCity) ||
+    (initialState === 'Uttar Pradesh' && !detectedCity ? 'Lucknow' : '')
 
   const [predForm, setPredForm] = useState({
-    state: detectedState || 'Uttar Pradesh',
-    district: detectedCity || '',
-    market: detectedCity || '',
+    state: initialState,
+    district: initialDistrict,
+    market: initialDistrict,
     commodity: 'Wheat', variety: 'Other', grade: 'FAQ',
     min_price: 2200, max_price: 2500, month: new Date().getMonth() + 1, year: 2026
   })
@@ -21,15 +29,34 @@ export default function Market() {
 
   useEffect(() => { getMarketMetadata().then(d => setMetadata(d)).catch(() => {}) }, [])
   useEffect(() => {
-    if (detectedCity) setPredForm(f => ({ ...f, district: f.district || detectedCity, market: f.market || detectedCity }))
-    if (detectedState) setPredForm(f => ({ ...f, state: f.state || detectedState }))
+    if (userEditedLocationRef.current || !detectedState) return
+    const matchedState = resolveStateName(detectedState)
+    if (!matchedState) return
+    const matchedDistrict = resolveDistrictForState(matchedState, detectedCity)
+    setPredForm(f => ({
+      ...f,
+      state: matchedState,
+      district: matchedDistrict,
+      market: matchedDistrict,
+    }))
   }, [detectedCity, detectedState])
 
   const commodities = metadata?.commodities || ['Wheat', 'Rice', 'Maize', 'Cotton', 'Onion', 'Potato', 'Tomato', 'Sugarcane']
-  const availableStates = metadata?.states ? Object.keys(metadata.states).sort() : []
+
+  const handleStateChange = (nextState) => {
+    userEditedLocationRef.current = true
+    setPredForm(f => ({ ...f, state: nextState, district: '', market: '' }))
+  }
+
+  const handleDistrictChange = (nextDistrict) => {
+    userEditedLocationRef.current = true
+    setPredForm(f => ({ ...f, district: nextDistrict, market: nextDistrict }))
+  }
 
   const handlePredict = async (e) => {
-    e.preventDefault(); setPredLoading(true)
+    e.preventDefault()
+    if (!predForm.state || !predForm.district) return
+    setPredLoading(true)
     try { const data = await predictPrice(predForm); setPrediction(data) }
     catch (err) { console.error(err) }
     finally { setPredLoading(false) }
@@ -85,22 +112,21 @@ export default function Market() {
                   {commodities.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
-              <div className="space-y-1.5">
-                <label className="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider">{t('market_state')}</label>
-                <select className={inputClass}
-                  value={predForm.state} onChange={e => setPredForm(f => ({...f, state: e.target.value}))}>
-                  {availableStates.length > 0
-                    ? availableStates.map(s => <option key={s} value={s}>{s}</option>)
-                    : <option value={predForm.state}>{predForm.state}</option>}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider"><AzureTranslate text="District" /></label>
-                <div className="bg-secondary-container/20 rounded-xl px-4 py-3 flex items-center gap-2 font-medium text-sm text-primary">
-                  <span className="material-symbols-outlined text-sm">location_on</span>
-                  {predForm.district || detectedCity || 'Detecting...'}
-                </div>
-              </div>
+              <StateSelectField
+                label={t('market_state')}
+                labelClassName="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider"
+                className={inputClass}
+                value={predForm.state}
+                onChange={handleStateChange}
+              />
+              <DistrictSelectField
+                state={predForm.state}
+                value={predForm.district}
+                onChange={handleDistrictChange}
+                label={<AzureTranslate text="District" />}
+                labelClassName="font-label text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-wider"
+                className={inputClass}
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
@@ -121,7 +147,7 @@ export default function Market() {
                 </select>
               </div>
             </div>
-            <button type="submit" disabled={predLoading}
+            <button type="submit" disabled={predLoading || !predForm.state || !predForm.district}
               className="w-full sm:w-auto py-3.5 px-8 bg-primary text-white font-bold rounded-2xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:bg-primary-container transition-all disabled:opacity-60">
               <span className="material-symbols-outlined">{predLoading ? 'hourglass_empty' : 'query_stats'}</span>
               {predLoading ? t('market_predicting') : t('market_predictPrice')}

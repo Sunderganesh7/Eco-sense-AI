@@ -5,6 +5,8 @@ import { useAuth } from '../contexts/AuthContext'
 import { useLocation } from '../contexts/LocationContext'
 import { getProfile, saveProfile, deleteProfile } from '../services/api'
 import AzureTranslate from '../components/AzureTranslate'
+import { StateSelectField, DistrictSelectField } from '../components/RegionSelects'
+import { resolveStateName, resolveDistrictForState } from '../data/indiaStatesDistricts'
 
 export default function Profile() {
   const { t } = useLanguage()
@@ -30,16 +32,19 @@ export default function Profile() {
       const data = await getProfile()
       if (data.profile) {
         const p = data.profile
+        const resolvedState = resolveStateName(p.state || detectedState || '')
+        const resolvedDistrict = resolveDistrictForState(resolvedState, p.district || '')
         setProfile({
           name: p.name || user?.name || '', phone: p.phone || user?.phone || '',
           email: p.email || user?.email || '', language: p.language || 'en',
-          district: p.district || '', state: p.state || detectedState || '',
+          district: resolvedDistrict, state: resolvedState,
           role: p.role || 'farmer', farm_size: p.farm_size || '',
           crops_grown: Array.isArray(p.crops_grown) ? p.crops_grown.join(', ') : '',
         })
         if (p.notifications && typeof p.notifications === 'object') setNotifications(prev => ({ ...prev, ...p.notifications }))
       } else {
-        setProfile(prev => ({ ...prev, name: user?.name || '', phone: user?.phone || '' }))
+        const resolvedState = resolveStateName(detectedState || '')
+        setProfile(prev => ({ ...prev, name: user?.name || '', phone: user?.phone || '', state: resolvedState }))
       }
     } catch (err) { setProfile(prev => ({ ...prev, name: user?.name || '', phone: user?.phone || '' })) }
     finally { setLoading(false) }
@@ -175,29 +180,22 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider">
-                  {t('profile_district')}
-                </label>
-                <input
-                  className={inputClass}
-                  value={profile.district}
-                  onChange={e => setProfile(p => ({ ...p, district: e.target.value }))}
-                  placeholder="e.g. Thane"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider">
-                  {t('profile_state')}
-                </label>
-                <input
-                  className={inputClass}
-                  value={profile.state}
-                  onChange={e => setProfile(p => ({ ...p, state: e.target.value }))}
-                  placeholder="e.g. Maharashtra"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <StateSelectField
+                label={t('profile_state')}
+                labelClassName="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider"
+                className={inputClass}
+                value={profile.state}
+                onChange={nextState => setProfile(p => ({ ...p, state: nextState, district: '' }))}
+              />
+              <DistrictSelectField
+                state={profile.state}
+                value={profile.district}
+                onChange={nextDistrict => setProfile(p => ({ ...p, district: nextDistrict }))}
+                label={t('profile_district')}
+                labelClassName="font-label text-[11px] font-bold text-[#17251F] uppercase tracking-wider"
+                className={inputClass}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
