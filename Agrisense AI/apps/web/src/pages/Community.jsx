@@ -19,11 +19,14 @@ export default function Community() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState(null)
   const [onlineCount, setOnlineCount] = useState(1)
   const messagesEndRef = useRef(null)
   const pollRef = useRef(null)
+  const inputRef = useRef(null)
+  const sendingRef = useRef(false)
 
-  const { isListening, isProcessing, isSupported, toggleListening, stopListening } = useSpeechRecognition({
+  const { isListening, isProcessing, toggleListening, stopListening } = useSpeechRecognition({
     lang: speechCode || 'en-IN',
     onResult: (text) => setInput(text),
   })
@@ -43,15 +46,43 @@ export default function Community() {
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
 
-  async function handleSend(e) {
-    e.preventDefault()
+  const submitMessage = async () => {
     const msg = input.trim()
-    if (!msg || sending) return
+    if (!user || !msg || sendingRef.current) return
     if (isListening) stopListening()
-    setSending(true); setInput('')
-    try { await sendCommunityMessage(msg); await loadMessages() }
-    catch (err) { console.error('Send failed:', err); setInput(msg) }
-    setSending(false)
+    sendingRef.current = true
+    setSending(true)
+    setSendError(null)
+    try {
+      const res = await sendCommunityMessage(msg)
+      if (res?.error) {
+        throw new Error(res.error)
+      }
+      setInput('')
+      if (inputRef.current) {
+        inputRef.current.style.height = 'auto'
+      }
+      await loadMessages()
+    } catch (err) {
+      console.error('Send failed:', err)
+      setSendError(err.message || 'Unable to send message. Please try again.')
+    } finally {
+      sendingRef.current = false
+      setSending(false)
+      requestAnimationFrame(() => inputRef.current?.focus())
+    }
+  }
+
+  function handleSend(e) {
+    e.preventDefault()
+    submitMessage()
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
+      e.preventDefault()
+      submitMessage()
+    }
   }
 
   function groupByDate(msgs) {
@@ -146,7 +177,7 @@ export default function Community() {
                         {msg.user_name}
                       </div>
                     )}
-                    <div className="community-msg-body text-sm leading-relaxed">{msg.message}</div>
+                    <div className="community-msg-body text-sm leading-relaxed whitespace-pre-wrap">{msg.message}</div>
                     <div className={`community-msg-time text-[10px] text-right mt-1.5 ${isMe ? 'text-white/80' : 'text-[#64748B]'}`}>
                       {new Date(msg.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                     </div>
@@ -160,12 +191,22 @@ export default function Community() {
       </div>
 
       {/* ── Input Bar ────────────────────────────────────────────── */}
-      <div className="pt-3">
-        <form onSubmit={handleSend} className="flex gap-2 items-center bg-white p-2 rounded-2xl border border-[#E3ECE6] shadow-sm">
+      <div className="pt-3 space-y-2">
+        {sendError && (
+          <div className="bg-[#C94040]/15 border border-[#C94040]/35 text-[#FECACA] px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold">
+            <span className="material-symbols-outlined text-base">error</span>
+            <span>{sendError}</span>
+          </div>
+        )}
+        <form
+          onSubmit={handleSend}
+          className="flex gap-2 items-end bg-white p-2 rounded-2xl border border-[#E3ECE6] shadow-sm focus-within:border-[#10B981] focus-within:ring-2 focus-within:ring-[#10B981]/25 transition-all"
+        >
           <button
             type="button"
             disabled={!user || isProcessing}
             onClick={toggleListening}
+            aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
             className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all ${
               isListening
                 ? 'bg-[#C94040] text-white shadow-md animate-pulse'
@@ -178,19 +219,32 @@ export default function Community() {
               {isProcessing ? 'hourglass_empty' : isListening ? 'stop' : 'mic'}
             </span>
           </button>
-          <input
-            type="text"
+          <textarea
+            ref={inputRef}
+            rows={1}
             value={input}
-            onChange={e => setInput(e.target.value)}
+            onChange={e => {
+              setInput(e.target.value)
+              if (sendError) setSendError(null)
+            }}
+            onInput={e => {
+              e.target.style.height = 'auto'
+              e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`
+            }}
+            onKeyDown={handleKeyDown}
             maxLength={2000}
             disabled={!user}
+            readOnly={sending}
+            enterKeyHint="send"
+            aria-label="Community message"
             placeholder={isProcessing ? 'Processing voice...' : (t('community_placeholder') || 'Ask a farming question or share advice...')}
-            className="flex-1 bg-transparent px-3 py-2 text-sm text-[#17251F] placeholder:text-[#718078]/50 focus:outline-none"
+            className="flex-1 bg-transparent px-3 py-2.5 text-sm text-[#17251F] placeholder:text-[#718078]/50 focus:outline-none resize-none overflow-y-auto max-h-32 leading-5"
           />
           <button
             type="submit"
             disabled={!input.trim() || sending || !user}
-            className="w-11 h-11 rounded-xl bg-[#087F5B] hover:bg-[#063D2E] text-white flex items-center justify-center transition-all disabled:opacity-40 shadow-sm cursor-pointer"
+            aria-label="Send message"
+            className="w-11 h-11 rounded-xl bg-[#087F5B] hover:bg-[#063D2E] text-white flex items-center justify-center flex-shrink-0 transition-all disabled:opacity-40 shadow-sm cursor-pointer"
           >
             <span className="material-symbols-outlined text-xl">
               {sending ? 'hourglass_empty' : 'send'}

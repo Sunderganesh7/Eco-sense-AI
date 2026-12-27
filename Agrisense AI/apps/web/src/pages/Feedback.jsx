@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../contexts/toastContext'
 import { submitFeedback } from '../services/api'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import AzureTranslate from '../components/AzureTranslate'
@@ -20,35 +21,67 @@ const FEEDBACK_AREAS = [
 ]
 
 export default function Feedback() {
-  const { t, language, speechCode } = useLanguage()
+  const { speechCode } = useLanguage()
   const { user } = useAuth()
+  const { showToast } = useToast()
   const [area, setArea] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
-  const [success, setSuccess] = useState(false)
   const [error, setError] = useState(null)
   const textareaRef = useRef(null)
+  const submittingRef = useRef(false)
 
-  const { isListening, isProcessing, isSupported, toggleListening, stopListening } = useSpeechRecognition({
+  const { isListening, isProcessing, toggleListening, stopListening } = useSpeechRecognition({
     lang: speechCode || 'en-IN',
     onResult: (text) => setMessage(text),
   })
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!area) { setError('Please select an area'); return }
-    if (!message.trim()) { setError('Please write your feedback'); return }
+  const submitCurrentFeedback = async () => {
+    if (!user || submittingRef.current) return
+    const trimmedMessage = message.trim()
+    if (!area) {
+      setError('Please select an area')
+      return
+    }
+    if (!trimmedMessage) {
+      setError('Please write your feedback')
+      textareaRef.current?.focus()
+      return
+    }
     if (isListening) stopListening()
-    setSending(true); setError(null); setSuccess(false)
+
+    submittingRef.current = true
+    setSending(true)
+    setError(null)
     try {
-      await submitFeedback({ area, message: message.trim() })
-      setSuccess(true); setMessage(''); setArea('')
-      setTimeout(() => setSuccess(false), 5000)
-    } catch (err) { setError(err.message || 'Failed to submit feedback') }
-    setSending(false)
+      const response = await submitFeedback({ area, message: trimmedMessage })
+      if (response?.success === false || response?.error) {
+        throw new Error(response.error || response.detail || 'Submission failed')
+      }
+      setMessage('')
+      setArea('')
+      showToast('Feedback successfully submitted!', 'success', 3000)
+    } catch {
+      const errMsg = 'Unable to submit feedback. Please try again.'
+      setError(errMsg)
+      showToast(errMsg, 'error', 3800)
+    } finally {
+      submittingRef.current = false
+      setSending(false)
+    }
   }
 
-  const selectedArea = FEEDBACK_AREAS.find(a => a.value === area)
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    await submitCurrentFeedback()
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
+      e.preventDefault()
+      submitCurrentFeedback()
+    }
+  }
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
@@ -63,12 +96,6 @@ export default function Feedback() {
         </div>
 
         <div className="p-6 md:p-8 space-y-6">
-          {success && (
-            <div className="bg-[#E7F0E8] border border-[#087F5B]/30 text-[#063D2E] p-4 rounded-2xl flex items-center gap-2.5 animate-fade-in-up text-xs font-semibold">
-              <span className="material-symbols-outlined text-[#087F5B] text-lg">check_circle</span>
-              <AzureTranslate text="Thank you! Your feedback has been submitted successfully to the product engineering team." />
-            </div>
-          )}
           {error && (
             <div className="bg-[#C94040]/10 border border-[#C94040]/20 text-[#C94040] p-4 rounded-2xl flex items-center gap-2.5 text-xs font-semibold">
               <span className="material-symbols-outlined text-lg">error</span> {error}
@@ -110,7 +137,13 @@ export default function Feedback() {
                 <textarea
                   ref={textareaRef}
                   value={message}
-                  onChange={e => setMessage(e.target.value)}
+                  onChange={e => {
+                    setMessage(e.target.value)
+                    if (error) setError(null)
+                  }}
+                  onKeyDown={handleKeyDown}
+                  readOnly={sending}
+                  enterKeyHint="send"
                   placeholder="Share details about accuracy, UI responsiveness, local crop variety requests, or bug reports..."
                   rows={5}
                   maxLength={2000}

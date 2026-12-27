@@ -646,6 +646,7 @@ input[type="range"]::-moz-range-thumb {
 .agrisense-glass-shell .bg-white\/80,
 .agrisense-glass-shell .bg-white\/60,
 .agrisense-glass-shell .bg-\[\#FAFBF9\],
+.agrisense-glass-shell .bg-\[\#F7F9F7\],
 .agrisense-glass-shell .bg-\[\#F7F4EB\],
 .agrisense-glass-shell .bg-\[\#F4F6F4\],
 .agrisense-glass-shell .bg-gray-50,
@@ -674,6 +675,8 @@ input[type="range"]::-moz-range-thumb {
 .agrisense-glass-shell .hover\:bg-slate-50:hover,
 .agrisense-glass-shell .hover\:bg-gray-50:hover,
 .agrisense-glass-shell .hover\:bg-white:hover,
+.agrisense-glass-shell .hover\:bg-\[\#F7F9F7\]:hover,
+.agrisense-glass-shell .hover\:bg-\[\#F4F6F4\]:hover,
 .agrisense-glass-shell .hover\:bg-\[\#E7F0E8\]:hover,
 .agrisense-glass-shell .hover\:bg-surface-container-low:hover,
 .agrisense-glass-shell .hover\:bg-surface-container-high:hover {
@@ -712,6 +715,13 @@ input[type="range"]::-moz-range-thumb {
   background-color: rgba(59, 130, 246, 0.18) !important;
   border-color: rgba(96, 165, 250, 0.35) !important;
   color: #BFDBFE !important;
+}
+
+.agrisense-glass-shell .bg-cyan-50,
+.agrisense-glass-shell .bg-cyan-100 {
+  background-color: rgba(6, 182, 212, 0.18) !important;
+  border-color: rgba(34, 211, 238, 0.35) !important;
+  color: #A5F3FC !important;
 }
 
 .agrisense-glass-shell .bg-red-50,
@@ -768,19 +778,35 @@ input[type="range"]::-moz-range-thumb {
   color: #B8C7BF !important;
 }
 
+.agrisense-glass-shell .text-\[\#063D2E\] {
+  color: #D1FAE5 !important;
+}
+
+.agrisense-glass-shell .text-\[\#087F5B\],
+.agrisense-glass-shell .text-emerald-600 {
+  color: #34D399 !important;
+}
+
 .agrisense-glass-shell .text-emerald-700,
 .agrisense-glass-shell .text-emerald-800 {
   color: #6EE7B7 !important;
 }
 
+.agrisense-glass-shell .text-amber-600,
 .agrisense-glass-shell .text-amber-700,
 .agrisense-glass-shell .text-yellow-700,
 .agrisense-glass-shell .text-orange-700 {
   color: #FCD34D !important;
 }
 
+.agrisense-glass-shell .text-blue-600,
 .agrisense-glass-shell .text-blue-700 {
   color: #93C5FD !important;
+}
+
+.agrisense-glass-shell .text-cyan-600,
+.agrisense-glass-shell .text-cyan-700 {
+  color: #67E8F9 !important;
 }
 
 .agrisense-glass-shell .text-purple-700 {
@@ -844,7 +870,8 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 16px !important;
 }
 
-.agrisense-glass-shell input.bg-transparent {
+.agrisense-glass-shell input.bg-transparent,
+.agrisense-glass-shell textarea.bg-transparent {
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -853,7 +880,7 @@ input[type="range"]::-moz-range-thumb {
 
 .agrisense-glass-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent):hover,
 .agrisense-glass-shell select:hover,
-.agrisense-glass-shell textarea:hover {
+.agrisense-glass-shell textarea:not(.bg-transparent):hover {
   border-color: rgba(255, 255, 255, 0.38) !important;
 }
 
@@ -868,7 +895,7 @@ input[type="range"]::-moz-range-thumb {
 
 .agrisense-glass-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent):focus,
 .agrisense-glass-shell select:focus,
-.agrisense-glass-shell textarea:focus {
+.agrisense-glass-shell textarea:not(.bg-transparent):focus {
   border-color: #10B981 !important;
   outline: none !important;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
@@ -1027,86 +1054,44 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid rgba(15, 50, 35, 0.15) !important;
 }
 
-
-/* Community Chat Bubbles Contrast */
-.agrisense-glass-shell .community-msg-other {
-  background-color: #FFFFFF !important;
-  color: #1F2937 !important;
-  border-color: #E2E8F0 !important;
+/* ═══════════════════════════════════════════════════════
+   Global Top Notification Toast Animations
+   ═══════════════════════════════════════════════════════ */
+@keyframes agrisenseToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.agrisense-glass-shell .community-msg-other .community-msg-author {
-  color: #243B63 !important;
+@keyframes agrisenseToastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
 }
 
-.agrisense-glass-shell .community-msg-other .community-msg-body {
-  color: #1F2937 !important;
-  text-shadow: none !important;
+.agrisense-toast-enter {
+  animation: agrisenseToastIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.agrisense-glass-shell .community-msg-other .community-msg-time {
-  color: #64748B !important;
+.agrisense-toast-exit {
+  animation: agrisenseToastOut 0.24s ease-in forwards;
 }
 
-/* Feedback Module Selector Buttons Contrast */
-.agrisense-glass-shell .feedback-module-btn {
-  background-color: #FFFFFF !important;
-  color: #173B2B !important;
-  border: 1px solid #DCE8DF !important;
-}
-
-.agrisense-glass-shell .feedback-module-btn .feedback-module-icon {
-  color: #087A50 !important;
-}
-
-.agrisense-glass-shell .feedback-module-btn:hover {
-  background-color: #EAF6EF !important;
-  color: #075E40 !important;
-}
-
-.agrisense-glass-shell .feedback-module-btn.is-selected {
-  background-color: #087A50 !important;
-  color: #FFFFFF !important;
-  border-color: #087A50 !important;
-}
-
-.agrisense-glass-shell .feedback-module-btn.is-selected .feedback-module-icon {
-  color: #FFFFFF !important;
-}
-
-/* Direct Official Government Portals Panel Contrast */
-.agrisense-glass-shell .schemes-portal-banner {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  border: 1px solid rgba(15, 50, 35, 0.15) !important;
-}
-
-.agrisense-glass-shell .schemes-portal-heading {
-  color: #173B2B !important;
-  text-shadow: none !important;
-}
-
-.agrisense-glass-shell .schemes-portal-desc {
-  color: #374151 !important;
-  text-shadow: none !important;
-}
-
-.agrisense-glass-shell .schemes-portal-sub {
-  color: #475569 !important;
-}
-
-.agrisense-glass-shell .schemes-portal-badge {
-  background-color: rgba(8, 122, 80, 0.10) !important;
-  border: 1px solid rgba(8, 122, 80, 0.22) !important;
-  color: #087A50 !important;
-}
-
-.agrisense-glass-shell .schemes-portal-icon {
-  color: #087A50 !important;
-}
-
-.agrisense-glass-shell .schemes-portal-support {
-  background-color: rgba(248, 250, 252, 0.92) !important;
-  border: 1px solid rgba(15, 50, 35, 0.15) !important;
+@media (min-width: 768px) {
+  .agrisense-toast-container {
+    left: calc(50% + 125px);
+    max-width: calc(100vw - 280px);
+  }
 }
 
 

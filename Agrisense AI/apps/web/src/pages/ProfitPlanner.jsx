@@ -441,49 +441,51 @@ export default function ProfitPlanner() {
 
               {/* Comparison Table */}
               {comparison.length > 0 && (
-                <div className="bg-white rounded-3xl border border-[#E3ECE6] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden animate-fade-in-up">
-                  <div className="px-5 py-3.5 bg-[#042F25] text-white flex items-center justify-between">
-                    <h3 className="font-headline font-bold text-sm flex items-center gap-2">
+                <div className="bg-[#06140e]/55 backdrop-blur-xl rounded-3xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.28)] overflow-hidden animate-fade-in-up">
+                  <div className="px-5 py-3.5 bg-[#042F25] text-white flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+                    <h3 className="font-headline font-bold text-sm flex items-center gap-2 text-white">
                       <span className="material-symbols-outlined text-[#9DEBC1] text-base">leaderboard</span>
                       <AzureTranslate text="Regional Crop Profit Comparison" />
                     </h3>
-                    <span className="text-[10px] text-[#9DEBC1]">Sorted by Net Margin</span>
+                    <span className="text-[11px] font-semibold text-[#A7F3D0]">Sorted by Net Margin</span>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className="w-full text-xs sm:text-sm">
                       <thead>
-                        <tr className="border-b border-[#E3ECE6] bg-[#F7F9F7] text-[#718078] font-label uppercase tracking-wider text-[10px]">
-                          <th className="text-left py-2.5 px-4"><AzureTranslate text="Crop" /></th>
-                          <th className="text-right py-2.5 px-4"><AzureTranslate text="Yield" /></th>
-                          <th className="text-right py-2.5 px-4"><AzureTranslate text="Mandi Price" /></th>
-                          <th className="text-right py-2.5 px-4"><AzureTranslate text="Net Profit" /></th>
-                          <th className="text-right py-2.5 px-4"><AzureTranslate text="Margin" /></th>
+                        <tr className="border-b border-white/15 bg-emerald-950/75 text-[#D1FAE5] font-label uppercase tracking-wider text-[11px] font-bold">
+                          <th className="text-left py-3 px-4 whitespace-nowrap"><AzureTranslate text="Crop" /></th>
+                          <th className="text-right py-3 px-4 whitespace-nowrap"><AzureTranslate text="Yield" /></th>
+                          <th className="text-right py-3 px-4 whitespace-nowrap"><AzureTranslate text="Mandi Price" /></th>
+                          <th className="text-right py-3 px-4 whitespace-nowrap"><AzureTranslate text="Net Profit" /></th>
+                          <th className="text-right py-3 px-4 whitespace-nowrap"><AzureTranslate text="Margin" /></th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E3ECE6]">
+                      <tbody className="divide-y divide-white/10">
                         {comparison.map((c, i) => (
                           <tr
                             key={i}
                             className={`transition-colors ${
-                              c.isCurrent ? 'bg-[#9DEBC1]/10 font-bold' : 'hover:bg-[#F7F9F7]'
+                              c.isCurrent ? 'bg-emerald-500/15 hover:bg-emerald-500/20 font-bold' : 'hover:bg-white/[0.06]'
                             }`}
                           >
-                            <td className="py-3 px-4 font-headline font-bold text-[#17251F] flex items-center gap-2">
-                              {i === 0 && <span className="material-symbols-outlined text-[#B7791F] text-sm">emoji_events</span>}
-                              <AzureTranslate text={c.crop} />
-                              {c.isCurrent && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#087F5B] text-white">
-                                  Current
-                                </span>
-                              )}
+                            <td className="py-3.5 px-4 font-headline font-bold text-white whitespace-nowrap">
+                              <div className="flex items-center gap-2">
+                                {i === 0 && <span className="material-symbols-outlined text-amber-400 text-sm shrink-0">emoji_events</span>}
+                                <span><AzureTranslate text={c.crop} /></span>
+                                {c.isCurrent && (
+                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#087F5B] text-white border border-emerald-400/40 tracking-wide shrink-0">
+                                    Current
+                                  </span>
+                                )}
+                              </div>
                             </td>
-                            <td className="py-3 px-4 text-right text-[#718078]">{c.yield} T/ha</td>
-                            <td className="py-3 px-4 text-right text-[#718078]">₹{c.price.toLocaleString()}</td>
-                            <td className={`py-3 px-4 text-right font-black ${c.profit >= 0 ? 'text-[#087F5B]' : 'text-[#C94040]'}`}>
+                            <td className="py-3.5 px-4 text-right text-[#D5E1DB] font-medium tabular-nums whitespace-nowrap">{c.yield} T/ha</td>
+                            <td className="py-3.5 px-4 text-right text-[#D5E1DB] font-medium tabular-nums whitespace-nowrap">₹{c.price.toLocaleString()}</td>
+                            <td className={`py-3.5 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${c.profit >= 0 ? 'text-[#34D399]' : 'text-[#FF8585]'}`}>
                               {formatINR(c.profit)}
                             </td>
-                            <td className="py-3 px-4 text-right font-bold text-[#17251F]">{c.margin}%</td>
+                            <td className="py-3.5 px-4 text-right font-bold text-white tabular-nums whitespace-nowrap">{c.margin}%</td>
                           </tr>
                         ))}
                       </tbody>
@@ -491,19 +493,19 @@ export default function ProfitPlanner() {
                   </div>
 
                   {/* Visual Bars */}
-                  <div className="p-5 space-y-2.5 bg-[#F7F9F7] border-t border-[#E3ECE6]">
-                    <div className="text-[10px] font-bold text-[#718078] uppercase tracking-wider mb-1">
+                  <div className="p-5 space-y-3 bg-black/25 border-t border-white/15">
+                    <div className="text-[11px] font-bold text-[#D1FAE5] uppercase tracking-wider mb-1.5">
                       Relative Profit Breakdown
                     </div>
                     {comparison.map((c, i) => {
                       const maxProfit = Math.max(...comparison.map(x => Math.abs(x.profit)), 1)
                       const pct = Math.abs(c.profit) / maxProfit * 100
                       return (
-                        <div key={i} className="flex items-center gap-3">
-                          <span className="font-label text-xs w-24 truncate font-semibold text-[#17251F]">
+                        <div key={i} className="flex items-center gap-3 min-w-0">
+                          <span className="font-label text-xs sm:text-sm w-20 sm:w-24 shrink-0 truncate font-semibold text-white">
                             <AzureTranslate text={c.crop} />
                           </span>
-                          <div className="flex-1 h-3.5 bg-[#E3ECE6] rounded-full overflow-hidden">
+                          <div className="flex-1 min-w-[60px] h-3.5 bg-white/15 border border-white/10 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-700 ${
                                 c.profit >= 0 ? 'bg-gradient-to-r from-[#087F5B] to-[#9DEBC1]' : 'bg-[#C94040]'
@@ -511,7 +513,7 @@ export default function ProfitPlanner() {
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className={`font-label text-xs w-20 text-right font-bold ${c.profit >= 0 ? 'text-[#087F5B]' : 'text-[#C94040]'}`}>
+                          <span className={`font-label text-xs sm:text-sm min-w-[76px] sm:w-24 shrink-0 text-right font-bold tabular-nums whitespace-nowrap ${c.profit >= 0 ? 'text-[#34D399]' : 'text-[#FF8585]'}`}>
                             {formatINR(c.profit)}
                           </span>
                         </div>

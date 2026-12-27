@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, NavLink, useLocation, Navigate } from 're
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { LocationProvider } from './contexts/LocationContext'
+import { ToastProvider } from './components/NotificationToast'
 import LanguageSwitcher from './components/LanguageSwitcher'
 import AzureTranslate from './components/AzureTranslate'
 import PageVideoBackground from './components/PageVideoBackground'
@@ -529,7 +530,9 @@ function App() {
       <AuthProvider>
         <LocationProvider>
           <LanguageProvider>
-            <AppRouter />
+            <ToastProvider>
+              <AppRouter />
+            </ToastProvider>
           </LanguageProvider>
         </LocationProvider>
       </AuthProvider>
