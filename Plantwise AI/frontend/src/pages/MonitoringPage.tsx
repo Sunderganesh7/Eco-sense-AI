@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import type { MonitoringPlotItem } from '../types';
+import { GlassSelect } from '../components/common/GlassSelect';
 import {
   AreaChart,
   Area,
@@ -71,20 +72,19 @@ export const MonitoringPage: React.FC = () => {
         </div>
 
         {plots.length > 0 && (
-          <select
-            value={selectedPlot?.id || ''}
-            onChange={(e) => {
-              const found = plots.find(p => p.id === Number(e.target.value));
+          <GlassSelect
+            ariaLabel="Select Monitoring Plot"
+            value={selectedPlot?.id ? String(selectedPlot.id) : ''}
+            onChange={(val) => {
+              const found = plots.find(p => p.id === Number(val));
               if (found) setSelectedPlot(found);
             }}
-            className="bg-white dark:bg-zinc-800 border border-border dark:border-zinc-700 rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 dark:text-white focus:outline-none focus:border-forest-600 focus:ring-1 focus:ring-forest-600 cursor-pointer shadow-subtle self-start sm:self-auto"
-          >
-            {plots.map(p => (
-              <option key={p.id} value={p.id}>
-                {p.project_name} ({p.district})
-              </option>
-            ))}
-          </select>
+            options={plots.map(p => ({
+              value: String(p.id),
+              label: `${p.project_name} (${p.district})`,
+            }))}
+            className="w-full sm:w-auto sm:min-w-[260px] self-start sm:self-auto"
+          />
         )}
       </div>
 

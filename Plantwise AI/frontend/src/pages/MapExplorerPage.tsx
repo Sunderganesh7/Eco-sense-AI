@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import type { LocationItem } from '../types';
 import { MAHARASHTRA_DISTRICTS, MAHARASHTRA_DIVISIONS, MaharashtraDistrict } from '../data/maharashtraDistricts';
 import { ComplianceDisclaimer } from '../components/common/ComplianceDisclaimer';
+import { GlassSelect } from '../components/common/GlassSelect';
 import { lookupDistrictByCoordinates } from '../utils/geoLookup';
 
 interface MapExplorerPageProps {
@@ -173,18 +174,17 @@ export const MapExplorerPage: React.FC<MapExplorerPageProps> = ({ onNavigate }) 
 
             {/* Division Filter Select */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-[#506154] dark:text-[#97a69b] block">
+              <label htmlFor="map-division-filter" className="text-[11px] font-semibold text-[#506154] dark:text-[#97a69b] block">
                 Administrative Division
               </label>
-              <select
+              <GlassSelect
+                id="map-division-filter"
+                ariaLabel="Administrative Division"
+                size="sm"
                 value={activeDivision}
-                onChange={(e) => setActiveDivision(e.target.value)}
-                className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-1.5 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-              >
-                {MAHARASHTRA_DIVISIONS.map(div => (
-                  <option key={div} value={div}>{div}</option>
-                ))}
-              </select>
+                onChange={setActiveDivision}
+                options={MAHARASHTRA_DIVISIONS.map(div => ({ value: div, label: div }))}
+              />
             </div>
 
             {/* Land type chips */}

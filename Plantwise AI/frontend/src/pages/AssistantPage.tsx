@@ -10,6 +10,14 @@ import {
 import { api } from '../services/api';
 import type { AssistantChatResponse, DocumentDraftResponse } from '../types';
 import { ComplianceDisclaimer } from '../components/common/ComplianceDisclaimer';
+import { GlassSelect } from '../components/common/GlassSelect';
+
+const DOC_TYPE_OPTIONS = [
+  { value: 'tree_officer_noc_request', label: 'Formal Tree Officer NOC Application' },
+  { value: 'plantation_proposal', label: 'Detailed Project Proposal (CSR / DPR)' },
+  { value: 'maintenance_undertaking', label: '3-Year Maintenance Undertaking' },
+  { value: 'compliance_report', label: 'Compliance Self-Assessment Report' },
+];
 
 interface Message {
   role: 'user' | 'assistant';
@@ -285,19 +293,16 @@ export const AssistantPage: React.FC<AssistantPageProps> = ({ initialContext }) 
 
             <form onSubmit={handleDraftDocument} className="space-y-2.5">
               <div>
-                <label className="block font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                <label htmlFor="assistant-doc-type" className="block font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                   Document Type
                 </label>
-                <select
+                <GlassSelect
+                  id="assistant-doc-type"
+                  ariaLabel="Document Type"
                   value={docType}
-                  onChange={(e) => setDocType(e.target.value)}
-                  className="w-full bg-surface-elevated dark:bg-zinc-800 border border-border dark:border-zinc-700 rounded-lg px-2.5 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-forest-600 focus:ring-1 focus:ring-forest-600 cursor-pointer"
-                >
-                  <option value="tree_officer_noc_request">Formal Tree Officer NOC Application</option>
-                  <option value="plantation_proposal">Detailed Project Proposal (CSR / DPR)</option>
-                  <option value="maintenance_undertaking">3-Year Maintenance Undertaking</option>
-                  <option value="compliance_report">Compliance Self-Assessment Report</option>
-                </select>
+                  onChange={setDocType}
+                  options={DOC_TYPE_OPTIONS}
+                />
               </div>
 
               <div>

@@ -2,6 +2,40 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, Droplet } from 'lucide-react';
 import { api } from '../services/api';
 import type { SpeciesItem } from '../types';
+import { GlassSelect } from '../components/common/GlassSelect';
+
+const REGION_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Regions' },
+  { value: 'Deccan Plateau', label: 'Deccan Plateau' },
+  { value: 'Konkan / Coastal', label: 'Konkan Coast' },
+  { value: 'Western Ghats', label: 'Western Ghats' },
+  { value: 'Vidarbha', label: 'Vidarbha' },
+  { value: 'Marathwada', label: 'Marathwada' },
+];
+
+const SOIL_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Soils' },
+  { value: 'Clay Loam', label: 'Clay Loam' },
+  { value: 'Black Cotton Soil', label: 'Black Cotton' },
+  { value: 'Sandy Loam', label: 'Sandy Loam' },
+  { value: 'Laterite', label: 'Laterite' },
+  { value: 'Saline Clay', label: 'Saline Clay' },
+];
+
+const WATER_FILTER_OPTIONS = [
+  { value: 'All', label: 'Water Need' },
+  { value: 'Low', label: 'Low (Hardy)' },
+  { value: 'Moderate', label: 'Moderate' },
+  { value: 'High', label: 'High' },
+];
+
+const PURPOSE_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Purposes' },
+  { value: 'Avenue', label: 'Avenue / Road' },
+  { value: 'Urban Greening', label: 'Urban Greening' },
+  { value: 'Agroforestry', label: 'Agroforestry' },
+  { value: 'Coastal', label: 'Coastal Bio-Shield' },
+];
 
 export const SpeciesPage: React.FC = () => {
   const [speciesList, setSpeciesList] = useState<SpeciesItem[]>([]);
@@ -61,60 +95,39 @@ export const SpeciesPage: React.FC = () => {
           </div>
 
           <div className="sm:col-span-2">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Region"
               value={regionFilter}
-              onChange={(e) => setRegionFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Regions</option>
-              <option value="Deccan Plateau">Deccan Plateau</option>
-              <option value="Konkan / Coastal">Konkan Coast</option>
-              <option value="Western Ghats">Western Ghats</option>
-              <option value="Vidarbha">Vidarbha</option>
-              <option value="Marathwada">Marathwada</option>
-            </select>
+              onChange={setRegionFilter}
+              options={REGION_FILTER_OPTIONS}
+            />
           </div>
 
           <div className="sm:col-span-2">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Soil Type"
               value={soilFilter}
-              onChange={(e) => setSoilFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Soils</option>
-              <option value="Clay Loam">Clay Loam</option>
-              <option value="Black Cotton Soil">Black Cotton</option>
-              <option value="Sandy Loam">Sandy Loam</option>
-              <option value="Laterite">Laterite</option>
-              <option value="Saline Clay">Saline Clay</option>
-            </select>
+              onChange={setSoilFilter}
+              options={SOIL_FILTER_OPTIONS}
+            />
           </div>
 
           <div className="sm:col-span-2">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Water Requirement"
               value={waterFilter}
-              onChange={(e) => setWaterFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">Water Need</option>
-              <option value="Low">Low (Hardy)</option>
-              <option value="Moderate">Moderate</option>
-              <option value="High">High</option>
-            </select>
+              onChange={setWaterFilter}
+              options={WATER_FILTER_OPTIONS}
+            />
           </div>
 
           <div className="sm:col-span-2">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Purpose"
               value={purposeFilter}
-              onChange={(e) => setPurposeFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Purposes</option>
-              <option value="Avenue">Avenue / Road</option>
-              <option value="Urban Greening">Urban Greening</option>
-              <option value="Agroforestry">Agroforestry</option>
-              <option value="Coastal">Coastal Bio-Shield</option>
-            </select>
+              onChange={setPurposeFilter}
+              options={PURPOSE_FILTER_OPTIONS}
+            />
           </div>
         </div>
       </div>

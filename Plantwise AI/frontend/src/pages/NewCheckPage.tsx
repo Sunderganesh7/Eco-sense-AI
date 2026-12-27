@@ -20,7 +20,33 @@ import { MAHARASHTRA_DISTRICTS, MaharashtraDistrict } from '../data/maharashtraD
 import { LeafletMap } from '../components/common/LeafletMap';
 import { ScoreGauge } from '../components/common/ScoreGauge';
 import { ComplianceDisclaimer } from '../components/common/ComplianceDisclaimer';
+import { GlassSelect } from '../components/common/GlassSelect';
 import { lookupDistrictByCoordinates } from '../utils/geoLookup';
+
+const LAND_TYPE_OPTIONS = [
+  { value: 'private_residential', label: 'Private Residential' },
+  { value: 'private_commercial', label: 'Private Commercial' },
+  { value: 'municipal_public', label: 'Municipal Public Ground' },
+  { value: 'forest_reserved', label: 'State Reserved Forest' },
+  { value: 'agricultural', label: 'Agricultural Farmland' },
+  { value: 'roadside_nhai', label: 'National Highway (NHAI)' },
+  { value: 'roadside_pwd', label: 'State PWD Roadside' },
+  { value: 'railway', label: 'Railway Land' },
+  { value: 'coastal_crz', label: 'Coastal Zone (CRZ)' },
+  { value: 'protected_area_esz', label: 'Eco-Sensitive Zone (ESZ)' },
+  { value: 'campus_institutional', label: 'Campus / Institutional' },
+  { value: 'industrial_greenbelt', label: 'Industrial Greenbelt' },
+  { value: 'waterbody_vicinity', label: 'Riverbank / Lake Riparian' },
+];
+
+const SOIL_TYPE_OPTIONS = [
+  { value: 'Clay Loam', label: 'Clay Loam' },
+  { value: 'Black Cotton Soil', label: 'Black Cotton' },
+  { value: 'Sandy Loam', label: 'Sandy Loam' },
+  { value: 'Laterite', label: 'Laterite' },
+  { value: 'Alluvial', label: 'Alluvial' },
+  { value: 'Saline Clay', label: 'Saline Clay' },
+];
 
 interface NewCheckPageProps {
   initialCoordinates?: { lat: number; lng: number };
@@ -294,17 +320,18 @@ export const NewCheckPage: React.FC<NewCheckPageProps> = ({ initialCoordinates, 
             {/* Preset Selector */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-[#131f16] dark:text-[#edf3ee] block">
+                <label htmlFor="new-check-location" className="text-xs font-semibold text-[#131f16] dark:text-[#edf3ee] block">
                   Select Maharashtra District / Scenario
                 </label>
                 <span className="text-[10px] font-medium text-forest-700 dark:text-forest-400">
                   {locations.length} Districts Available
                 </span>
               </div>
-              <select
+              <GlassSelect
+                id="new-check-location"
+                ariaLabel="Select Maharashtra District / Scenario"
                 value={selectedLocationId}
-                onChange={(e) => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   if (val === 'custom') {
                     setSelectedLocationId('custom');
                   } else {
@@ -312,21 +339,17 @@ export const NewCheckPage: React.FC<NewCheckPageProps> = ({ initialCoordinates, 
                     if (loc) handleSelectPreset(loc);
                   }
                 }}
-                className="w-full text-xs font-medium bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-3 py-2 text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-              >
-                <option value="custom">-- Custom Map Pin / GPS Point --</option>
-                {Object.entries(divisionsMap).map(([divName, locs]) => (
-                  locs.length > 0 && (
-                    <optgroup key={divName} label={divName}>
-                      {locs.map(loc => (
-                        <option key={loc.id} value={loc.id}>
-                          {loc.name} ({loc.district})
-                        </option>
-                      ))}
-                    </optgroup>
-                  )
-                ))}
-              </select>
+                options={[{ value: 'custom', label: '-- Custom Map Pin / GPS Point --' }]}
+                groups={Object.entries(divisionsMap)
+                  .filter(([, locs]) => locs.length > 0)
+                  .map(([divName, locs]) => ({
+                    label: divName,
+                    options: locs.map(loc => ({
+                      value: String(loc.id),
+                      label: `${loc.name} (${loc.district})`,
+                    })),
+                  }))}
+              />
             </div>
 
             {/* Map Pin Dropper */}
@@ -364,46 +387,29 @@ export const NewCheckPage: React.FC<NewCheckPageProps> = ({ initialCoordinates, 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-[#131f16] dark:text-[#edf3ee] mb-1">
+                  <label htmlFor="new-check-land-type" className="block font-medium text-[#131f16] dark:text-[#edf3ee] mb-1">
                     Land Type
                   </label>
-                  <select
+                  <GlassSelect
+                    id="new-check-land-type"
+                    ariaLabel="Land Type"
                     value={landType}
-                    onChange={(e) => setLandType(e.target.value)}
-                    className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-                  >
-                    <option value="private_residential">Private Residential</option>
-                    <option value="private_commercial">Private Commercial</option>
-                    <option value="municipal_public">Municipal Public Ground</option>
-                    <option value="forest_reserved">State Reserved Forest</option>
-                    <option value="agricultural">Agricultural Farmland</option>
-                    <option value="roadside_nhai">National Highway (NHAI)</option>
-                    <option value="roadside_pwd">State PWD Roadside</option>
-                    <option value="railway">Railway Land</option>
-                    <option value="coastal_crz">Coastal Zone (CRZ)</option>
-                    <option value="protected_area_esz">Eco-Sensitive Zone (ESZ)</option>
-                    <option value="campus_institutional">Campus / Institutional</option>
-                    <option value="industrial_greenbelt">Industrial Greenbelt</option>
-                    <option value="waterbody_vicinity">Riverbank / Lake Riparian</option>
-                  </select>
+                    onChange={setLandType}
+                    options={LAND_TYPE_OPTIONS}
+                  />
                 </div>
 
                 <div>
-                  <label className="block font-medium text-[#131f16] dark:text-[#edf3ee] mb-1">
+                  <label htmlFor="new-check-soil-type" className="block font-medium text-[#131f16] dark:text-[#edf3ee] mb-1">
                     Soil Type
                   </label>
-                  <select
+                  <GlassSelect
+                    id="new-check-soil-type"
+                    ariaLabel="Soil Type"
                     value={soilType}
-                    onChange={(e) => setSoilType(e.target.value)}
-                    className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-                  >
-                    <option value="Clay Loam">Clay Loam</option>
-                    <option value="Black Cotton Soil">Black Cotton</option>
-                    <option value="Sandy Loam">Sandy Loam</option>
-                    <option value="Laterite">Laterite</option>
-                    <option value="Alluvial">Alluvial</option>
-                    <option value="Saline Clay">Saline Clay</option>
-                  </select>
+                    onChange={setSoilType}
+                    options={SOIL_TYPE_OPTIONS}
+                  />
                 </div>
               </div>
 

@@ -3,6 +3,31 @@ import { Search, ExternalLink, X } from 'lucide-react';
 import { api } from '../services/api';
 import type { SchemeItem } from '../types';
 import { ComplianceDisclaimer } from '../components/common/ComplianceDisclaimer';
+import { GlassSelect } from '../components/common/GlassSelect';
+
+const APPLICANT_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Applicants' },
+  { value: 'Farmer', label: 'Farmer / Individual' },
+  { value: 'NGO', label: 'NGO / Society' },
+  { value: 'School', label: 'School / Campus' },
+  { value: 'Gram Panchayat', label: 'Gram Panchayat' },
+  { value: 'Corporate', label: 'Corporate / CSR' },
+];
+
+const PURPOSE_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Purposes' },
+  { value: 'Agroforestry', label: 'Agroforestry & Farm' },
+  { value: 'Urban Greening', label: 'Urban Greening' },
+  { value: 'Reforestation', label: 'Reforestation' },
+  { value: 'Coastal', label: 'Coastal & Mangrove' },
+];
+
+const SPONSOR_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Sponsors' },
+  { value: 'Central', label: 'Central Govt' },
+  { value: 'State', label: 'State (Maha)' },
+  { value: 'Municipal', label: 'Municipal' },
+];
 
 export const SchemesPage: React.FC = () => {
   const [schemes, setSchemes] = useState<SchemeItem[]>([]);
@@ -62,45 +87,30 @@ export const SchemesPage: React.FC = () => {
           </div>
 
           <div className="sm:col-span-3">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Applicant Type"
               value={applicantFilter}
-              onChange={(e) => setApplicantFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Applicants</option>
-              <option value="Farmer">Farmer / Individual</option>
-              <option value="NGO">NGO / Society</option>
-              <option value="School">School / Campus</option>
-              <option value="Gram Panchayat">Gram Panchayat</option>
-              <option value="Corporate">Corporate / CSR</option>
-            </select>
+              onChange={setApplicantFilter}
+              options={APPLICANT_FILTER_OPTIONS}
+            />
           </div>
 
           <div className="sm:col-span-3">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Purpose"
               value={purposeFilter}
-              onChange={(e) => setPurposeFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Purposes</option>
-              <option value="Agroforestry">Agroforestry & Farm</option>
-              <option value="Urban Greening">Urban Greening</option>
-              <option value="Reforestation">Reforestation</option>
-              <option value="Coastal">Coastal & Mangrove</option>
-            </select>
+              onChange={setPurposeFilter}
+              options={PURPOSE_FILTER_OPTIONS}
+            />
           </div>
 
           <div className="sm:col-span-2">
-            <select
+            <GlassSelect
+              ariaLabel="Filter by Sponsor Level"
               value={sponsorFilter}
-              onChange={(e) => setSponsorFilter(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-[#19221b] border border-[#e2e8e2] dark:border-[#232f25] rounded-lg px-2.5 py-2 text-xs text-[#131f16] dark:text-[#edf3ee] focus:outline-none focus:border-forest-600 cursor-pointer"
-            >
-              <option value="All">All Sponsors</option>
-              <option value="Central">Central Govt</option>
-              <option value="State">State (Maha)</option>
-              <option value="Municipal">Municipal</option>
-            </select>
+              onChange={setSponsorFilter}
+              options={SPONSOR_FILTER_OPTIONS}
+            />
           </div>
         </div>
       </div>
