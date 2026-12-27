@@ -82,6 +82,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typeaheadRef = useRef<string>('');
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const [menuState, setMenuState] = useState<'closed' | 'entering' | 'open' | 'closing'>('closed');
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
@@ -326,11 +327,18 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
     window.addEventListener('resize', handleViewportChange);
     window.addEventListener('scroll', handleViewportChange, true);
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && triggerRef.current) {
+      resizeObserver = new ResizeObserver(() => adjustHorizontalBounds());
+      resizeObserver.observe(triggerRef.current);
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener('mousedown', handlePointerDown);
       window.removeEventListener('resize', handleViewportChange);
       window.removeEventListener('scroll', handleViewportChange, true);
+      if (resizeObserver) resizeObserver.disconnect();
     };
   }, [isMounted, computeMenuCoords, closeMenu]);
 
@@ -457,8 +465,14 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         disabled={item.disabled}
         data-selected={isSelected ? 'true' : 'false'}
         data-highlighted={isHighlighted ? 'true' : 'false'}
-        onMouseEnter={() => {
-          if (!item.disabled) setHighlightedIndex(item.flatIdx);
+        onMouseMove={(e) => {
+          if (item.disabled) return;
+          const prev = lastPointerPosRef.current;
+          if (prev && prev.x === e.clientX && prev.y === e.clientY) return;
+          lastPointerPosRef.current = { x: e.clientX, y: e.clientY };
+          if (highlightedIndex !== item.flatIdx) {
+            setHighlightedIndex(item.flatIdx);
+          }
         }}
         onClick={(e) => {
           e.stopPropagation();
