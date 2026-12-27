@@ -146,7 +146,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
                     type="text"
                     value={editData.title}
                     onChange={(e) => setEditData({ ...editData, title: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
+                    className="w-full bg-[#080F1C] border border-[#26364D] text-[#F1F5F9] placeholder:text-[#94A3B8] rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
                   />
                 </div>
                 <div>
@@ -155,7 +155,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
                     value={editData.description}
                     onChange={(e) => setEditData({ ...editData, description: e.target.value })}
                     rows="3"
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
+                    className="w-full bg-[#080F1C] border border-[#26364D] text-[#F1F5F9] placeholder:text-[#94A3B8] rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
                   />
                 </div>
                 <div>
@@ -164,7 +164,7 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
                     type="text"
                     value={editData.location}
                     onChange={(e) => setEditData({ ...editData, location: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
+                    className="w-full bg-[#080F1C] border border-[#26364D] text-[#F1F5F9] placeholder:text-[#94A3B8] rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 outline-none transition"
                   />
                 </div>
                 <button
@@ -232,30 +232,34 @@ const AnalysisDetail = ({ analysis, onBack, onDelete }) => {
 
           {/* Analysis Results Card (if exists) */}
           {analysis.analysis && analysis.analysis.changePercentage != null && (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 relative">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 relative min-w-0">
               <div className="absolute top-0 left-6 w-12 h-1 bg-emerald-500 rounded-b-md" />
               <h3 className="text-[13px] font-bold text-slate-800 uppercase tracking-widest mb-6 mt-1 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-emerald-600" /> Analysis Results
               </h3>
               
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 flex flex-col shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100 flex flex-col shadow-sm min-w-0">
                   <span className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mb-1">Change Detected</span>
-                  <span className="text-2xl font-bold font-mono text-blue-600">{analysis.analysis.changePercentage}%</span>
+                  <span className="text-2xl font-bold font-mono text-blue-600 break-words">{analysis.analysis.changePercentage}%</span>
                 </div>
                 
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 flex flex-col shadow-sm">
+                <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100 flex flex-col shadow-sm min-w-0">
                   <span className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mb-1">Severity</span>
-                  <span className={`text-xl font-bold ${getSeverityStyle(analysis.analysis.severity)}`}>
+                  <span className={`text-xl font-bold break-words ${getSeverityStyle(analysis.analysis.severity)}`}>
                     {analysis.analysis.severity?.toUpperCase()}
                   </span>
                 </div>
               </div>
               
               {analysis.analysis.summary && (
-                <div className="bg-slate-50/70 rounded-xl p-5 border border-slate-100">
-                  <span className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mb-2 block">Summary</span>
-                  <p className="text-sm text-slate-700 leading-relaxed font-medium">{analysis.analysis.summary}</p>
+                <div className="bg-[rgba(22,35,56,0.58)] backdrop-blur-md rounded-xl p-3.5 sm:p-5 border border-[rgba(148,163,184,0.16)] shadow-sm min-w-0">
+                  <span className="text-[10px] text-[#A0AEC0] uppercase tracking-widest font-semibold mb-2 block">
+                    Summary
+                  </span>
+                  <p className="text-sm text-[#E2E8F0] leading-relaxed font-medium break-words [overflow-wrap:anywhere] whitespace-pre-line">
+                    {analysis.analysis.summary}
+                  </p>
                 </div>
               )}
             </div>
